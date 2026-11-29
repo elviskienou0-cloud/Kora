@@ -60,3 +60,13 @@ test("accepts SasPay's documented hosted checkout domain", () => {
     "https://pay.saspay.me/checkout/session-123"
   )
 })
+
+test("accepts the checkout.saspay.me URL returned by existing KORA payments", () => {
+  assert.equal(
+    getSasPayCheckoutUrl({
+      ...validPayload,
+      checkout_url: "https://checkout.saspay.me/6ymUDLSHX6VfygQibw2I1PfWWxfvHxN1",
+    }),
+    "https://checkout.saspay.me/6ymUDLSHX6VfygQibw2I1PfWWxfvHxN1"
+  )
+})
