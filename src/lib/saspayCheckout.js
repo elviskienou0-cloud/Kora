@@ -23,7 +23,7 @@ export function getSasPayCheckoutUrl(payload) {
 
   if (
     checkout.protocol !== "https:" ||
-    !["link.saspay.me", "pay.saspay.me"].includes(checkout.hostname) ||
+    !["checkout.saspay.me", "link.saspay.me", "pay.saspay.me"].includes(checkout.hostname) ||
     checkout.username ||
     checkout.password
   ) {
