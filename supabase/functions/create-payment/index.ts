@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
         /^https:\/\/(checkout|pay|link)\.saspay\.me\//i.test(payment.checkout_url)) {
       return respond(req, {
         success: true, payment_id: payment.id, reference: payment.reference,
-        provider: "saspay", status: "pending", validation_mode: "manual_admin",
+        provider: "saspay", status: "pending", validation_mode: "automatic_saspay_webhook",
         checkout_url: payment.checkout_url, amount: expectedAmount, currency: "XOF", plan_id: planId,
       });
     }
@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       metadata: {
         source: "kora_subscription",
         provider: "saspay",
-        validation_mode: "manual_admin",
+        validation_mode: "automatic_saspay_webhook",
         plan_id: planId,
         amount: expectedAmount,
         currency: "XOF",
@@ -177,7 +177,7 @@ Deno.serve(async (req: Request) => {
 
     return respond(req, {
       success: true, payment_id: payment.id, reference, provider: "saspay",
-      status: "pending", validation_mode: "manual_admin",
+      status: "pending", validation_mode: "automatic_saspay_webhook",
       checkout_url: String(checkout.checkout_url), amount: expectedAmount,
       currency: "XOF", plan_id: planId, billing_cycle: "monthly",
     });
