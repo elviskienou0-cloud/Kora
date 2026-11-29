@@ -97,7 +97,7 @@ begin
 
   return v_subscription;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ensure_my_subscription()
 RETURNS public.subscriptions
