@@ -25,18 +25,18 @@ export default function PaymentTracking() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!managerId) return
-    setLoading(true)
+    if (!silent) setLoading(true)
     setError("")
     try {
       let query = supabase.from("payments")
-        .select("id, reference, plan_id, amount, currency, status, proof_url, paid_at, created_at, updated_at")
+        .select("id, reference, provider, plan_id, amount, currency, status, proof_url, paid_at, created_at, updated_at")
         .eq("user_id", managerId)
         .order("created_at", { ascending: false })
         .limit(1)
       if (paymentId) query = supabase.from("payments")
-        .select("id, reference, plan_id, amount, currency, status, proof_url, paid_at, created_at, updated_at")
+        .select("id, reference, provider, plan_id, amount, currency, status, proof_url, paid_at, created_at, updated_at")
         .eq("user_id", managerId)
         .eq("id", paymentId)
         .limit(1)
@@ -57,17 +57,29 @@ export default function PaymentTracking() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    if (!payment || payment.status !== "pending") return
+    const timer = window.setInterval(() => load({ silent: true }), 15000)
+    return () => window.clearInterval(timer)
+  }, [payment?.status, load])
+
   const status = String(payment?.status || "").toLowerCase()
   const paid = status === "paid"
   const failed = ["failed", "cancelled"].includes(status)
+  const isSasPay = String(payment?.provider || "").toLowerCase() === "saspay"
   const active = ["active", "trialing"].includes(String(subscription?.status || "").toLowerCase()) &&
     String(subscription?.plan_id || subscription?.plan || "").toUpperCase() === String(payment?.plan_id || "").toUpperCase()
-  const steps = [
+  const steps = isSasPay ? [
+    { title: en ? "Plan selected" : "Abonnement choisi", description: payment ? (en ? `Plan ${payment.plan_id}` : `Formule ${payment.plan_id}`) : (en ? "Choose a plan to start." : "Choisissez une formule pour commencer."), done: Boolean(payment), Icon: CreditCard },
+    { title: en ? "Payment initiated" : "Paiement initié", description: en ? "Your SasPay checkout session has been created." : "Votre session de paiement SasPay a été créée.", done: Boolean(payment), Icon: Clock3 },
+    { title: en ? "SasPay confirmation" : "Confirmation SasPay", description: paid ? (en ? "SasPay confirmed the payment. KORA recorded it securely." : "SasPay a confirmé le paiement. KORA l'a enregistré de manière sécurisée.") : failed ? (en ? "The payment was not completed." : "Le paiement n'a pas abouti.") : (en ? "Waiting for SasPay's authenticated confirmation. No manual administrator approval is required." : "En attente de la confirmation authentifiée de SasPay. Aucune validation manuelle d'un administrateur n'est nécessaire."), done: paid, failed, Icon: ShieldCheck },
+    { title: en ? "Subscription activated" : "Abonnement activé", description: active ? (en ? "Your plan is active for 30 days." : "Votre formule est active pour 30 jours.") : (en ? "KORA activates your plan automatically after confirmed payment." : "KORA active automatiquement votre formule après confirmation du paiement."), done: active, Icon: CheckCircle2 },
+  ] : [
     { title: en ? "Plan selected" : "Abonnement choisi", description: payment ? (en ? `Plan ${payment.plan_id}` : `Formule ${payment.plan_id}`) : (en ? "Choose a plan to start." : "Choisissez une formule pour commencer."), done: Boolean(payment), Icon: CreditCard },
     { title: en ? "Payment initiated" : "Paiement initié", description: payment ? (en ? "Your KORA payment record has been created." : "Votre demande de paiement est enregistrée par KORA.") : (en ? "No payment has been initiated." : "Aucun paiement n'a encore été initié."), done: Boolean(payment), Icon: Clock3 },
-    { title: en ? "Proof submitted" : "Preuve transmise", description: payment?.proof_url ? (en ? "Your payment proof has been received for review." : "Votre preuve de paiement a été transmise pour vérification.") : (en ? "After payment, return to your subscription page and upload your proof." : "Après le paiement, revenez sur votre page Abonnement pour transmettre votre preuve."), done: Boolean(payment?.proof_url), Icon: FileCheck2 },
+    { title: en ? "Proof submitted" : "Preuve transmise", description: payment?.proof_url ? (en ? "Your payment proof has been received for review." : "Votre preuve de paiement a été transmise pour vérification.") : (en ? "Upload your proof from your subscription page." : "Transmettez votre preuve depuis votre page Abonnement."), done: Boolean(payment?.proof_url), Icon: FileCheck2 },
     { title: en ? "Administrator validation" : "Validation administrative", description: paid ? (en ? "KORA has validated the payment." : "KORA a validé le paiement.") : failed ? (en ? "The payment was not approved." : "Le paiement n'a pas été validé.") : (en ? "An administrator must verify the submitted proof." : "Un administrateur doit vérifier la preuve transmise."), done: paid, failed, Icon: ShieldCheck },
-    { title: en ? "Subscription activated" : "Abonnement activé", description: active ? (en ? "Your plan is active." : "Votre formule est active.") : (en ? "Activation happens only after administrator validation." : "L'activation intervient uniquement après validation administrative."), done: active, Icon: CheckCircle2 },
+    { title: en ? "Subscription activated" : "Abonnement activé", description: active ? (en ? "Your plan is active." : "Votre formule est active.") : (en ? "Activation happens after validation." : "L'activation intervient après validation."), done: active, Icon: CheckCircle2 },
   ]
 
   if (loading) return <div className="flex min-h-[55vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-gold"/></div>
@@ -95,7 +107,7 @@ export default function PaymentTracking() {
               </li>
             })}</ol></CardContent>
           </Card>
-          {!payment.proof_url && !paid && <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-800">{en ? "Your payment proof is still missing. Upload it from your subscription page so an administrator can review it." : "Votre preuve de paiement manque encore. Transmettez-la depuis votre page Abonnement afin qu'un administrateur puisse la vérifier."}</div>}
+          {!isSasPay && !payment.proof_url && !paid && <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-800">{en ? "Your payment proof is still missing. Upload it from your subscription page so an administrator can review it." : "Votre preuve de paiement manque encore. Transmettez-la depuis votre page Abonnement afin qu'un administrateur puisse la vérifier."}</div>}
           <div className="flex flex-wrap gap-3"><Button asChild><Link to="/manager/subscription">{en ? "Open my subscription" : "Ouvrir mon abonnement"}</Link></Button><Button asChild variant="outline"><Link to="/manager/dashboard">{en ? "Back to dashboard" : "Retour au tableau de bord"}</Link></Button></div>
         </>
       )}

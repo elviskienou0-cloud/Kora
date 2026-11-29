@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
     console.error("SasPay webhook event lookup failed");
     return Response.json({ error: "Unable to inspect webhook event" }, { status: 500, headers: corsHeaders });
   }
-  if (existing?.processing_status === "matched_waiting_admin" ||
+  if (existing?.processing_status === "auto_activated" ||
       existing?.processing_status === "unmatched" ||
       existing?.processing_status === "ignored") {
     return Response.json({ received: true, duplicate: true, event_id: eventId }, { status: 200, headers: corsHeaders });
@@ -161,49 +161,31 @@ Deno.serve(async (req: Request) => {
     return Response.json({ received: true, matched: false, reason: "amount_or_currency_mismatch", event_id: eventId }, { status: 200, headers: corsHeaders });
   }
 
-  if (payment.status === "paid") {
-    await admin.from("saspay_webhook_events").update({
-      processing_status: "matched_waiting_admin",
-      processed_at: new Date().toISOString(),
-    }).eq("id", eventId);
-    return Response.json({ received: true, already_paid: true, event_id: eventId }, { status: 200, headers: corsHeaders });
-  }
+  const providerTransactionId = asText(data.transaction_id) || asText(data.id);
+  const providerReference = asText(data.reference);
+  const { data: activation, error: activationError } = await admin.rpc(
+    "saspay_confirm_subscription_payment",
+    {
+      p_payment_id: payment.id,
+      p_amount: Math.round(receivedAmount),
+      p_currency: receivedCurrency,
+      p_event_id: eventId,
+      p_provider_transaction_id: providerTransactionId || null,
+      p_provider_reference: providerReference || null,
+    },
+  );
 
-  const currentMetadata = asObject(payment.metadata);
-  const nextMetadata = {
-    ...currentMetadata,
-    saspay_payment_received: true,
-    saspay_status: status || "SUCCESS",
-    saspay_event_id: eventId,
-    saspay_transaction_reference: asText(data.reference) || null,
-    saspay_charged_amount: data.charged ?? null,
-    saspay_net_amount: data.net_amount ?? null,
-    payment_received_at: new Date().toISOString(),
-    validation_mode: "manual_admin",
-    manual_admin_validation_required: true,
-  };
-  const updateValues: Record<string, unknown> = {
-    metadata: nextMetadata,
-    updated_at: new Date().toISOString(),
-  };
-  const providerTransactionId = asText(data.id);
-  if (providerTransactionId) updateValues.provider_payment_id = providerTransactionId;
-
-  // Keep payments.status=pending. Only admin_validate_payment may mark it paid
-  // and activate the corresponding subscription after human review.
-  const { error: updatePaymentError } = await admin.from("payments")
-    .update(updateValues).eq("id", payment.id).eq("status", "pending");
-  if (updatePaymentError) {
+  if (activationError || !activation?.success) {
     await admin.from("saspay_webhook_events").update({
       processing_status: "received",
-      processing_error: "KORA payment update failed",
+      processing_error: activationError?.message || "Automatic subscription activation failed",
     }).eq("id", eventId);
-    console.error("SasPay webhook could not update KORA payment");
-    return Response.json({ error: "Unable to update KORA payment" }, { status: 500, headers: corsHeaders });
+    console.error("SasPay automatic subscription activation failed", activationError?.message || "unknown error");
+    return Response.json({ error: "Unable to activate KORA subscription" }, { status: 500, headers: corsHeaders });
   }
 
   await admin.from("saspay_webhook_events").update({
-    processing_status: "matched_waiting_admin",
+    processing_status: "auto_activated",
     processed_at: new Date().toISOString(),
     processing_error: null,
   }).eq("id", eventId);
@@ -211,9 +193,12 @@ Deno.serve(async (req: Request) => {
   return Response.json({
     received: true,
     matched: true,
+    activated: !activation.already_paid,
+    already_paid: Boolean(activation.already_paid),
     payment_id: payment.id,
-    payment_status: "pending",
-    requires_admin_validation: true,
+    payment_status: "paid",
+    subscription_status: "active",
+    requires_admin_validation: false,
     event_id: eventId,
   }, { status: 200, headers: corsHeaders });
 });
