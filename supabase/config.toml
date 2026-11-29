@@ -3,8 +3,12 @@
 [functions.admin-users]
 verify_jwt = true
 
-# Le webhook de paiement est appelé par le prestataire (pas de JWT Supabase) : 
-# l'authenticité repose sur la signature HMAC vérifiée dans index.ts.
+# SasPay appelle directement ce webhook (sans JWT Supabase).
+# L'authenticité est vérifiée par HMAC et horodatage dans index.ts.
+[functions.saspay-webhook]
+verify_jwt = false
+
+# Ancien endpoint CinetPay conservé comme tombstone HTTP 410 uniquement.
 [functions.payment-webhook]
 verify_jwt = false
 
