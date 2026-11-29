@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTerminalSasPayWebhookStatus } from "../_shared/saspay-webhook-idempotency.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -91,9 +92,16 @@ Deno.serve(async (req: Request) => {
     console.error("SasPay webhook event lookup failed");
     return Response.json({ error: "Unable to inspect webhook event" }, { status: 500, headers: corsHeaders });
   }
-  if (existing?.processing_status === "auto_activated" ||
-      existing?.processing_status === "unmatched" ||
-      existing?.processing_status === "ignored") {
+
+  const status = asText(data.status).toUpperCase();
+  const successful = eventType.toLowerCase() === "transaction.success" ||
+    eventType.toLowerCase() === "payment.success" ||
+    status === "SUCCESS" || status === "PAID";
+
+  // SasPay may reuse data.id for the same transaction across status changes.
+  // Only an already activated payment is terminal. A PENDING/FAILED/unmatched
+  // delivery must not block a later SUCCESS event for that transaction.
+  if (isTerminalSasPayWebhookStatus(existing?.processing_status)) {
     return Response.json({ received: true, duplicate: true, event_id: eventId }, { status: 200, headers: corsHeaders });
   }
 
@@ -108,18 +116,26 @@ Deno.serve(async (req: Request) => {
       console.error("SasPay webhook event persistence failed");
       return Response.json({ error: "Unable to persist webhook event" }, { status: 500, headers: corsHeaders });
     }
+  } else if (successful) {
+    const { error: refreshError } = await admin.from("saspay_webhook_events").update({
+      event_type: eventType,
+      payload,
+      processing_status: "received",
+      processing_error: null,
+    }).eq("id", eventId).neq("processing_status", "auto_activated");
+    if (refreshError) {
+      console.error("SasPay webhook event refresh failed");
+      return Response.json({ error: "Unable to refresh webhook event" }, { status: 500, headers: corsHeaders });
+    }
   }
-
-  const status = asText(data.status).toUpperCase();
-  const successful = eventType.toLowerCase() === "transaction.success" ||
-    eventType.toLowerCase() === "payment.success" ||
-    status === "SUCCESS" || status === "PAID";
 
   if (!successful) {
     await admin.from("saspay_webhook_events").update({
+      event_type: eventType,
+      payload,
       processing_status: "ignored",
       processed_at: new Date().toISOString(),
-    }).eq("id", eventId);
+    }).eq("id", eventId).neq("processing_status", "auto_activated");
     return Response.json({ received: true, ignored: true, event_id: eventId }, { status: 200, headers: corsHeaders });
   }
 
