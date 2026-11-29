@@ -421,15 +421,17 @@ export default function ManagerSubscription() {
           const isCurrent = currentPlanId === id && currentIsActive
           const isExpiredFree = id === "FREE" && freeTrialExpired
           const price = Number(plan.price || 0)
-          const buttonLabel = isCurrent
-            ? t("manager.activePlan")
-            : isExpired && id !== "FREE"
-              ? t("subscriptions.renew")
+          const buttonLabel = id === "FREE"
+            ? isCurrent
+              ? t("manager.activePlan")
               : isExpiredFree
                 ? t("manager.trialEnded")
-                : id === "FREE"
-                  ? t("manager.useFree")
-                  : t("manager.choosePlanButton", { name: plan.name })
+                : t("manager.useFree")
+            : isCurrent
+              ? (language === "en" ? `Renew ${plan.name}` : `Renouveler ${plan.name}`)
+              : isExpired
+                ? t("subscriptions.renew")
+                : (language === "en" ? `Choose ${plan.name}` : `Choisir ${plan.name}`)
 
           return (
             <Card key={plan.id} className={`h-full border-border/60 ${isCurrent ? "border-gold/50 shadow-xl shadow-gold/10" : ""}`}>
@@ -468,7 +470,7 @@ export default function ManagerSubscription() {
 
                 <Button
                   className="w-full gap-2"
-                  disabled={isCurrent || isExpiredFree || loadingPlan === plan.id}
+                  disabled={(id === "FREE" && (isCurrent || isExpiredFree)) || loadingPlan === plan.id}
                   onClick={() => requestPayment(plan)}
                 >
                   {loadingPlan === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
