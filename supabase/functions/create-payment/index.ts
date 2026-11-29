@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
 
     // Reuse an already-created hosted checkout URL instead of creating another session.
     if (payment.checkout_url && payment.provider_payment_id &&
-        /^https:\/\/(checkout|pay)\.saspay\.me\//i.test(payment.checkout_url)) {
+        /^https:\/\/(checkout|pay|link)\.saspay\.me\//i.test(payment.checkout_url)) {
       return respond(req, {
         success: true, payment_id: payment.id, reference: payment.reference,
         provider: "saspay", status: "pending", validation_mode: "manual_admin",
