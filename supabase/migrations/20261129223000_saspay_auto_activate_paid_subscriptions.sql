@@ -18,6 +18,7 @@ DECLARE
   v_subscription public.subscriptions%rowtype;
   v_expected_amount integer;
   v_now timestamptz := now();
+  v_start timestamptz;
   v_end timestamptz;
   v_role text;
 BEGIN
@@ -88,7 +89,14 @@ BEGIN
     RAISE EXCEPTION 'Abonnement incohérent ou introuvable';
   END IF;
 
-  v_end := v_now + interval '30 days';
+  v_start := CASE
+    WHEN v_subscription.status = 'active'
+      AND upper(coalesce(v_subscription.plan_id, v_subscription.plan, '')) = upper(v_payment.plan_id)
+      AND coalesce(v_subscription.current_period_end, v_subscription.ends_at) > v_now
+    THEN coalesce(v_subscription.current_period_end, v_subscription.ends_at)
+    ELSE v_now
+  END;
+  v_end := v_start + interval '30 days';
 
   UPDATE public.payments
   SET status = 'paid',
@@ -110,11 +118,11 @@ BEGIN
   SET status = 'active',
       plan_id = v_payment.plan_id,
       plan = lower(v_payment.plan_id),
-      starts_at = v_now,
+      starts_at = v_start,
       ends_at = v_end,
       trial_start = NULL,
       trial_end = NULL,
-      current_period_start = v_now,
+      current_period_start = v_start,
       current_period_end = v_end,
       provider = 'saspay',
       updated_at = v_now
