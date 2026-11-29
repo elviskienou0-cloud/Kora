@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTerminalSasPayWebhookStatus } from "../_shared/saspay-webhook-idempotency.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,7 +101,7 @@ Deno.serve(async (req: Request) => {
   // SasPay may reuse data.id for the same transaction across status changes.
   // Only an already activated payment is terminal. A PENDING/FAILED/unmatched
   // delivery must not block a later SUCCESS event for that transaction.
-  if (existing?.processing_status === "auto_activated") {
+  if (isTerminalSasPayWebhookStatus(existing?.processing_status)) {
     return Response.json({ received: true, duplicate: true, event_id: eventId }, { status: 200, headers: corsHeaders });
   }
 
