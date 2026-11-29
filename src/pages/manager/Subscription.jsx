@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { CheckCircle2, Clock3, CreditCard, Crown, Loader2, ShieldCheck, Upload } from "lucide-react"
 import { toast } from "sonner"
@@ -113,9 +113,9 @@ export default function ManagerSubscription() {
   const [proofFiles, setProofFiles] = useState({})
   const [uploadingProofId, setUploadingProofId] = useState(null)
 
-  const load = async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!managerId) return
-    setLoading(true)
+    if (!silent) setLoading(true)
     try {
       const [{ data: planRows, error: plansError }, { data: subRows, error: subError }, { data: paymentRows, error: paymentsError }] = await Promise.all([
         supabase.from("plans").select("id, name, price, currency, duration_months, talent_limit, features, trial_days, annual_discount_pct, is_active").eq("is_active", true).order("price"),
@@ -130,13 +130,22 @@ export default function ManagerSubscription() {
       setPayments(paymentRows || [])
     } catch (error) {
       console.error("Erreur abonnement :", error)
-      toast.error(error?.message || "Impossible de charger l'abonnement.")
+      if (!silent) toast.error(error?.message || "Impossible de charger l'abonnement.")
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
-  }
+  }, [managerId])
 
-  useEffect(() => { load() }, [managerId])
+  useEffect(() => { load() }, [load])
+
+  const hasPendingSasPay = payments.some((payment) =>
+    payment.provider === "saspay" && payment.status === "pending"
+  )
+  useEffect(() => {
+    if (!hasPendingSasPay) return
+    const timer = window.setInterval(() => load({ silent: true }), 15000)
+    return () => window.clearInterval(timer)
+  }, [hasPendingSasPay, load])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 60_000)
