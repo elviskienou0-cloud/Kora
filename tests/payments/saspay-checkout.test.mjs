@@ -50,3 +50,13 @@ test("rejects responses that do not confirm a pending SasPay payment", () => {
     /lien de paiement valide/
   )
 })
+
+test("accepts SasPay's documented hosted checkout domain", () => {
+  assert.equal(
+    getSasPayCheckoutUrl({
+      ...validPayload,
+      checkout_url: "https://pay.saspay.me/checkout/session-123",
+    }),
+    "https://pay.saspay.me/checkout/session-123"
+  )
+})
