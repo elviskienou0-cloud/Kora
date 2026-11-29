@@ -302,8 +302,8 @@ export default function ManagerSubscription() {
       }
 
       toast.success(language === "en"
-        ? "Proof sent. Your payment is awaiting manual administrator validation."
-        : "Preuve envoyée. Votre paiement attend la validation manuelle d'un administrateur.")
+        ? "Proof sent. KORA is waiting for SasPay's secure payment confirmation."
+        : "Preuve envoyée. KORA attend la confirmation sécurisée de SasPay.")
       await load()
     } catch (error) {
       console.error("Erreur envoi preuve paiement :", error)
@@ -341,9 +341,9 @@ export default function ManagerSubscription() {
                   {pendingPayment.confirmed ? t("manager.paymentAwaitingValidation") : t("manager.paymentReturnTitle")}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {pendingPayment.confirmed
-                    ? (language === "en" ? "Proof received. An administrator will verify it manually." : "Preuve reçue. Un administrateur la vérifiera manuellement.")
-                    : (language === "en" ? "After payment, upload your screenshot from the payment history below. Your subscription will activate only after administrator validation." : "Après le paiement, envoyez votre capture depuis l'historique ci-dessous. Votre abonnement sera activé uniquement après validation par un administrateur.")}
+                  {language === "en"
+                    ? "KORA is waiting for SasPay's secure payment confirmation. Your subscription activates automatically after verification."
+                    : "KORA attend la confirmation sécurisée du paiement par SasPay. Votre abonnement sera activé automatiquement après vérification."}
                 </p>
                 {pendingPayment.reference && (
                   <p className="mt-2 text-xs font-semibold text-muted-foreground">
@@ -515,6 +515,8 @@ export default function ManagerSubscription() {
                     <td className="px-6 py-3.5">
                       {payment.proof_url ? (
                         <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700">{language === "en" ? "Sent" : "Envoyée"}</Badge>
+                      ) : payment.status === "pending" && payment.provider === "saspay" ? (
+                        <span className="text-xs text-muted-foreground">{language === "en" ? "Waiting for SasPay confirmation" : "En attente de confirmation SasPay"}</span>
                       ) : payment.status === "pending" ? (
                         <div className="min-w-[220px] space-y-2">
                           <input
