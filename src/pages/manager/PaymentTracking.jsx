@@ -25,9 +25,9 @@ export default function PaymentTracking() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!managerId) return
-    setLoading(true)
+    if (!silent) setLoading(true)
     setError("")
     try {
       let query = supabase.from("payments")
@@ -59,7 +59,7 @@ export default function PaymentTracking() {
 
   useEffect(() => {
     if (!payment || payment.status !== "pending") return
-    const timer = window.setInterval(() => load(), 15000)
+    const timer = window.setInterval(() => load({ silent: true }), 15000)
     return () => window.clearInterval(timer)
   }, [payment?.status, load])
 
