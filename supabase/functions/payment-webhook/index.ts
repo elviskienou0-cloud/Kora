@@ -1,8 +1,7 @@
 // KORA — ancien webhook CinetPay désactivé.
-// Le flux de paiement actuellement déclaré par KORA est SasPay avec
-// validation manuelle par un administrateur. Cette fonction reste présente
-// pour éviter une suppression brutale d'une URL déjà déployée, mais elle ne
-// doit plus accepter ni traiter d'événements CinetPay.
+// Le flux actif utilise saspay-webhook et active les abonnements uniquement
+// après confirmation SUCCESS d'un événement SasPay signé.
+// Ce tombstone répond HTTP 410 pour empêcher toute réactivation de l'ancien flux.
 
 function jsonResponse(body: Record<string, unknown>, status = 410) {
   return new Response(JSON.stringify(body), {
@@ -23,6 +22,6 @@ Deno.serve(async (req) => {
 
   return jsonResponse({
     ok: false,
-    error: "Cet ancien webhook CinetPay est désactivé. KORA utilise SasPay avec validation manuelle.",
+    error: "Cet ancien webhook CinetPay est désactivé. KORA utilise le webhook SasPay avec activation automatique après confirmation signée.",
   }, 410)
 })
