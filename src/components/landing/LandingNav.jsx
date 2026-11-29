@@ -54,8 +54,8 @@ export default function LandingNav({ links, labels, language, onLanguageChange }
 
   return (
     <div ref={navShellRef} className={cn("kora-lp-nav-wrapper pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3", navHidden && !menuOpen && "is-hidden")}>
-      <nav aria-label={labels.aria} className="pointer-events-auto w-full max-w-6xl">
-        <div className="kora-lp-nav-shell flex min-h-14 items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg">
+      <nav aria-label={labels.aria} className="pointer-events-auto w-fit max-w-full">
+        <div className="kora-lp-nav-shell flex min-h-14 w-fit max-w-full items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg">
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })} className="flex min-h-12 shrink-0 items-center gap-2 rounded-full pr-2" aria-label="KORA, accueil">
             <img src={koraLogo} alt="" width="28" height="28" className="h-7 w-7 rounded-lg" />
             <span className="hidden text-sm font-extrabold tracking-tight text-foreground sm:inline">KORA</span>
