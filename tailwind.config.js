@@ -6,7 +6,7 @@ module.exports = {
   	extend: {
       colors: {
         admin: {
-          ink: "#17191f", gold: "#d99b16", goldDark: "#bd8610",
+          ink: "#17191f", gold: "#d99b16", goldDark: "#bd8610", iconBg: "#fbf6e9",
           panel: "#ffffff", page: "#f7f7f6", border: "#e5e5e5",
           muted: "#858585", track: "#f0f0f0", grid: "#ececec",
           positive: "#16a34a", positiveBg: "#f0fbf3",
