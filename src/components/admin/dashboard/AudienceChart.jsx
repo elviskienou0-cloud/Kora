@@ -1,0 +1,58 @@
+import { useMemo } from "react"
+import { Activity } from "lucide-react"
+import DashboardPanel from "./DashboardPanel"
+
+function makePath(values, max, width, height) {
+  if (!values.length) return ""
+  const step = values.length > 1 ? width / (values.length - 1) : 0
+  return values.map((value, index) => {
+    const x = index * step
+    const y = height - (Math.max(0, Number(value) || 0) / max) * height
+    return `${index ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`
+  }).join(" ")
+}
+
+export default function AudienceChart({ series = [], loading = false }) {
+  const chart = useMemo(() => {
+    const maxValue = Math.max(4, ...series.flatMap((item) => [Number(item.visitors) || 0, Number(item.page_views) || 0]))
+    const max = Math.ceil(maxValue / 1000) * 1000 || 1000
+    const width = 820
+    const height = 160
+    return {
+      max,
+      visitors: makePath(series.map((item) => item.visitors), max, width, height),
+      views: makePath(series.map((item) => item.page_views), max, width, height),
+      labels: series.filter((_, index) => index === 0 || index === series.length - 1 || index % Math.max(1, Math.ceil(series.length / 8)) === 0),
+    }
+  }, [series])
+
+  return (
+    <DashboardPanel title="Audience du site" icon={Activity} className="min-h-[299px]">
+      <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-[#252832]">
+        <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#dfa719]" />Visiteurs uniques</span>
+        <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#20232b]" />Pages vues</span>
+      </div>
+      {loading ? <p className="py-16 text-center text-xs text-[#777]">Chargement des données…</p> : series.length ? (
+        <div className="w-full">
+          <div className="relative pl-10">
+            <div className="absolute inset-y-0 left-0 flex flex-col justify-between pb-1 text-right text-[10px] text-[#30343b]">
+              {[chart.max, chart.max * .75, chart.max * .5, chart.max * .25, 0].map((tick) => <span key={tick}>{Math.round(tick).toLocaleString("fr-FR")}</span>)}
+            </div>
+            <svg viewBox="0 0 820 180" role="img" aria-label="Évolution des visiteurs uniques et des pages vues" className="h-[190px] w-full overflow-visible">
+              {[0,40,80,120,160].map((y) => <line key={y} x1="0" x2="820" y1={y} y2={y} stroke="#ececec" strokeWidth="1" />)}
+              {series.length > 1 ? series.map((item,index) => {
+                const x=index*820/(series.length-1)
+                return <line key={item.label+index} x1={x} x2={x} y1="0" y2="160" stroke="#f2f2f2" strokeWidth="1" />
+              }) : null}
+              <path d={chart.visitors} fill="none" stroke="#dfa719" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={chart.views} fill="none" stroke="#20232b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+            </svg>
+          </div>
+          <div className="ml-10 mt-1 flex justify-between text-[10px] text-[#30343b]">
+            {chart.labels.map((item,index) => <span key={item.label+index}>{item.label}</span>)}
+          </div>
+        </div>
+      ) : <p className="py-16 text-center text-xs text-[#777]">Aucune visite mesurée sur cette période. Les données apparaîtront après consentement à la mesure d’audience.</p>}
+    </DashboardPanel>
+  )
+}
