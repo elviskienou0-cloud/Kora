@@ -17,7 +17,7 @@ export default function RecentActivityTable({ items=[], onViewAll }) {
           <td className="max-w-[150px] truncate px-2 py-2">{event.path}</td>
           <td className="px-2 py-2">{event.source||"Direct"}</td>
         </tr>)}</tbody>
-      </table> : <p className="py-8 text-center text-xs text-[#777]">Aucune activité mesurée pour cette période.</p>}
+      </table> : <p className="py-8 text-center text-xs text-admin-muted">Aucune activité mesurée pour cette période.</p>}
     </div>
     {onViewAll ? <button type="button" onClick={onViewAll} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#bd8610] hover:underline">Voir tout <ArrowRight className="h-3 w-3"/></button> : null}
   </DashboardPanel>
