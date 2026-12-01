@@ -2,13 +2,13 @@ import { BarChart3, Globe2, Monitor } from "lucide-react"
 import DashboardPanel from "./DashboardPanel"
 
 function Bars({ items = [], labelKey, iconMap = {} }) {
-  if (!items.length) return <p className="py-8 text-center text-xs text-[#777]">Aucune donnée pour cette période.</p>
+  if (!items.length) return <p className="py-8 text-center text-xs text-admin-muted">Aucune donnée pour cette période.</p>
   return <div className="space-y-3">{items.slice(0,5).map((item,index) => {
     const share=Math.max(0,Math.min(100,Number(item.share)||0))
     const Icon=iconMap[item[labelKey]]
     return <div key={item[labelKey] || index} className="grid grid-cols-[minmax(88px,1fr)_minmax(60px,1.25fr)_42px] items-center gap-2 text-[12px]">
       <span className="flex min-w-0 items-center gap-1.5 truncate" title={item[labelKey]}>{Icon ? <Icon className="h-4 w-4 shrink-0" /> : null}{item[labelKey]}</span>
-      <span className="h-[11px] overflow-hidden rounded-full bg-[#f0f0f0]"><span className="block h-full rounded-full bg-gradient-to-r from-[#d89b13] to-[#efb82e]" style={{width:`${share}%`}} /></span>
+      <span className="h-[11px] overflow-hidden rounded-full bg-admin-track"><span className="block h-full rounded-full bg-gradient-to-r from-[#d89b13] to-[#efb82e]" style={{width:`${share}%`}} /></span>
       <b className="text-right tabular-nums">{share.toLocaleString("fr-FR",{maximumFractionDigits:1})}%</b>
     </div>
   })}</div>
