@@ -12,9 +12,9 @@ function makePath(values, max, width, height) {
   }).join(" ")
 }
 
-export default function AudienceChart({ series = [], loading = false }) {
+export default function AudienceChart({ series = [], previousSeries = [], loading = false }) {
   const chart = useMemo(() => {
-    const maxValue = Math.max(4, ...series.flatMap((item) => [Number(item.visitors) || 0, Number(item.page_views) || 0]))
+    const maxValue = Math.max(4, ...[...series, ...previousSeries].flatMap((item) => [Number(item.visitors) || 0, Number(item.page_views) || 0]))
     const max = Math.ceil(maxValue / 1000) * 1000 || 1000
     const width = 820
     const height = 160
@@ -22,15 +22,17 @@ export default function AudienceChart({ series = [], loading = false }) {
       max,
       visitors: makePath(series.map((item) => item.visitors), max, width, height),
       views: makePath(series.map((item) => item.page_views), max, width, height),
+      previous: makePath(previousSeries.map((item) => item.visitors), max, width, height),
       labels: series.filter((_, index) => index === 0 || index === series.length - 1 || index % Math.max(1, Math.ceil(series.length / 8)) === 0),
     }
-  }, [series])
+  }, [series, previousSeries])
 
   return (
     <DashboardPanel title="Audience du site" icon={Activity} className="min-h-admin-panel-tall">
       <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-admin-ink">
         <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#dfa719]" />Visiteurs uniques</span>
         <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#20232b]" />Pages vues</span>
+        <span className="flex items-center gap-2"><i className="w-4 border-t-2 border-dashed border-[#b9b9b9]" />Période précédente</span>
       </div>
       {loading ? <p className="py-16 text-center text-xs text-admin-muted">Chargement des données…</p> : series.length ? (
         <div className="w-full">
@@ -49,6 +51,7 @@ export default function AudienceChart({ series = [], loading = false }) {
               <path d={chart.visitors} fill="none" stroke="#dfa719" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
               {series.length === 1 ? <circle cx="410" cy={160-(Number(series[0].visitors||0)/chart.max)*160} r="4" fill="#dfa719"/> : null}
               <path d={chart.views} fill="none" stroke="#20232b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+              {chart.previous ? <path d={chart.previous} fill="none" stroke="#b9b9b9" strokeWidth="2" strokeDasharray="5 5" strokeLinejoin="round" strokeLinecap="round" /> : null}
               {series.length === 1 ? <circle cx="410" cy={160-(Number(series[0].page_views||0)/chart.max)*160} r="4" fill="#20232b"/> : null}
             </svg>
           </div>
