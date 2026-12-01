@@ -258,6 +258,10 @@ export default function AdminPanel() {
     return <AdminDashboardView onNavigate={goTo} />
   }
 
+  if (view === "audience") {
+    return <AdminAudience />
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
