@@ -4,22 +4,11 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
-      colors: {
-        admin: {
-          ink: "#17191f", gold: "#d99b16", goldDark: "#bd8610", iconBg: "#fbf6e9",
-          panel: "#ffffff", page: "#f7f7f6", border: "#e5e5e5",
-          muted: "#858585", track: "#f0f0f0", grid: "#ececec",
-          positive: "#16a34a", positiveBg: "#f0fbf3",
-          positiveBorder: "#b9e7c5", deviceDark: "#20232b",
-          deviceMuted: "#c9c1bb",
-        },
-      },
       spacing: {
         "admin-sidebar": "230px",
         "admin-content-x": "22px",
         "admin-content-y": "20px",
       },
-      borderRadius: { "admin-card": "10px" },
       boxShadow: { "admin-card": "0 1px 2px rgb(0 0 0 / .025)" },
       fontSize: {
         "admin-title": ["29px", { lineHeight: "1.12", fontWeight: "700" }],
@@ -28,11 +17,18 @@ module.exports = {
         "admin-body": ["12px", { lineHeight: "16px" }],
       },
   		borderRadius: {
+            'admin-card': '10px',
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+            admin: {
+              ink: '#17191f', gold: '#d99b16', goldDark: '#bd8610', iconBg: '#fbf6e9',
+              panel: '#ffffff', page: '#f7f7f6', border: '#e5e5e5', muted: '#858585',
+              track: '#f0f0f0', grid: '#ececec', positive: '#16a34a', positiveBg: '#f0fbf3',
+              positiveBorder: '#b9e7c5', deviceDark: '#20232b', deviceMuted: '#c9c1bb',
+            },
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
