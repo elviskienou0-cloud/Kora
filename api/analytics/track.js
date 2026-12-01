@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     return json(res, 503, { error: "Analytics endpoint is not configured" })
   }
 
-  const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {}
+  let body\n  try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {} }\n  catch { return json(res, 400, { error: "Invalid JSON body" }) }
   const { visitor_id: visitorId, session_id: sessionId, path, referrer_host: referrerHost, event_type: eventType } = body
 
   if (!UUID.test(String(visitorId || "")) || !UUID.test(String(sessionId || ""))) {
