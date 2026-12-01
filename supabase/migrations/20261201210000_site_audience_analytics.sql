@@ -55,6 +55,7 @@ declare
   v_country text;
   v_referrer text;
   v_last_seen timestamptz;
+  v_duplicate boolean;
 begin
   if p_visitor_id is null or p_session_id is null then
     raise exception 'Identifiants analytiques invalides' using errcode = '22023';
@@ -88,8 +89,13 @@ begin
     country_code = case when excluded.country_code = 'UN' then site_analytics_sessions.country_code else excluded.country_code end,
     last_seen = now();
 
-  if p_event_type = 'page_view'
-     and (v_last_seen is null or v_last_seen < now() - interval '2 seconds') then
+  select exists (
+    select 1 from public.site_analytics_events
+    where session_id = p_session_id and path = v_path
+      and created_at >= now() - interval '2 seconds'
+  ) into v_duplicate;
+
+  if p_event_type = 'page_view' and not v_duplicate then
     insert into public.site_analytics_events (
       visitor_id, session_id, path, referrer_host, device_type, country_code
     ) values (
