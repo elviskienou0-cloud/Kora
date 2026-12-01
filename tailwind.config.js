@@ -8,6 +8,12 @@ module.exports = {
         "admin-sidebar": "230px",
         "admin-content-x": "22px",
         "admin-content-y": "20px",
+        "admin-card-height": "116px",
+        "admin-icon-size": "56px",
+        "admin-chart-height": "190px",
+        "admin-panel-tall": "299px",
+        "admin-panel-medium": "200px",
+        "admin-panel-short": "186px",
       },
       boxShadow: { "admin-card": "0 1px 2px rgb(0 0 0 / .025)" },
       fontSize: {
@@ -15,6 +21,9 @@ module.exports = {
         "admin-metric": ["28px", { lineHeight: "32px", fontWeight: "700" }],
         "admin-panel": ["15px", { lineHeight: "20px", fontWeight: "700" }],
         "admin-body": ["12px", { lineHeight: "16px" }],
+        "admin-caption": ["10px", { lineHeight: "14px" }],
+        "admin-small": ["11px", { lineHeight: "15px" }],
+        "admin-label": ["14px", { lineHeight: "20px" }],
       },
   		borderRadius: {
             'admin-card': '10px',
