@@ -713,40 +713,46 @@ export default function KoraLayout() {
       )}
 
       <div className="p-3 border-t border-sidebar-border">
-        <div
-          className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-sidebar-accent/50 cursor-pointer"
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-label={role === "admin" ? "Menu KORA Admin" : "Menu du compte"}
+          className={cn(
+            "flex w-full items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors",
+            role === "admin"
+              ? "border border-[#383838] bg-[#111] hover:bg-[#1d1d1d]"
+              : "hover:bg-sidebar-accent/50"
+          )}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          <div className="relative">
-            <div className="w-9 h-9 rounded-full gold-gradient flex items-center justify-center text-white text-sm font-semibold">
-              {user?.name?.charAt(0)?.toUpperCase() || "U"}
-            </div>
-
-            <div
-              className={cn(
-                "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-sidebar-background",
-                roleInfo.badge
-              )}
-            />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">
-              {user?.name || t("account.name")}
-            </p>
-
-            <p className="text-xs text-muted-foreground truncate">
-              {roleInfo.label}
-            </p>
-          </div>
-
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 text-muted-foreground transition-transform",
-              menuOpen && "rotate-180"
-            )}
-          />
-        </div>
+          {role === "admin" ? (
+            <>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#090909] text-[#e5ad25]">
+                <Crown className="h-6 w-6" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-semibold text-white">KORA Admin</span>
+                <span className="mt-0.5 block truncate text-[10px] text-white/65">Super administrateur</span>
+              </span>
+              <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-[#111]" aria-label="En ligne" />
+              <ChevronDown className={cn("h-4 w-4 shrink-0 text-white/60 transition-transform", menuOpen && "rotate-180")} />
+            </>
+          ) : (
+            <>
+              <span className="relative shrink-0">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full gold-gradient text-sm font-semibold text-white">
+                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                </span>
+                <span className={cn("absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-sidebar-background", roleInfo.badge)} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{user?.name || t("account.name")}</span>
+                <span className="block truncate text-xs text-muted-foreground">{roleInfo.label}</span>
+              </span>
+              <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", menuOpen && "rotate-180")} />
+            </>
+          )}
+        </button>
 
         <AnimatePresence>
           {menuOpen && (
