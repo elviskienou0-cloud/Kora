@@ -17,6 +17,14 @@ const periods = [
   { value: "custom", label: "Personnalisé" },
 ]
 const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
+const changeLabel = (current, previous) => {
+  if (previous === null || previous === undefined) return null
+  const before = Number(previous) || 0
+  const now = Number(current) || 0
+  if (before === 0) return now > 0 ? "Nouveau" : null
+  const change = ((now - before) / before) * 100
+  return (change > 0 ? "+" : "") + change.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "%"
+}
 const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
 const today = () => localDate(new Date())
 
@@ -64,14 +72,14 @@ export default function AdminDashboardView({ onNavigate }) {
       {(analyticsError || overviewError) ? <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{analyticsError?.message || overviewError?.message || "Impossible de charger les statistiques."}</div> : null}
 
       <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-        <MetricCard icon={Users} label="Visiteurs uniques" value={isLoading ? "…" : number(summary.unique_visitors)} note="Sur la période sélectionnée"/>
-        <MetricCard icon={Eye} label="Pages vues" value={isLoading ? "…" : number(summary.page_views)} note="Consultations enregistrées"/>
+        <MetricCard icon={Users} label="Visiteurs uniques" value={isLoading ? "…" : number(summary.unique_visitors)} trend={changeLabel(summary.unique_visitors, analytics?.previous_summary?.unique_visitors)} note="Sur la période sélectionnée"/>
+        <MetricCard icon={Eye} label="Pages vues" value={isLoading ? "…" : number(summary.page_views)} trend={changeLabel(summary.page_views, analytics?.previous_summary?.page_views)} note="Consultations enregistrées"/>
         <MetricCard icon={UserRoundPlus} label="Utilisateurs inscrits" value={isLoading ? "…" : number(totals.users)} note="Comptes enregistrés"/>
         <MetricCard icon={Rocket} label="Projets actifs" value={isLoading ? "…" : number(totals.active_projects)} note="Projets en cours"/>
       </section>
 
       <section className="grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,3.05fr)_minmax(280px,1fr)]">
-        <AudienceChart series={analytics?.series || []} loading={analyticsLoading}/>
+        <AudienceChart series={analytics?.series || []} previousSeries={analytics?.previous_series || []} loading={analyticsLoading}/>
         <LiveVisitorsPanel count={summary.live_visitors || 0} pages={analytics?.live_pages || []}/>
       </section>
 
