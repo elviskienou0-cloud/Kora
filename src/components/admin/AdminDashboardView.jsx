@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import {
   Activity, ArrowRight, BarChart3, CalendarDays, Eye, Globe2, Laptop,
-  Loader2, MapPin, Monitor, RefreshCw, Rocket,
+  Loader2, Monitor, RefreshCw, Rocket,
   Smartphone, Tablet, Users, UserRoundPlus,
 } from "lucide-react"
 import {
