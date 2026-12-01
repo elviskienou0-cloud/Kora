@@ -35,7 +35,6 @@ import {
   WalletCards,
   Megaphone,
   BarChart3,
-  Star,
 } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
