@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Activity, CalendarDays, ChartNoAxesCombined, Globe2, Info, MapPin, MousePointer2, Smartphone, Tablet } from "lucide-react"
+import { Activity, CalendarDays, ChartNoAxesCombined, Globe2, Info, MapPin, MousePointer2, Smartphone } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 
 const periods = [
