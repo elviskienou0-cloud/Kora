@@ -28,11 +28,11 @@ export default function AudienceChart({ series = [], loading = false }) {
 
   return (
     <DashboardPanel title="Audience du site" icon={Activity} className="min-h-[299px]">
-      <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-[#252832]">
+      <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-admin-ink">
         <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#dfa719]" />Visiteurs uniques</span>
         <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#20232b]" />Pages vues</span>
       </div>
-      {loading ? <p className="py-16 text-center text-xs text-[#777]">Chargement des données…</p> : series.length ? (
+      {loading ? <p className="py-16 text-center text-xs text-admin-muted">Chargement des données…</p> : series.length ? (
         <div className="w-full">
           <div className="relative pl-10">
             <div className="absolute inset-y-0 left-0 flex flex-col justify-between pb-1 text-right text-[10px] text-[#30343b]">
