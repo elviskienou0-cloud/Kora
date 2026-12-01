@@ -1,7 +1,7 @@
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Eye,
-  FolderKanban, Globe2, Laptop, Loader2, MapPin, Monitor, MousePointer2,
-  RefreshCw, Smartphone, Tablet, Users, UserRoundPlus, UserCog, Rocket,
+  Globe2, Laptop, Loader2, MapPin, Monitor, MousePointer2,
+  RefreshCw, Smartphone, Tablet, Users, UserRoundPlus, Rocket,
 } from "lucide-react"
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
