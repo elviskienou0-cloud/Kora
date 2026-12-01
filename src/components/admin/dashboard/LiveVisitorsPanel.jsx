@@ -11,11 +11,7 @@ export default function LiveVisitorsPanel({ count = 0, pages = [] }) {
         <strong className="text-[42px] font-bold leading-none tabular-nums text-[#16a34a]">{Number(count).toLocaleString("fr-FR")}</strong>
         <span className="pb-1 text-[13px] text-[#17191f]">actifs maintenant</span>
       </div>
-      <div className="my-4 h-[34px] overflow-hidden border-b border-[#e5f2e8]">
-        <svg viewBox="0 0 280 36" preserveAspectRatio="none" className="h-full w-full">
-          <path d="M0 29 L20 28 L38 30 L54 26 L72 27 L90 14 L108 25 L126 17 L145 27 L163 9 L181 17 L199 12 L217 23 L235 10 L253 15 L280 4" fill="none" stroke="#16a34a" strokeWidth="2" />
-        </svg>
-      </div>
+      <div className="my-4 flex h-[34px] items-center border-b border-[#e5f2e8] text-[10px] text-[#858585]">Données actualisées automatiquement toutes les 30 secondes</div>
       <p className="mb-2 text-[12px] font-bold text-[#17191f]">Pages actuelles</p>
       {pages.length ? <ul className="space-y-2">{pages.slice(0,4).map((item,index) => {
         const Icon = icons[index] || Search
