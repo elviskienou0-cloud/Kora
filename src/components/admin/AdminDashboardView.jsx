@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { BarChart3, CalendarDays, Eye, Rocket, Users, UserRoundPlus } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
 import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
 import MetricCard from "@/components/admin/dashboard/MetricCard"
@@ -43,19 +42,19 @@ export default function AdminDashboardView({ onNavigate }) {
     <div className="kora-admin-dashboard space-y-3.5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-3 text-[29px] font-bold leading-tight tracking-tight text-[#111827]">
-            <BarChart3 className="h-[34px] w-[34px] shrink-0 text-[#d99b16]" strokeWidth={2.6} />
+          <h1 className="flex items-center gap-3 text-[29px] font-bold leading-tight tracking-tight text-admin-ink">
+            <BarChart3 className="h-[34px] w-[34px] shrink-0 text-admin-gold" strokeWidth={2.6} />
             Vue d’ensemble
           </h1>
           <p className="mt-1 pl-[47px] text-[15px] text-[#242832]">Pilotez l’activité et la croissance de KORA</p>
         </div>
-        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-white p-1">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-admin-panel p-1">
           {periods.map((item) => <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors ${period === item.value ? "bg-[#d99b16] text-white shadow-sm" : "text-[#20232b] hover:bg-[#f5f5f5]"}`}>{item.label}</button>)}
           <button type="button" onClick={() => setPeriod("custom")} aria-label="Choisir une période personnalisée" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#20232b] hover:bg-[#f5f5f5]"><CalendarDays className="h-4 w-4"/></button>
         </div>
       </header>
 
-      {period === "custom" ? <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-[#e5e5e5] bg-white p-3">
+      {period === "custom" ? <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-admin-border bg-white p-3">
         <CalendarDays className="h-4 w-4 text-[#d99b16]"/>
         <label className="text-xs text-[#555]">Du <input type="date" value={startDate} max={endDate || today()} onChange={(event)=>setStartDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
         <label className="text-xs text-[#555]">Au <input type="date" value={endDate} min={startDate} max={today()} onChange={(event)=>setEndDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
