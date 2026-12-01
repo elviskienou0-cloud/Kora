@@ -147,3 +147,52 @@
     transition: none !important;
   }
 }
+
+/* Administration KORA: navigation sombre et dorée, limitée au rôle admin. */
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar {
+  border-color: #292929;
+  border-radius: 0;
+  margin: 0;
+  height: 100vh;
+  background: #111111;
+  color: #f7f7f7;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content > div:first-child {
+  border-color: #292929;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a {
+  border-radius: 9px !important;
+  min-height: 40px;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a[aria-current="page"] {
+  color: #fff !important;
+  background: linear-gradient(105deg, #b9820d, #d9a323) !important;
+  border-color: transparent;
+  box-shadow: none;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]) {
+  color: #e5e5e5;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]):hover {
+  background: #242424 !important;
+  color: #fff !important;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-topbar {
+  margin: 0;
+  border-radius: 0;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+.kora-admin-dashboard .recharts-tooltip-wrapper { outline: none; }
+.kora-admin-dashboard .recharts-default-tooltip {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 10px;
+  background: hsl(var(--card)) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .08);
+}
+@media (max-width: 767px) {
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar { display: none; }
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-mobile-drawer { background: #111 !important; color: #fff; }
+}
