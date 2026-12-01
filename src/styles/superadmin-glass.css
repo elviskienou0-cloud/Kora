@@ -430,3 +430,68 @@
   .kora-workspace[data-kora-role="admin"] .kora-admin-account-trigger { padding-right: 7px; }
   .kora-workspace[data-kora-role="admin"] .kora-admin-account-trigger > span:nth-child(2) { display: none; }
 }
+
+
+/* Exact admin rail controls: each destination remains a distinct, full-width button. */
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav {
+  padding: 14px 9px 10px;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav section {
+  margin-bottom: 9px;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav section > p {
+  min-height: 22px;
+  padding: 11px 12px 6px;
+  color: #d2d2d2;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  margin: 1px 0;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px !important;
+  color: #f0f0f0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  stroke-width: 2;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a[aria-current="page"] {
+  border-color: transparent;
+  background: linear-gradient(100deg, #a9780c 0%, #c99316 52%, #d9a323 100%) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12);
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content > div:last-child {
+  margin: 8px 9px 10px;
+  padding: 7px;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  background: #101010;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content > div:last-child > button {
+  min-height: 42px;
+  border-radius: 7px;
+}
+.kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content > div:last-child > button:hover {
+  background: #1b1b1b;
+}
+@media (max-height: 760px) {
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav { padding-top: 8px; }
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav section { margin-bottom: 3px; }
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav a { min-height: 35px; }
+  .kora-workspace[data-kora-role="admin"] .kora-workspace-sidebar-content nav section > p { padding-top: 6px; }
+}
