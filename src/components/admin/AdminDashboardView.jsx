@@ -111,7 +111,7 @@ export default function AdminDashboardView({ onNavigate }) {
     <div className="kora-admin-dashboard space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[27px] font-bold tracking-tight">Vue d’ensemble</h1>
+          <h1 className="flex items-center gap-3 text-[27px] font-bold tracking-tight"><BarChart3 className="h-8 w-8 text-gold" strokeWidth={2.5} />Vue d’ensemble</h1>
           <p className="mt-1 text-sm text-muted-foreground">Pilotez l’activité et la croissance de KORA</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
