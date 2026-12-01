@@ -2,11 +2,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const ALLOWED_DEVICES = new Set(["phone", "computer", "tablet", "other"])
 
 function json(res, status, body) {
-  res.status(status).setHeader("Cache-Control", "no-store").json(body)
+  res.setHeader("Cache-Control", "no-store")
+  return res.status(status).json(body)
 }
 
 export default async function handler(req, res) {
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {\n    return json(res, 204, { ok: true, skipped: true })\n  }\n\n  if (req.method !== "POST") {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+    res.setHeader("Cache-Control", "no-store")
+    return res.status(204).end()
+  }
+
+  if (req.method !== "POST") {
     res.setHeader("Allow", "POST")
     return json(res, 405, { error: "Method not allowed" })
   }
@@ -17,13 +23,31 @@ export default async function handler(req, res) {
     return json(res, 503, { error: "Analytics endpoint is not configured" })
   }
 
-  let body\n  try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {} }\n  catch { return json(res, 400, { error: "Invalid JSON body" }) }
-  const { visitor_id: visitorId, session_id: sessionId, path, referrer_host: referrerHost, event_type: eventType } = body
+  let body
+  try {
+    body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {}
+  } catch {
+    return json(res, 400, { error: "Invalid JSON body" })
+  }
+
+  const {
+    visitor_id: visitorId,
+    session_id: sessionId,
+    path,
+    referrer_host: referrerHost,
+    event_type: eventType,
+  } = body
 
   if (!UUID.test(String(visitorId || "")) || !UUID.test(String(sessionId || ""))) {
     return json(res, 400, { error: "Invalid analytics identifiers" })
   }
-  if (typeof path !== "string" || !path.startsWith("/") || path.length > 300 || /[?#]/.test(path) || /^\/(admin|superadmin)(\/|$)/i.test(path)) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/") ||
+    path.length > 300 ||
+    /[?#]/.test(path) ||
+    /^\/(admin|superadmin)(\/|$)/i.test(path)
+  ) {
     return json(res, 400, { error: "Invalid analytics path" })
   }
   if (!["page_view", "heartbeat"].includes(eventType)) {
@@ -43,8 +67,17 @@ export default async function handler(req, res) {
   if (typeof referrerHost === "string" && referrerHost.length <= 2048) {
     try {
       const parsed = new URL(referrerHost)
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") safeReferrer = parsed.hostname.toLowerCase().replace(/^www\./, "").slice(0, 180)
-    } catch { /* Ignore invalid referrer */ }
+      const requestHost = String(req.headers.host || "").split(":")[0].toLowerCase()
+      const referrerHostname = parsed.hostname.toLowerCase()
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        referrerHostname !== requestHost
+      ) {
+        safeReferrer = referrerHostname.replace(/^www\./, "").slice(0, 180)
+      }
+    } catch {
+      // Ignore invalid referrers. Only the hostname is retained.
+    }
   }
 
   const country = String(req.headers["x-vercel-ip-country"] || "UN").toUpperCase()
@@ -68,6 +101,7 @@ export default async function handler(req, res) {
         p_event_type: eventType,
       }),
     })
+
     if (!response.ok) {
       const detail = await response.text()
       return json(res, 502, { error: "Analytics storage failed", detail: detail.slice(0, 300) })
