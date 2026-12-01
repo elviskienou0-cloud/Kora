@@ -6,7 +6,7 @@ function json(res, status, body) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {\n    return json(res, 204, { ok: true, skipped: true })\n  }\n\n  if (req.method !== "POST") {
     res.setHeader("Allow", "POST")
     return json(res, 405, { error: "Method not allowed" })
   }
