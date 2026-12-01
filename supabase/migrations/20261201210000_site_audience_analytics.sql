@@ -54,7 +54,6 @@ declare
   v_device text;
   v_country text;
   v_referrer text;
-  v_last_seen timestamptz;
   v_duplicate boolean;
 begin
   if p_visitor_id is null or p_session_id is null then
@@ -72,10 +71,6 @@ begin
   v_device := case when p_device_type in ('phone','computer','tablet','other') then p_device_type else 'other' end;
   v_country := case when upper(coalesce(p_country_code,'')) ~ '^[A-Z]{2}$' then upper(p_country_code) else 'UN' end;
   v_referrer := nullif(left(lower(regexp_replace(coalesce(p_referrer_host,''), '^www\.', '')), 180), '');
-
-  select last_seen into v_last_seen
-  from public.site_analytics_sessions
-  where session_id = p_session_id;
 
   insert into public.site_analytics_sessions (
     session_id, visitor_id, current_path, device_type, country_code, started_at, last_seen
