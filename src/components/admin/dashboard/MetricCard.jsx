@@ -1,7 +1,7 @@
 export default function MetricCard({ icon: Icon, label, value, note, trend }) {
   return (
     <section className="flex min-h-[116px] min-w-0 items-center gap-3 rounded-[10px] border border-admin-border bg-admin-panel px-3.5 py-3 text-admin-ink">
-      <span className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-full bg-admin-iconBg text-[#d99b16]">
+      <span className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-full bg-admin-icon-bg text-[#d99b16]">
         <Icon className="h-[27px] w-[27px]" strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex-1">
