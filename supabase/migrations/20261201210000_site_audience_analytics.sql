@@ -188,9 +188,9 @@ begin
     'sources', (
       select coalesce(jsonb_agg(jsonb_build_object('source', source, 'visits', visits, 'share', round(visits * 100.0 / nullif(total,0), 1)) order by visits desc), '[]'::jsonb)
       from (
-        select source, count(*) as visits, sum(count(*)) over () as total
+        select source, count(distinct visitor_id) as visits, sum(count(distinct visitor_id)) over () as total
         from (
-          select case
+          select visitor_id, case
             when referrer_host is null then 'Accès direct'
             when referrer_host like '%google.%' or referrer_host like '%bing.%' or referrer_host like '%yahoo.%' then 'Moteurs de recherche'
             when referrer_host like '%facebook.%' or referrer_host like '%fb.%' then 'Facebook'
@@ -208,7 +208,7 @@ begin
     'devices', (
       select coalesce(jsonb_agg(jsonb_build_object('device', device_type, 'visits', visits, 'share', round(visits * 100.0 / nullif(total,0), 1)) order by visits desc), '[]'::jsonb)
       from (
-        select device_type, count(*) as visits, sum(count(*)) over () as total
+        select device_type, count(distinct visitor_id) as visits, sum(count(distinct visitor_id)) over () as total
         from public.site_analytics_events
         where created_at >= v_start and created_at < v_end
         group by device_type
@@ -217,7 +217,7 @@ begin
     'countries', (
       select coalesce(jsonb_agg(jsonb_build_object('country_code', country_code, 'visits', visits, 'share', round(visits * 100.0 / nullif(total,0), 1)) order by visits desc), '[]'::jsonb)
       from (
-        select country_code, count(*) as visits, sum(count(*)) over () as total
+        select country_code, count(distinct visitor_id) as visits, sum(count(distinct visitor_id)) over () as total
         from public.site_analytics_events
         where created_at >= v_start and created_at < v_end and country_code <> 'UN'
         group by country_code order by count(*) desc limit 8
