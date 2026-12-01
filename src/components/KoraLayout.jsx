@@ -35,6 +35,7 @@ import {
   WalletCards,
   Megaphone,
   BarChart3,
+  Star,
 } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
@@ -270,17 +271,17 @@ function getMenuItems(t) {
         section: "Gestion",
       },
       {
-        label: "Demandes",
-        href: "/admin?view=requests",
-        icon: ClipboardList,
-        view: "requests",
-        section: "Gestion",
-      },
-      {
         label: "Projets",
         href: "/admin?view=projects",
         icon: BriefcaseBusiness,
         view: "projects",
+        section: "Gestion",
+      },
+      {
+        label: "Demandes",
+        href: "/admin?view=requests",
+        icon: ClipboardList,
+        view: "requests",
         section: "Gestion",
       },
       {
@@ -305,17 +306,17 @@ function getMenuItems(t) {
         section: "Finances",
       },
       {
-        label: "Annonces",
-        href: "/admin?view=announcements",
-        icon: Megaphone,
-        view: "announcements",
-        section: "Administration",
-      },
-      {
         label: "Modération",
         href: "/admin?view=moderation",
         icon: ShieldCheck,
         view: "moderation",
+        section: "Administration",
+      },
+      {
+        label: "Annonces",
+        href: "/admin?view=announcements",
+        icon: Megaphone,
+        view: "announcements",
         section: "Administration",
       },
       {
@@ -424,6 +425,7 @@ export default function KoraLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [adminTopbarMenuOpen, setAdminTopbarMenuOpen] = useState(false)
   const [adminAccess, setAdminAccess] = useState(null)
   const [managerPlanAccess, setManagerPlanAccess] = useState(null)
   const [expandedAdminGroups, setExpandedAdminGroups] = useState({})
@@ -561,21 +563,23 @@ export default function KoraLayout() {
   const renderSidebarContent = () => (
     <aside className="kora-workspace-sidebar-content flex flex-col h-full">
       <div className="p-5 border-b border-sidebar-border">
-        <Link
-          to={homeHref}
-          className="flex items-center gap-2 group"
-        >
-          <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-border group-hover:ring-gold/40 transition-all">
-            <img
-              src={koraLogo}
-              alt="KORA"
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <span className="text-xl font-bold font-display tracking-tight text-foreground">
-            KORA
-          </span>
+        <Link to={homeHref} className="flex items-center gap-2.5 group">
+          {role === "admin" ? (
+            <>
+              <Star className="h-12 w-12 shrink-0 fill-[#e5ad25] text-[#e5ad25] drop-shadow-sm" strokeWidth={1.2} />
+              <span className="min-w-0">
+                <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
+                <span className="mt-1 block text-[9px] font-medium tracking-wide text-white/75">Talent · Opportunité · Réussite</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-border group-hover:ring-gold/40 transition-all">
+                <img src={koraLogo} alt="KORA" className="w-full h-full object-cover" />
+              </div>
+              <span className="text-xl font-bold font-display tracking-tight text-foreground">KORA</span>
+            </>
+          )}
         </Link>
       </div>
 
@@ -890,99 +894,79 @@ export default function KoraLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="kora-workspace-topbar sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
-          <div className="kora-workspace-topbar-inner h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              {isMobile && (
-                <button
-                  onClick={() => setSidebarOpen(true)}
-                  className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors"
-                  aria-label="Ouvrir le menu"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5 fill-none stroke-current stroke-2"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 6h16M4 12h16M4 18h16" />
-                  </svg>
-                </button>
-              )}
-
-              {role === "admin" || role === "superadmin" ? (
-                <form
-                  className="relative hidden w-[min(420px,40vw)] sm:block"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-
-                    const q =
-                      new FormData(e.currentTarget)
-                        .get("q")
-                        ?.toString()
-                        .trim() || ""
-
-                    navigate(
-                      `/admin?view=users${
-                        q
-                          ? `&q=${encodeURIComponent(q)}`
-                          : ""
-                      }`
-                    )
-                  }}
-                >
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-                  <input
-                    name="q"
-                    type="search"
-                    placeholder="Rechercher un utilisateur…"
-                    className="h-10 w-full rounded-xl border border-border bg-card pl-10 pr-3 text-sm outline-none focus:border-gold/60"
-                  />
-                </form>
-              ) : (
-                <>
-                  <div className="hidden sm:block text-sm font-medium text-muted-foreground shrink-0">
-                    KORA
-                  </div>
-
-                  <AnnouncementTicker />
-                </>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <LanguageSwitcher compact />
-
-              <ThemeToggle />
-
-              {role !== "admin" &&
-                role !== "superadmin" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate("/messages")
-                    }
-                    className="p-2 rounded-lg hover:bg-accent transition-colors"
-                    aria-label={t(
-                      "navigation.messages"
-                    )}
-                  >
-                    <MessageCircle className="h-5 w-5" />
+          {role === "admin" ? (
+            <div className="kora-workspace-topbar-inner kora-admin-topbar-inner">
+              <div className="kora-admin-breadcrumb">
+                {isMobile && (
+                  <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-2 hover:bg-black/5" aria-label="Ouvrir le menu">
+                    <span className="text-lg">☰</span>
                   </button>
                 )}
-
-              <div className="h-8 w-px bg-border mx-1" />
-
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-semibold leading-none">
-                  {user?.name || t("account.name")}
-                </p>
-
-                <p className="text-[11px] text-gold-dark mt-1">
-                  {roleInfo.label}
-                </p>
+                <Link to="/admin" aria-label="Administration, accueil" className="rounded-lg p-2 text-[#17191f] hover:bg-black/5">
+                  <Home className="h-[18px] w-[18px]" />
+                </Link>
+                <span className="text-sm text-[#737780]">Administration</span>
+                <span className="text-[#b7b9be]">/</span>
+                <strong className="truncate text-sm font-semibold text-[#17191f]">{({
+                  dashboard: "Vue d’ensemble", audience: "Audience", users: "Utilisateurs", managers: "Managers",
+                  clients: "Clients", talents: "Talents", projects: "Projets", requests: "Demandes", messages: "Messages",
+                  payments: "Paiements", subscriptions: "Abonnements", moderation: "Modération", announcements: "Annonces",
+                  logs: "Journaux", settings: "Paramètres", administrators: "Administrateurs",
+                })[new URLSearchParams(location.search).get("view") || "dashboard"] || "Vue d’ensemble"}</strong>
+              </div>
+              <form className="kora-admin-search" onSubmit={(event) => {
+                event.preventDefault()
+                const query = new FormData(event.currentTarget).get("q")?.toString().trim() || ""
+                navigate(`/admin?view=users${query ? `&q=${encodeURIComponent(query)}` : ""}`)
+              }}>
+                <Search className="h-[18px] w-[18px] shrink-0 text-[#172b75]" />
+                <input name="q" type="search" placeholder="Rechercher..." aria-label="Rechercher dans l’administration" />
+              </form>
+              <div className="kora-admin-topbar-actions">
+                <button type="button" onClick={() => navigate("/admin?view=announcements")} className="kora-admin-notification" aria-label="Ouvrir les annonces et notifications">
+                  <Bell className="h-5 w-5" />
+                </button>
+                <div className="relative">
+                  <button type="button" onClick={() => setAdminTopbarMenuOpen((open) => !open)} aria-expanded={adminTopbarMenuOpen} className="kora-admin-account-trigger">
+                    <span className="kora-admin-avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</span>
+                    <span>Admin</span>
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                  {adminTopbarMenuOpen && (
+                    <div className="kora-admin-account-menu">
+                      <button type="button" onClick={() => { setAdminTopbarMenuOpen(false); navigate("/admin?view=settings") }}>
+                        <User className="h-4 w-4" /> Profil administrateur
+                      </button>
+                      <button type="button" onClick={() => { setAdminTopbarMenuOpen(false); handleLogout() }}>
+                        <LogOut className="h-4 w-4" /> Déconnexion
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
+          ) : (
+            <div className="kora-workspace-topbar-inner h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                {isMobile && (
+                  <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Ouvrir le menu">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                  </button>
+                )}
+                <div className="hidden sm:block text-sm font-medium text-muted-foreground shrink-0">KORA</div>
+                <AnnouncementTicker />
+              </div>
+              <div className="flex items-center gap-2">
+                <LanguageSwitcher compact />
+                <ThemeToggle />
+                <div className="h-8 w-px bg-border mx-1" />
+                <div className="text-right hidden sm:block">
+                  <p className="text-sm font-semibold leading-none">{user?.name || t("account.name")}</p>
+                  <p className="text-[11px] text-gold-dark mt-1">{roleInfo.label}</p>
+                </div>
+              </div>
             </div>
+          )}
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
