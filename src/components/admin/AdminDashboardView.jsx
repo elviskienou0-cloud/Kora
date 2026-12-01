@@ -1,4 +1,4 @@
-import { ArrowUpRight, CreditCard, FolderKanban, Loader2, RefreshCw, Users, UserRound, UserCog } from "lucide-react"
+import { ArrowUpRight, FolderKanban, Loader2, RefreshCw, Users, UserRound, UserCog } from "lucide-react"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 import { Button } from "@/components/ui/button"
