@@ -7,7 +7,7 @@ function dateLabel(value) {
 }
 
 export default function RecentActivityTable({ items=[], onViewAll }) {
-  return <DashboardPanel title="Activité récente" icon={Clock3} className="min-h-[186px]">
+  return <DashboardPanel title="Activité récente" icon={Clock3} className="min-h-[186px]" action={<button type="button" onClick={onViewAll} className="shrink-0 text-[11px] font-semibold text-admin-goldDark hover:underline">Voir tout <ArrowRight className="ml-1 inline h-3 w-3"/></button>}>
     <div className="overflow-x-auto">
       {items.length ? <table className="w-full min-w-[470px] text-left text-[11px]">
         <thead className="bg-[#fafafa] text-[#343741]"><tr>{["Date / Heure","Événement","Détail","Source"].map(label=><th key={label} className="px-2 py-2 font-semibold">{label}</th>)}</tr></thead>
@@ -19,6 +19,5 @@ export default function RecentActivityTable({ items=[], onViewAll }) {
         </tr>)}</tbody>
       </table> : <p className="py-8 text-center text-xs text-admin-muted">Aucune activité mesurée pour cette période.</p>}
     </div>
-    {onViewAll ? <button type="button" onClick={onViewAll} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#bd8610] hover:underline">Voir tout <ArrowRight className="h-3 w-3"/></button> : null}
   </DashboardPanel>
 }
