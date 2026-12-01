@@ -566,7 +566,7 @@ export default function KoraLayout() {
         <Link to={homeHref} className="flex items-center gap-2.5 group">
           {role === "admin" ? (
             <>
-              <Star className="h-12 w-12 shrink-0 fill-[#e5ad25] text-[#e5ad25] drop-shadow-sm" strokeWidth={1.2} />
+              <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
                 <span className="mt-1 block text-[9px] font-medium tracking-wide text-white/75">Talent · Opportunité · Réussite</span>
