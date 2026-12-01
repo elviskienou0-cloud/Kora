@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import {
   Activity, ArrowRight, BarChart3, CalendarDays, Eye, Globe2, Laptop,
-  Loader2, MapPin, Monitor, MousePointer2, RefreshCw, Rocket,
+  Loader2, MapPin, Monitor, RefreshCw, Rocket,
   Smartphone, Tablet, Users, UserRoundPlus,
 } from "lucide-react"
 import {
@@ -55,7 +55,7 @@ function Panel({ title, icon: Icon, children, action, className = "" }) {
   )
 }
 
-function BarRows({ items, labelKey, valueKey, shareKey, empty = "Aucune donnée pour cette période." }) {
+function BarRows({ items, labelKey, shareKey, empty = "Aucune donnée pour cette période." }) {
   if (!items?.length) return <p className="py-8 text-center text-xs text-muted-foreground">{empty}</p>
   return <div className="space-y-3">{items.map((item, index) => {
     const share = Math.max(0, Math.min(100, Number(item[shareKey] || 0)))
