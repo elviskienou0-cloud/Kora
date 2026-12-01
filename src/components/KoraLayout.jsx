@@ -34,6 +34,7 @@ import {
   UserCog,
   WalletCards,
   Megaphone,
+  BarChart3,
 } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
@@ -233,6 +234,12 @@ function getMenuItems(t) {
         view: "dashboard",
       },
       {
+        label: "Statistiques",
+        href: "/admin?view=audience",
+        icon: BarChart3,
+        view: "audience",
+      },
+      {
         label: "Utilisateurs",
         href: "/admin?view=users",
         icon: Users,
@@ -338,6 +345,7 @@ const SUPERADMIN_NAV_GROUPS = [
     label: "Activité",
     icon: BriefcaseBusiness,
     items: [
+      { label: "Statistiques", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
       { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
       { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
       { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
@@ -466,6 +474,7 @@ export default function KoraLayout() {
   // ==========================================================
 
   const permissionMap = {
+    audience: "analytics.read",
     users: "users.read",
     managers: "managers.read",
     clients: "users.read",

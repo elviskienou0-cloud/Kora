@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/AuthContext"
 import { queryClient } from "@/lib/queryClient"
 import AdminDashboardView from "@/components/admin/AdminDashboardView.jsx"
+import AdminAudience from "@/pages/admin/Audience.jsx"
 
 import AdminUsers from "@/pages/admin/Users.jsx"
 import AdminTalents from "@/pages/admin/Talents.jsx"
@@ -47,6 +48,7 @@ const VIEW_LABELS = {
   announcements: "Annonces",
   settings: "Paramètres administration",
   administrators: "Admins & associés",
+  audience: "Statistiques",
 }
 
 export default function AdminPanel() {
@@ -153,6 +155,8 @@ export default function AdminPanel() {
 
   const renderCurrentView = () => {
     switch (view) {
+      case "audience":
+        return <AdminAudience />
       case "users":
         return <AdminUsers />
       case "managers":
@@ -188,6 +192,7 @@ export default function AdminPanel() {
   }
 
   const associatePermissionByView = {
+    audience: "analytics.read",
     users: "users.read",
     managers: "managers.read",
     clients: "clients.read",
