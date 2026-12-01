@@ -8,8 +8,8 @@ function flag(code) {
 }
 
 export default function CountriesPanel({ items=[] }) {
-  return <DashboardPanel title="Pays des visiteurs" icon={Globe} className="min-h-[186px]">
-    {items.length ? <div className="space-y-3">{items.slice(0,5).map(item=><div key={item.country_code} className="grid grid-cols-[20px_minmax(90px,.9fr)_minmax(70px,1.4fr)_42px_40px] items-center gap-2 text-[12px]">
+  return <DashboardPanel title="Pays des visiteurs" icon={Globe} className="min-h-admin-panel-short">
+    {items.length ? <div className="space-y-3">{items.slice(0,5).map(item=><div key={item.country_code} className="grid grid-cols-[20px_minmax(90px,.9fr)_minmax(70px,1.4fr)_42px_40px] items-center gap-2 text-admin-body">
       <span aria-hidden="true">{flag(item.country_code)}</span>
       <span className="truncate">{formatCountryName(item.country_code)}</span>
       <span className="h-[11px] overflow-hidden rounded-full bg-admin-track"><span className="block h-full rounded-full bg-gradient-to-r from-[#d89b13] to-[#efb82e]" style={{width:`${Math.max(0,Math.min(100,Number(item.share)||0))}%`}}/></span>
