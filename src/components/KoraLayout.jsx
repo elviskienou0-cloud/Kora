@@ -228,100 +228,116 @@ function getMenuItems(t) {
 
     admin: [
       {
-        label: "Tableau de bord",
+        label: "Vue d’ensemble",
         href: "/admin",
         icon: LayoutDashboard,
         view: "dashboard",
+        section: "Pilotage",
       },
       {
-        label: "Statistiques",
+        label: "Audience",
         href: "/admin?view=audience",
         icon: BarChart3,
         view: "audience",
+        section: "Pilotage",
       },
       {
         label: "Utilisateurs",
         href: "/admin?view=users",
         icon: Users,
         view: "users",
+        section: "Gestion",
       },
       {
         label: "Managers",
         href: "/admin?view=managers",
         icon: UserCog,
         view: "managers",
+        section: "Gestion",
       },
       {
         label: "Clients",
         href: "/admin?view=clients",
         icon: UserCheck,
         view: "clients",
+        section: "Gestion",
       },
       {
         label: "Talents",
         href: "/admin?view=talents",
         icon: ContactRound,
         view: "talents",
+        section: "Gestion",
       },
       {
         label: "Demandes",
         href: "/admin?view=requests",
         icon: ClipboardList,
         view: "requests",
+        section: "Gestion",
       },
       {
         label: "Projets",
         href: "/admin?view=projects",
         icon: BriefcaseBusiness,
         view: "projects",
+        section: "Gestion",
       },
       {
         label: "Messages",
         href: "/admin?view=messages",
         icon: MessageCircle,
         view: "messages",
+        section: "Gestion",
       },
       {
         label: "Paiements",
         href: "/admin?view=payments",
         icon: WalletCards,
         view: "payments",
+        section: "Finances",
       },
       {
         label: "Abonnements",
         href: "/admin?view=subscriptions",
         icon: CreditCard,
         view: "subscriptions",
+        section: "Finances",
       },
       {
         label: "Annonces",
         href: "/admin?view=announcements",
         icon: Megaphone,
         view: "announcements",
+        section: "Administration",
       },
       {
         label: "Modération",
         href: "/admin?view=moderation",
         icon: ShieldCheck,
         view: "moderation",
+        section: "Administration",
       },
       {
-        label: "Logs",
+        label: "Journaux",
         href: "/admin?view=logs",
         icon: ScrollText,
         view: "logs",
+        section: "Administration",
       },
       {
         label: "Paramètres",
         href: "/admin?view=settings",
         icon: Settings,
         view: "settings",
+        section: "Administration",
       },
       {
-        label: "Admins & associés",
+        label: "Administrateurs",
         href: "/admin?view=administrators",
         icon: UserCog,
         view: "administrators",
+        section: "Administration",
         superAdminOnly: true,
       },
     ],
@@ -632,25 +648,34 @@ export default function KoraLayout() {
               )
             })}
           </div>
+        ) : role === "admin" ? (
+          <div className="space-y-4">
+            {["Pilotage", "Gestion", "Finances", "Administration"].map((section) => {
+              const sectionItems = menu.filter((item) => item.section === section)
+              if (!sectionItems.length) return null
+              return <section key={section} className="space-y-1">
+                <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{section}</p>
+                {sectionItems.map((item) => {
+                  const active = (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
+                  return <NavLink key={item.href} to={item.href} end onClick={() => isMobile && setSidebarOpen(false)} className={cn(
+                    "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    active ? "kora-admin-active-nav" : "text-white/85 hover:bg-white/10 hover:text-white"
+                  )}>
+                    <item.icon className="h-[18px] w-[18px] shrink-0 text-current" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                })}
+              </section>
+            })}
+          </div>
         ) : (
           <ul className="space-y-1">
             {menu.map((item) => (
               <li key={item.href}>
-                <NavLink
-                  to={item.href}
-                  end
-                  onClick={() => isMobile && setSidebarOpen(false)}
-                  className={({ isActive }) => {
-                    const currentView = new URLSearchParams(location.search).get("view") || "dashboard"
-                    const active = role === "admin" ? currentView === (item.view || "dashboard") : isActive
-                    return cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 group",
-                      active
-                        ? "bg-sidebar-accent text-sidebar-foreground shadow-sm"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                    )
-                  }}
-                >
+                <NavLink to={item.href} end onClick={() => isMobile && setSidebarOpen(false)} className={({ isActive }) => cn(
+                  "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                  isActive ? "bg-sidebar-accent text-sidebar-foreground shadow-sm" : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                )}>
                   <item.icon className="h-5 w-5 text-sidebar-foreground/70 transition-colors group-hover:text-gold" />
                   <span>{item.label}</span>
                   <ChevronRight className="ml-auto h-4 w-4 -translate-x-2 text-gold opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
