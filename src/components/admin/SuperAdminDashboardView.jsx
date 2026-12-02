@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
   Activity,
@@ -338,7 +338,7 @@ function exportReport({ totals, subscriptions, payments, requestsCount }) {
 
 export default function SuperAdminDashboardView() {
   const { data, isLoading, isFetching, error, refetch } = useSuperAdminDashboardQuery()
-  const monthsCount = 12
+  const [monthsCount, setMonthsCount] = useState(12)
   const overview = data?.overview || {}
   const totals = overview.totals || {}
   const subscriptions = data?.subscriptions || []
@@ -360,10 +360,14 @@ export default function SuperAdminDashboardView() {
           <p>Pilotage de toute la plateforme KORA</p>
         </div>
         <div className="sa-heading-actions">
-          <button type="button" className="sa-period-button" aria-label="Période financière affichée">
+          <label className="sa-period-button">
             <CalendarDays size={18} />
             <span>Changer la période<small>{new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date())}</small></span>
-          </button>
+            <select aria-label="Période du graphique financier" value={monthsCount} onChange={(event) => setMonthsCount(Number(event.target.value))}>
+              <option value={6}>6 mois</option>
+              <option value={12}>12 mois</option>
+            </select>
+          </label>
           <button type="button" className="sa-export-button" onClick={() => exportReport({ totals, subscriptions, payments, requestsCount: data?.requestsCount })} disabled={!data || isLoading}>
             <Download size={17} /> Exporter le rapport
           </button>
@@ -381,7 +385,7 @@ export default function SuperAdminDashboardView() {
       </section>
 
       <section className="sa-grid sa-grid-main">
-        <Panel title="Finances" className="sa-finance-panel" action={<span className="sa-period-tag">12 derniers mois</span>}>
+        <Panel title="Finances" className="sa-finance-panel" action={<span className="sa-period-tag">{monthsCount} derniers mois</span>}>
           {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /> Chargement des paiements…</div> : partialErrors.payments ? <div className="sa-empty">Données financières indisponibles.</div> : <FinancialChart payments={payments} monthsCount={monthsCount} />}
         </Panel>
         <Panel title="Calendrier" className="sa-calendar-panel">
