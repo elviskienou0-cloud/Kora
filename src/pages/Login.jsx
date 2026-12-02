@@ -19,7 +19,6 @@ import { useAuth } from "@/lib/AuthContext"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { APP_PARAMS } from "@/lib/app-params"
 import koraLogo from "@/assets/kora-logo.svg"
-import ThemeToggle from "@/components/ThemeToggle.jsx"
 
 export default function Login() {
   const navigate = useNavigate()
