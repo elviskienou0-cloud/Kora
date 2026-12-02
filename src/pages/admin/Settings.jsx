@@ -94,6 +94,9 @@ export default function AdminSettings({ canEdit = false }) {
       setSaved(key)
       window.setTimeout(() => setSaved((current) => current === key ? "" : current), 2500)
     } catch (err) {
+      if (key === "maintenance_mode") {
+        setSettings((current) => ({ ...current, maintenance_mode: !Boolean(overrideValue) }))
+      }
       setError(err?.message || "Impossible d'enregistrer ce paramètre.")
     } finally {
       setSaving("")
