@@ -33,10 +33,10 @@ module.exports = {
   		},
   		colors: {
             admin: {
-              ink: '#17191f', gold: '#d99b16', 'gold-dark': '#bd8610', 'icon-bg': '#fbf6e9',
-              panel: '#ffffff', page: '#f7f7f6', border: '#e5e5e5', muted: '#858585',
-              track: '#f0f0f0', grid: '#ececec', positive: '#16a34a', 'positive-bg': '#f0fbf3',
-              'positive-border': '#b9e7c5', 'device-dark': '#20232b', 'device-muted': '#c9c1bb',
+              ink: 'hsl(var(--admin-ink))', gold: 'hsl(var(--admin-gold))', 'gold-dark': 'hsl(var(--admin-gold-dark))', 'icon-bg': 'hsl(var(--admin-icon-bg))',
+              panel: 'hsl(var(--admin-panel))', page: 'hsl(var(--admin-page))', border: 'hsl(var(--admin-border))', muted: 'hsl(var(--admin-muted))',
+              track: 'hsl(var(--admin-track))', grid: 'hsl(var(--admin-grid))', positive: 'hsl(var(--admin-positive))', 'positive-bg': 'hsl(var(--admin-positive-bg))',
+              'positive-border': 'hsl(var(--admin-positive-border))', 'device-dark': '#20232b', 'device-muted': '#c9c1bb',
             },
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
