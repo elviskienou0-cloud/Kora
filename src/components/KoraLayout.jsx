@@ -346,45 +346,30 @@ function getMenuItems(t) {
 
 
 const SUPERADMIN_NAV_GROUPS = [
-  {
-    label: "Gestion globale",
-    icon: Users,
-    items: [
-      { label: "Utilisateurs", href: "/admin?view=users", icon: Users, view: "users" },
-      { label: "Managers", href: "/admin?view=managers", icon: UserCog, view: "managers" },
-      { label: "Clients", href: "/admin?view=clients", icon: UserCheck, view: "clients" },
-      { label: "Talents", href: "/admin?view=talents", icon: ContactRound, view: "talents" },
-      { label: "Administrateurs", href: "/admin?view=administrators", icon: ShieldCheck, view: "administrators" },
-    ],
-  },
-  {
-    label: "Activité",
-    icon: BriefcaseBusiness,
-    items: [
-      { label: "Statistiques", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
-      { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
-      { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
-      { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
-      { label: "Paiements", href: "/admin?view=payments", icon: WalletCards, view: "payments" },
-      { label: "Abonnements", href: "/admin?view=subscriptions", icon: CreditCard, view: "subscriptions" },
-    ],
-  },
-  {
-    label: "Contenus",
-    icon: FileText,
-    items: [
-      { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
-      { label: "Modération", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
-      { label: "Journaux", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
-    ],
-  },
-  {
-    label: "Paramètres",
-    icon: Settings,
-    items: [
-      { label: "Configuration", href: "/admin?view=settings", icon: Settings, view: "settings" },
-    ],
-  },
+  { label: "Pilotage", icon: LayoutDashboard, items: [
+    { label: "Vue d’ensemble", href: "/superadmin", icon: LayoutDashboard, view: "dashboard" },
+    { label: "Audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
+  ]},
+  { label: "Gestion", icon: Users, items: [
+    { label: "Utilisateurs", href: "/admin?view=users", icon: Users, view: "users" },
+    { label: "Managers", href: "/admin?view=managers", icon: UserCog, view: "managers" },
+    { label: "Clients", href: "/admin?view=clients", icon: UserCheck, view: "clients" },
+    { label: "Talents", href: "/admin?view=talents", icon: ContactRound, view: "talents" },
+    { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
+    { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
+    { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
+  ]},
+  { label: "Finances", icon: WalletCards, items: [
+    { label: "Paiements", href: "/admin?view=payments", icon: WalletCards, view: "payments" },
+    { label: "Abonnements", href: "/admin?view=subscriptions", icon: CreditCard, view: "subscriptions" },
+  ]},
+  { label: "Administration", icon: ShieldCheck, items: [
+    { label: "Modération", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
+    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
+    { label: "Journaux", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
+    { label: "Paramètres", href: "/admin?view=settings", icon: Settings, view: "settings" },
+    { label: "Administrateurs", href: "/admin?view=administrators", icon: UserCog, view: "administrators" },
+  ]},
 ]
 
 function getRoleLabels(t) {
