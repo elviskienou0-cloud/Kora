@@ -1138,3 +1138,36 @@
   .kora-public-shell .kora-landing-hero-inner { grid-template-columns: .9fr 1.1fr; }
   .kora-public-shell .kora-landing-phones { transform: scale(.82); }
 }
+
+
+/* Admin dashboard palette: semantic tokens adapt to the active theme. */
+:root {
+  --admin-ink: 28 25% 12%;
+  --admin-gold: 40 82% 40%;
+  --admin-gold-dark: 40 84% 32%;
+  --admin-icon-bg: 43 75% 94%;
+  --admin-panel: 0 0% 100%;
+  --admin-page: 40 35% 98%;
+  --admin-border: 38 25% 86%;
+  --admin-muted: 28 10% 39%;
+  --admin-track: 42 24% 95%;
+  --admin-grid: 38 18% 90%;
+  --admin-positive: 145 63% 30%;
+  --admin-positive-bg: 135 55% 95%;
+  --admin-positive-border: 135 38% 78%;
+}
+.dark {
+  --admin-ink: 40 30% 96%;
+  --admin-gold: 43 88% 64%;
+  --admin-gold-dark: 43 88% 58%;
+  --admin-icon-bg: 38 45% 22%;
+  --admin-panel: 28 16% 12%;
+  --admin-page: 28 18% 9%;
+  --admin-border: 30 14% 27%;
+  --admin-muted: 35 14% 73%;
+  --admin-track: 28 15% 19%;
+  --admin-grid: 30 14% 27%;
+  --admin-positive: 142 55% 66%;
+  --admin-positive-bg: 145 35% 17%;
+  --admin-positive-border: 145 28% 31%;
+}
