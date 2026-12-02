@@ -9,7 +9,7 @@
   --muted: 40 20% 94%; --muted-foreground: 30 9% 43%;
   --accent: 43 70% 92%; --accent-foreground: 30 25% 13%;
   --border: 36 18% 86%; --input: 36 18% 82%; --ring: 43 82% 52%;
-  --gold: 43 82% 52%; --gold-light: 45 92% 70%; --gold-dark: 39 76% 39%;
+  --gold: 43 82% 52%; --gold-light: 45 92% 70%; --gold-dark: 43 80% 30%;
   --sidebar-background: 0 0% 100%; --sidebar-foreground: 30 18% 16%;
   --sidebar-primary: 43 82% 52%; --sidebar-primary-foreground: 30 25% 11%;
   --sidebar-accent: 43 62% 94%; --sidebar-accent-foreground: 30 18% 13%;
@@ -439,4 +439,147 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
 }
 @media(prefers-reduced-motion:reduce) {
   .kora-workspace-nav-link,.kora-workspace-nav-group-trigger,.kora-workspace-icon-action,.kora-workspace-account-trigger { transition:none!important; }
+}
+
+
+/* KORA shared floating navigation: one geometry for public routes. */
+.kora-floating-navigation { z-index: 70; }
+.kora-floating-navigation-shell {
+  width: 100%;
+  min-height: 66px;
+  border: 1px solid hsl(var(--border) / .88);
+  border-radius: 22px;
+  background: color-mix(in srgb, hsl(var(--card)) 90%, transparent);
+  color: hsl(var(--foreground));
+  box-shadow: 0 12px 38px rgb(24 20 10 / .09), inset 0 1px 0 hsl(var(--card) / .72);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+.kora-floating-navigation-shell a,
+.kora-floating-navigation-shell button:not([class*="bg-primary"]):not([class*="bg-gold"]) {
+  color: inherit;
+}
+.kora-floating-navigation-shell a:hover,
+.kora-floating-navigation-shell button:hover {
+  color: hsl(var(--foreground));
+}
+.kora-floating-navigation .kora-language-switcher {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.kora-public-shell .kora-floating-navigation-shell {
+  border-color: hsl(var(--border) / .9);
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
+}
+.kora-public-shell .kora-floating-navigation-shell .text-foreground\/65,
+.kora-public-shell .kora-floating-navigation-shell .text-foreground\/80 {
+  color: hsl(var(--foreground) / .82) !important;
+}
+@media (max-width: 767px) {
+  .kora-floating-navigation-shell { min-height: 60px; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kora-floating-navigation-shell,
+  .kora-floating-navigation-shell * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Theme-aware text and controls for public information and account pages. */
+.kora-public-shell .text-gray-500,
+.kora-public-shell .text-gray-600,
+.kora-public-shell .text-gray-700 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.kora-public-shell .text-gray-900 {
+  color: hsl(var(--foreground)) !important;
+}
+.kora-public-shell input:not([type="checkbox"]):not([type="radio"]),
+.kora-public-shell select,
+.kora-public-shell textarea {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+.kora-public-shell input::placeholder,
+.kora-public-shell textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+.kora-public-shell [class*="text-gold-dark"] {
+  color: hsl(var(--gold-dark));
+}
+.dark .kora-public-shell [class*="text-gold-dark"] {
+  color: hsl(var(--gold-light));
+}
+.kora-public-shell .border-gray-200,
+.kora-public-shell .border-gray-300 {
+  border-color: hsl(var(--border)) !important;
+}
+.kora-public-shell .bg-gray-50,
+.kora-public-shell .bg-gray-100 {
+  background-color: hsl(var(--muted)) !important;
+}
+
+
+/* Legacy utility classes inside authenticated pages must follow the active theme. */
+.kora-workspace main .text-gray-400,
+.kora-workspace main .text-gray-500,
+.kora-workspace main .text-gray-600 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.kora-workspace main .text-gray-700,
+.kora-workspace main .text-gray-800,
+.kora-workspace main .text-gray-900,
+.kora-workspace main .text-black {
+  color: hsl(var(--foreground)) !important;
+}
+.dark .kora-workspace main .bg-white,
+.dark .kora-workspace main .bg-gray-50,
+.dark .kora-workspace main .bg-gray-100 {
+  background-color: hsl(var(--card)) !important;
+}
+.kora-workspace main input,
+.kora-workspace main select,
+.kora-workspace main textarea {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+.kora-workspace main input::placeholder,
+.kora-workspace main textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+
+
+.kora-public-shell [class~="text-gold"],
+.kora-public-shell [class~="text-amber-500"],
+.kora-public-shell [class~="text-amber-600"],
+.kora-public-shell [class~="text-yellow-500"],
+.kora-public-shell [class~="text-yellow-600"] {
+  color: hsl(var(--gold-dark)) !important;
+}
+.dark .kora-public-shell [class~="text-gold"],
+.dark .kora-public-shell [class~="text-amber-500"],
+.dark .kora-public-shell [class~="text-amber-600"],
+.dark .kora-public-shell [class~="text-yellow-500"],
+.dark .kora-public-shell [class~="text-yellow-600"] {
+  color: hsl(var(--gold-light)) !important;
+}
+
+
+/* The floating capsule is a theme surface, including on the dark landing hero. */
+.kora-floating-navigation .kora-theme-toggle,
+.kora-lp .kora-floating-navigation .kora-theme-toggle {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--card) / .92) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.dark .kora-floating-navigation .kora-theme-toggle,
+.dark .kora-lp .kora-floating-navigation .kora-theme-toggle {
+  color: hsl(var(--foreground)) !important;
+}
+.dark .kora-public-shell:not(.kora-lp) .bg-white {
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
 }

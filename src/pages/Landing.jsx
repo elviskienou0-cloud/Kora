@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import LandingHero from "@/components/landing/LandingHero"
 import LandingFooter from "@/components/landing/LandingFooter"
-import LandingNav from "@/components/landing/LandingNav"
+import LandingHeader from "@/components/landing/LandingHeader"
 import LandingProcess from "@/components/landing/LandingProcess"
 import LandingManifesto from "@/components/landing/LandingManifesto"
 import LandingCategories from "@/components/landing/LandingCategories"
@@ -16,7 +16,7 @@ import "@/styles/landing-spotlight.css"
 import "@/styles/landing-final.css"
 
 export default function Landing() {
-  const { t, language, setLanguage } = useI18n()
+  const { t, language } = useI18n()
 
   useEffect(() => {
     const root = document.documentElement
@@ -49,28 +49,9 @@ export default function Landing() {
     }
   }, [language])
 
-  const navLinks = [
-    { id: "categories", label: t("landing.navCategories") },
-    { id: "pricing", label: t("landing.navPricing") },
-  ]
-  const navLabels = {
-    aria: t("landing.navAria"),
-    login: t("landing.navLogin"),
-    start: t("account.register"),
-    startShort: t("account.register"),
-    manager: t("landing.audienceManagerCta"),
-    openMenu: t("landing.openMenu"),
-    closeMenu: t("landing.closeMenu"),
-  }
-
   return (
     <div id="top" className="kora-public-shell kora-lp relative flex min-h-screen flex-col">
-      <LandingNav
-        links={navLinks}
-        labels={navLabels}
-        language={language}
-        onLanguageChange={() => setLanguage(language === "fr" ? "en" : "fr")}
-      />
+      <LandingHeader />
       <main className="relative z-10">
         <LandingHero />
         <LandingManifesto />

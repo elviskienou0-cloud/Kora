@@ -25,7 +25,7 @@
     --ring: 44 90% 55%;
     --gold: 44 90% 61%;
     --gold-light: 46 95% 72%;
-    --gold-dark: 43 74% 46%;
+    --gold-dark: 43 80% 30%;
     --radius: 0.75rem;
     --font-heading: 'Inter', system-ui, sans-serif;
     --font-body: 'Inter', system-ui, sans-serif;
@@ -495,7 +495,7 @@
   --muted: 0 0% 96%; --muted-foreground: 0 0% 42%;
   --accent: 44 100% 94%; --accent-foreground: 0 0% 9%;
   --border: 0 0% 89%; --input: 0 0% 87%; --ring: 44 90% 55%;
-  --gold: 44 90% 61%; --gold-light: 46 95% 72%; --gold-dark: 43 74% 46%;
+  --gold: 44 90% 61%; --gold-light: 46 95% 72%; --gold-dark: 43 80% 30%;
   min-height:100vh; overflow-x:clip; background:hsl(var(--background)); color:hsl(var(--foreground));
   font-family:"Manrope","Inter",system-ui,sans-serif;
 }

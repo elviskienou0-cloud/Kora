@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   Users,
@@ -21,9 +21,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
-import { APP_PARAMS } from "@/lib/app-params"
-import { cn, formatCurrency, truncate } from "@/lib/utils"
-import koraLogo from "@/assets/kora-logo.svg"
+import { cn, formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
 import { useKoraStats } from "@/lib/useKoraStats"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
@@ -277,36 +275,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-accent/10 to-background">
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-2xl border-b border-gold/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/home" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-md shadow-gold/25">
-              <img src={koraLogo} alt="KORA" className="h-5 w-5 object-contain" />
-            </div>
-            <span className="text-xl font-black gold-text-gradient">{APP_PARAMS.name}</span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/messages")} className="relative">
-              <MessageCircle className="h-5 w-5" />
-              {unreadMessages > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-gold text-[9px] font-black text-primary-foreground flex items-center justify-center">
-                  {unreadMessages > 9 ? "9+" : unreadMessages}
-                </span>
-              )}
-            </Button>
-            <div className="flex items-center gap-2.5 pl-3 border-l border-border">
-              <Avatar className="h-9 w-9">
-                <AvatarFallback className="text-xs">{user.name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "??"}</AvatarFallback>
-              </Avatar>
-              <div className="hidden sm:block">
-                <p className="text-sm font-bold leading-none">{truncate(user.name, 16)}</p>
-                <p className="text-[10px] font-semibold text-gold-dark leading-none">{roleLabel}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         <motion.section initial="hidden" animate="visible" variants={stagger}>

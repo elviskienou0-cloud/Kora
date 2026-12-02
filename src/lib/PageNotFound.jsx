@@ -1,3 +1,4 @@
+import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Home, Compass, ArrowLeft } from "lucide-react"
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button.jsx"
 export default function PageNotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-accent/30 to-background p-6">
+      <LandingHeader />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

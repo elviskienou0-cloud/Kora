@@ -1,3 +1,4 @@
+import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/lib/AuthContext.jsx"
@@ -91,6 +92,7 @@ export default function AuthCallback() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background px-4 kora-public-shell kora-auth-page">
+      <LandingHeader />
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         {failed ? (
           <>

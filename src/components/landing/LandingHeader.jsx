@@ -45,9 +45,9 @@ export default function LandingHeader() {
   const linkLabel = (link) => isEnglish ? link.en : link.label
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:px-5">
+    <div className="kora-floating-navigation pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:px-5">
       <header className="pointer-events-auto w-full max-w-6xl">
-        <div className="flex min-h-14 items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg backdrop-blur-2xl sm:gap-2 sm:pl-4">
+        <div className="kora-floating-navigation-shell flex min-h-14 items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg backdrop-blur-2xl sm:gap-2 sm:pl-4">
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
