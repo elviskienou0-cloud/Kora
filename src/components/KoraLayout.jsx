@@ -415,6 +415,7 @@ export default function KoraLayout() {
   const [adminAccess, setAdminAccess] = useState(null)
   const [managerPlanAccess, setManagerPlanAccess] = useState(null)
   const [expandedAdminGroups, setExpandedAdminGroups] = useState({})
+  const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
 
   const role = user?.role
 
@@ -450,6 +451,34 @@ export default function KoraLayout() {
       mounted = false
     }
   }, [role])
+
+  useEffect(() => {
+    let mounted = true
+
+    if (role !== "superadmin") {
+      setMaintenanceEnabled(null)
+      return () => { mounted = false }
+    }
+
+    const loadMaintenanceStatus = async () => {
+      const { data, error } = await supabase.rpc("get_kora_settings")
+      if (!mounted) return
+      if (error) {
+        setMaintenanceEnabled(null)
+        return
+      }
+      const setting = (data || []).find((item) => item.key === "maintenance_mode")
+      setMaintenanceEnabled(setting?.value === true || setting?.value === "true")
+    }
+
+    void loadMaintenanceStatus()
+    const intervalId = window.setInterval(loadMaintenanceStatus, 10000)
+
+    return () => {
+      mounted = false
+      window.clearInterval(intervalId)
+    }
+  }, [role, location.pathname, location.search])
 
   useEffect(() => {
     let mounted = true
@@ -555,7 +584,7 @@ export default function KoraLayout() {
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
-                <span className="mt-1 block text-[9px] font-medium tracking-wide text-white/75">Talent · Opportunité · Réussite</span>
+                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "superadmin" ? "SUPERADMIN" : "Talent · Opportunité · Réussite"}</span>
               </span>
             </>
           ) : (
@@ -656,6 +685,22 @@ export default function KoraLayout() {
               {t("premium.button")}
             </button>
           </div>
+        </div>
+      )}
+
+      {role === "superadmin" && (
+        <div className="kora-superadmin-maintenance-widget">
+          <div className="text-[14px] font-extrabold">Mode maintenance</div>
+          <div className="mt-1 text-[11px] font-medium">
+            {maintenanceEnabled === null
+              ? "Statut indisponible"
+              : maintenanceEnabled
+                ? "Actuellement activé"
+                : "Actuellement désactivé"}
+          </div>
+          <button type="button" onClick={() => navigate("/admin?view=settings")}>
+            Configurer
+          </button>
         </div>
       )}
 
