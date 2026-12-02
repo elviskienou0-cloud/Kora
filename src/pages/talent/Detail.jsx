@@ -366,7 +366,7 @@ export default function TalentDetail() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent/30 via-background to-background p-4 pt-24 md:p-8 md:pt-28">
       <LandingHeader />
-      <LandingHeader />
+
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex items-center gap-3">
           <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
