@@ -522,3 +522,34 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
 .dark .kora-public-shell .dark\\:bg-gray-900 {
   background-color: hsl(var(--card)) !important;
 }
+
+
+/* Legacy utility classes inside authenticated pages must follow the active theme. */
+.kora-workspace main .text-gray-400,
+.kora-workspace main .text-gray-500,
+.kora-workspace main .text-gray-600 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.kora-workspace main .text-gray-700,
+.kora-workspace main .text-gray-800,
+.kora-workspace main .text-gray-900,
+.kora-workspace main .text-black {
+  color: hsl(var(--foreground)) !important;
+}
+.dark .kora-workspace main .bg-white,
+.dark .kora-workspace main .bg-gray-50,
+.dark .kora-workspace main .bg-gray-100 {
+  background-color: hsl(var(--card)) !important;
+}
+.kora-workspace main input,
+.kora-workspace main select,
+.kora-workspace main textarea {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+.kora-workspace main input::placeholder,
+.kora-workspace main textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
