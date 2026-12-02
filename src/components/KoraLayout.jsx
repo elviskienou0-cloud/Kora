@@ -570,21 +570,6 @@ export default function KoraLayout() {
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         {role === "superadmin" ? (
           <div className="space-y-2">
-            <NavLink
-              to="/superadmin"
-              end
-              onClick={() => isMobile && setSidebarOpen(false)}
-              className={({ isActive }) => cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all",
-                isActive
-                  ? "kora-superadmin-active-nav"
-                  : "text-sidebar-foreground/75 hover:bg-white/5 hover:text-white"
-              )}
-            >
-              <Crown className="h-[18px] w-[18px]" />
-              <span>Tableau de bord</span>
-            </NavLink>
-
             {SUPERADMIN_NAV_GROUPS.map((group) => {
               const currentView = new URLSearchParams(location.search).get("view") || "dashboard"
               const groupIsActive = group.items.some((item) => item.view === currentView)
@@ -611,7 +596,7 @@ export default function KoraLayout() {
                     <ul className="mt-1 space-y-1 pl-3">
                       {group.items.map((item) => {
                         const ItemIcon = item.icon
-                        const active = currentView === item.view && location.pathname === "/admin"
+                        const active = currentView === item.view && (item.view === "dashboard" ? location.pathname === "/superadmin" || location.pathname === "/admin" : location.pathname === "/admin")
                         return (
                           <li key={item.view}>
                             <NavLink
@@ -703,13 +688,13 @@ export default function KoraLayout() {
           aria-label={role === "admin" ? "Menu KORA Admin" : "Menu du compte"}
           className={cn(
             "flex w-full items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors",
-            role === "admin"
+            role === "admin" || role === "superadmin"
               ? "border border-[#383838] bg-[#111] hover:bg-[#1d1d1d]"
               : "hover:bg-sidebar-accent/50"
           )}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {role === "admin" ? (
+          {role === "admin" || role === "superadmin" ? (
             <>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#090909] text-[#e5ad25]">
                 <Crown className="h-6 w-6" />
@@ -884,7 +869,7 @@ export default function KoraLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="kora-workspace-topbar sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
-          {role === "admin" ? (
+          {role === "admin" || role === "superadmin" ? (
             <div className="kora-workspace-topbar-inner kora-admin-topbar-inner">
               <div className="kora-admin-breadcrumb">
                 {isMobile && (
@@ -892,7 +877,7 @@ export default function KoraLayout() {
                     <span className="text-lg">☰</span>
                   </button>
                 )}
-                <Link to="/admin" aria-label="Administration, accueil" className="rounded-lg p-2 text-[#17191f] hover:bg-black/5">
+                <Link to={homeHref} aria-label="Administration, accueil" className="rounded-lg p-2 text-[#17191f] hover:bg-black/5">
                   <Home className="h-[18px] w-[18px]" />
                 </Link>
                 <span className="text-sm text-[#737780]">Administration</span>
@@ -919,7 +904,7 @@ export default function KoraLayout() {
                 <div className="relative">
                   <button type="button" onClick={() => setAdminTopbarMenuOpen((open) => !open)} aria-expanded={adminTopbarMenuOpen} className="kora-admin-account-trigger">
                     <span className="kora-admin-avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</span>
-                    <span>Admin</span>
+                    <span>{role === "superadmin" ? "SuperAdmin" : "Admin"}</span>
                     <ChevronDown className="h-4 w-4" />
                   </button>
                   {adminTopbarMenuOpen && (
