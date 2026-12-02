@@ -1,3 +1,4 @@
+import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -106,6 +107,7 @@ export default function Register() {
 
   return (
     <main className="min-h-screen bg-background px-4 py-10 sm:py-14 kora-public-shell kora-auth-page">
+      <LandingHeader />
       <div className="fixed right-4 top-4 z-50"><ThemeToggle /></div>
       <div className="mx-auto flex w-full max-w-md flex-col justify-center">
         <Link to="/" className="mx-auto mb-8 flex items-center gap-3 group">
