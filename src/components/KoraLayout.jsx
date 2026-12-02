@@ -606,13 +606,13 @@ export default function KoraLayout() {
                 <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{section}</p>
                 {sectionItems.map((item) => {
                   const active = (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
-                  return <NavLink key={item.href} to={item.href} end onClick={() => isMobile && setSidebarOpen(false)} className={cn(
+                  return <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setSidebarOpen(false)} className={cn(
                     "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active ? "kora-admin-active-nav" : "text-white/85 hover:bg-white/10 hover:text-white"
                   )}>
                     <item.icon className="h-[18px] w-[18px] shrink-0 text-current" />
                     <span>{item.label}</span>
-                  </NavLink>
+                  </Link>
                 })}
               </section>
             })}
