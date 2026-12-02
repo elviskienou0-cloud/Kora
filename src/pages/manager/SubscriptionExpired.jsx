@@ -111,7 +111,7 @@ export default function SubscriptionExpired() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10">
+    <div className="min-h-screen bg-background px-4 pb-10 pt-28">
       <LandingHeader />
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex items-center justify-between">
