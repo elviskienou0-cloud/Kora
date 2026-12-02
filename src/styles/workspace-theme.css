@@ -550,3 +550,19 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
   color: hsl(var(--muted-foreground));
   opacity: 1;
 }
+
+
+.kora-public-shell [class~="text-gold"],
+.kora-public-shell [class~="text-amber-500"],
+.kora-public-shell [class~="text-amber-600"],
+.kora-public-shell [class~="text-yellow-500"],
+.kora-public-shell [class~="text-yellow-600"] {
+  color: hsl(var(--gold-dark)) !important;
+}
+.dark .kora-public-shell [class~="text-gold"],
+.dark .kora-public-shell [class~="text-amber-500"],
+.dark .kora-public-shell [class~="text-amber-600"],
+.dark .kora-public-shell [class~="text-yellow-500"],
+.dark .kora-public-shell [class~="text-yellow-600"] {
+  color: hsl(var(--gold-light)) !important;
+}
