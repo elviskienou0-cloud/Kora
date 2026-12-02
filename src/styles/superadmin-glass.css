@@ -627,3 +627,524 @@
     min-height: 60px;
   }
 }
+
+
+/* SuperAdmin dashboard reference: light, clean and responsive. */
+.kora-workspace[data-kora-role="superadmin"] {
+  background: #f3f4f8 !important;
+  color: #15161a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar {
+  width: 268px !important;
+  min-width: 268px !important;
+  margin: 0 !important;
+  height: 100vh !important;
+  border: 0 !important;
+  border-right: 1px solid #e8e9ee !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #15161a !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child {
+  min-height: 92px;
+  padding: 22px 16px 12px !important;
+  border-color: #eceef3 !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child span {
+  color: #15161a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child span span:last-child {
+  color: #858995 !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav {
+  padding: 14px 16px !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav section > p {
+  padding: 16px 16px 6px !important;
+  color: #8a8e9a !important;
+  font-size: 10px !important;
+  letter-spacing: .14em !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]) {
+  color: #4a4e5a !important;
+  background: transparent !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]):hover {
+  color: #15161a !important;
+  background: #f5f6fa !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a[aria-current="page"] {
+  min-height: 44px;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #e0a526 !important;
+  color: #15110a !important;
+  box-shadow: 0 8px 18px rgb(224 165 38 / .24) !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a[aria-current="page"] svg {
+  color: #15110a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-workspace-topbar {
+  position: sticky;
+  top: 0;
+  margin: 0 !important;
+  min-height: 64px;
+  border: 0 !important;
+  border-bottom: 1px solid #e8e9ee !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-topbar-inner {
+  min-height: 64px;
+  padding-inline: 28px !important;
+}
+.kora-workspace[data-kora-role="superadmin"] main {
+  padding: 24px 36px 40px !important;
+  background: #f3f4f8 !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-breadcrumb strong,
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-breadcrumb > a {
+  color: #15161a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-breadcrumb > span {
+  color: #858995 !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-search {
+  border-color: #eceef3 !important;
+  background: #f8f8fa !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-search input {
+  color: #15161a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-notification,
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-account-trigger {
+  border-color: #eceef3 !important;
+  background: #fff !important;
+  color: #4a4e5a !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-avatar {
+  background: #e0a526 !important;
+  color: #15110a !important;
+}
+.kora-superadmin-dashboard {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #15161a;
+  font-variant-numeric: tabular-nums;
+}
+.kora-superadmin-dashboard .sa-page-heading {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.kora-superadmin-dashboard .sa-eyebrow {
+  color: #8a8e9a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.kora-superadmin-dashboard .sa-eyebrow span { padding: 0 6px; color: #c1c3ca; }
+.kora-superadmin-dashboard .sa-page-heading h1 {
+  margin: 7px 0 0;
+  color: #15161a;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.kora-superadmin-dashboard .sa-page-heading p {
+  margin: 7px 0 0;
+  color: #6b6f7b;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.kora-superadmin-dashboard .sa-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.kora-superadmin-dashboard .sa-period-button,
+.kora-superadmin-dashboard .sa-export-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.kora-superadmin-dashboard .sa-period-button {
+  background: #fff;
+  color: #15161a;
+  box-shadow: 0 6px 28px rgb(30 32 60 / .06);
+  text-align: left;
+}
+.kora-superadmin-dashboard .sa-period-button small {
+  display: block;
+  margin-top: 2px;
+  color: #6b6f7b;
+  font-size: 11px;
+  font-weight: 500;
+}
+.kora-superadmin-dashboard .sa-export-button {
+  background: #e0a526;
+  color: #15110a;
+  box-shadow: 0 8px 18px rgb(224 165 38 / .25);
+}
+.kora-superadmin-dashboard .sa-export-button:hover { background: #d39a1d; }
+.kora-superadmin-dashboard .sa-export-button:disabled { opacity: .5; cursor: not-allowed; }
+.kora-superadmin-dashboard .sa-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+.kora-superadmin-dashboard .sa-grid-four > * { grid-column: span 3; }
+.kora-superadmin-dashboard .sa-grid-main > .sa-finance-panel { grid-column: span 8; }
+.kora-superadmin-dashboard .sa-grid-main > .sa-calendar-panel { grid-column: span 4; }
+.kora-superadmin-dashboard .sa-grid-bottom > * { grid-column: span 4; }
+.kora-superadmin-dashboard .sa-metric,
+.kora-superadmin-dashboard .sa-panel {
+  min-width: 0;
+  border: 1px solid rgb(232 233 238 / .7);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 6px 28px rgb(30 32 60 / .055);
+}
+.kora-superadmin-dashboard .sa-metric {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+}
+.kora-superadmin-dashboard .sa-metric-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 16px;
+  background: #fff4d6;
+  color: #8a6200;
+}
+.kora-superadmin-dashboard .sa-metric-icon svg { width: 24px; height: 24px; stroke-width: 1.8; }
+.kora-superadmin-dashboard .sa-metric-value {
+  display: block;
+  color: #15161a;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.kora-superadmin-dashboard .sa-metric-label {
+  margin-top: 6px;
+  color: #6b6f7b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.kora-superadmin-dashboard .sa-metric-note {
+  margin-top: 3px;
+  color: #9296a0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.kora-superadmin-dashboard .sa-panel { padding: 24px 26px; }
+.kora-superadmin-dashboard .sa-panel-title {
+  margin: 0;
+  color: #15161a;
+  font-size: 18px;
+  font-weight: 800;
+}
+.kora-superadmin-dashboard .sa-muted {
+  color: #6b6f7b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.kora-superadmin-dashboard .sa-period-tag,
+.kora-superadmin-dashboard .sa-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 0 11px;
+  background: #f1f2f7;
+  color: #4a4e5a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kora-superadmin-dashboard .sa-tag.success { background: #e3f6ee; color: #12724f; }
+.kora-superadmin-dashboard .sa-tag.warning { background: #fff2d7; color: #875d00; }
+.kora-superadmin-dashboard .sa-legend {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.kora-superadmin-dashboard .sa-legend.paid { background: #e0a526; }
+.kora-superadmin-dashboard .sa-legend.pending { background: #f4e3b8; }
+.kora-superadmin-dashboard .sa-chart {
+  position: relative;
+  height: 230px;
+  padding: 0 4px 28px;
+}
+.kora-superadmin-dashboard .sa-chart-grid {
+  position: absolute;
+  inset: 0 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.kora-superadmin-dashboard .sa-chart-grid span { border-top: 1px solid #eeeef2; }
+.kora-superadmin-dashboard .sa-chart-bars {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 5px;
+}
+.kora-superadmin-dashboard .sa-chart-month {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+}
+.kora-superadmin-dashboard .sa-chart-columns {
+  display: flex;
+  width: 100%;
+  height: 185px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+.kora-superadmin-dashboard .sa-chart-bar {
+  display: block;
+  width: min(13px, 35%);
+  min-height: 0;
+  border-radius: 5px 5px 2px 2px;
+}
+.kora-superadmin-dashboard .sa-chart-bar.paid { background: #e0a526; }
+.kora-superadmin-dashboard .sa-chart-bar.pending { background: #f4e3b8; }
+.kora-superadmin-dashboard .sa-chart-label {
+  color: #6b6f7b;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.kora-superadmin-dashboard .sa-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.kora-superadmin-dashboard .sa-calendar > span {
+  display: grid;
+  min-height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: #353944;
+  font-size: 12px;
+  font-weight: 600;
+}
+.kora-superadmin-dashboard .sa-calendar > .weekday {
+  min-height: 26px;
+  color: #8a8e9a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.kora-superadmin-dashboard .sa-calendar > .today {
+  background: #e0a526;
+  color: #15110a;
+  font-weight: 800;
+}
+.kora-superadmin-dashboard .sa-calendar > .due { position: relative; }
+.kora-superadmin-dashboard .sa-calendar > .due i {
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b9820d;
+}
+.kora-superadmin-dashboard .sa-plan-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eeeef2;
+}
+.kora-superadmin-dashboard .sa-plan-track span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: #e0a526;
+}
+.kora-superadmin-dashboard .sa-list-row {
+  display: flex;
+  min-height: 57px;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid #eeeef2;
+  padding: 10px 0;
+  color: #252832;
+  font-size: 12px;
+}
+.kora-superadmin-dashboard .sa-list-row:last-child { border-bottom: 0; }
+.kora-superadmin-dashboard .sa-list-row b { display: block; color: #252832; font-size: 12px; font-weight: 700; }
+.kora-superadmin-dashboard .sa-list-row small { display: block; margin-top: 3px; color: #7c808b; font-size: 11px; font-weight: 500; }
+.kora-superadmin-dashboard .sa-count {
+  margin-left: auto;
+  border-radius: 999px;
+  background: #f1f2f7;
+  padding: 5px 10px;
+  color: #4a4e5a;
+  font-size: 11px;
+  font-weight: 800;
+}
+.kora-superadmin-dashboard .sa-count.warning { background: #fff2d7; color: #875d00; }
+.kora-superadmin-dashboard .sa-activity-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff4d6;
+  color: #8a6200;
+}
+.kora-superadmin-dashboard .sa-empty {
+  display: flex;
+  min-height: 110px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #7c808b;
+  font-size: 12px;
+  text-align: center;
+}
+.kora-superadmin-dashboard .sa-error,
+.kora-superadmin-dashboard .sa-notice {
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 12px;
+}
+.kora-superadmin-dashboard .sa-error { border: 1px solid #f1c2c2; background: #fff1f1; color: #9b2626; }
+.kora-superadmin-dashboard .sa-notice { border: 1px solid #f0dcae; background: #fff8e8; color: #805b12; }
+.kora-superadmin-dashboard .sa-footer-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8a8e9a;
+  font-size: 11px;
+}
+.kora-superadmin-dashboard .sa-footer-line > span,
+.kora-superadmin-dashboard .sa-footer-line > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kora-superadmin-dashboard .sa-footer-line button { color: #6b6f7b; font-weight: 700; }
+.kora-superadmin-dashboard .sa-footer-line button:disabled { opacity: .5; }
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-account-menu {
+  background: #fff !important;
+  color: #15161a !important;
+  border-color: #e8e9ee !important;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-account-menu button { color: #353944 !important; }
+.kora-workspace[data-kora-role="superadmin"] .kora-admin-account-menu button:hover { background: #f5f6fa !important; }
+
+.dark .kora-workspace[data-kora-role="superadmin"] {
+  background: #171717 !important;
+  color: #f2f2f2 !important;
+}
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar,
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-topbar {
+  background: #202020 !important;
+  border-color: #343434 !important;
+  color: #f2f2f2 !important;
+}
+.dark .kora-workspace[data-kora-role="superadmin"] main { background: #171717 !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]) { color: #d7d7d7 !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]):hover { background: #303030 !important; color: #fff !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav section > p { color: #a5a5a5 !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-topbar .kora-admin-breadcrumb strong,
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-topbar .kora-admin-breadcrumb > a { color: #f2f2f2 !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-admin-search,
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-admin-notification,
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-admin-account-trigger { background: #292929 !important; border-color: #414141 !important; color: #f2f2f2 !important; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-admin-search input { color: #f2f2f2 !important; }
+.dark .kora-superadmin-dashboard { color: #f2f2f2; }
+.dark .kora-superadmin-dashboard .sa-metric,
+.dark .kora-superadmin-dashboard .sa-panel { background: #222 !important; border-color: #383838 !important; box-shadow: 0 8px 26px rgb(0 0 0 / .2); }
+.dark .kora-superadmin-dashboard .sa-page-heading h1,
+.dark .kora-superadmin-dashboard .sa-panel-title,
+.dark .kora-superadmin-dashboard .sa-metric-value { color: #f2f2f2; }
+.dark .kora-superadmin-dashboard .sa-page-heading p,
+.dark .kora-superadmin-dashboard .sa-muted,
+.dark .kora-superadmin-dashboard .sa-metric-label,
+.dark .kora-superadmin-dashboard .sa-metric-note { color: #b5b5b5; }
+.dark .kora-superadmin-dashboard .sa-period-button { background: #292929; color: #f2f2f2; }
+.dark .kora-superadmin-dashboard .sa-period-button small { color: #b5b5b5; }
+.dark .kora-superadmin-dashboard .sa-chart-grid span,
+.dark .kora-superadmin-dashboard .sa-list-row { border-color: #383838; }
+.dark .kora-superadmin-dashboard .sa-calendar > span { color: #e5e5e5; }
+.dark .kora-superadmin-dashboard .sa-calendar > .weekday,
+.dark .kora-superadmin-dashboard .sa-chart-label { color: #aaa; }
+.dark .kora-superadmin-dashboard .sa-list-row b { color: #f2f2f2; }
+.dark .kora-superadmin-dashboard .sa-list-row small { color: #aaa; }
+.dark .kora-superadmin-dashboard .sa-plan-track { background: #3b3b3b; }
+.dark .kora-superadmin-dashboard .sa-count,
+.dark .kora-superadmin-dashboard .sa-period-tag,
+.dark .kora-superadmin-dashboard .sa-tag { background: #343434; color: #e5e5e5; }
+.dark .kora-superadmin-dashboard .sa-tag.warning,
+.dark .kora-superadmin-dashboard .sa-count.warning { background: #493817; color: #f4d28a; }
+.dark .kora-superadmin-dashboard .sa-tag.success { background: #173b2d; color: #a6e3c4; }
+.dark .kora-superadmin-dashboard .sa-empty { color: #aaa; }
+.dark .kora-superadmin-dashboard .sa-notice { background: #352b17; border-color: #6b5428; color: #f4d28a; }
+.dark .kora-superadmin-dashboard .sa-footer-line,
+.dark .kora-superadmin-dashboard .sa-footer-line button { color: #aaa; }
+
+@media (max-width: 1180px) {
+  .kora-superadmin-dashboard .sa-grid-four > * { grid-column: span 6; }
+  .kora-superadmin-dashboard .sa-grid-main > .sa-finance-panel { grid-column: span 7; }
+  .kora-superadmin-dashboard .sa-grid-main > .sa-calendar-panel { grid-column: span 5; }
+  .kora-superadmin-dashboard .sa-grid-bottom > * { grid-column: span 6; }
+  .kora-superadmin-dashboard .sa-grid-bottom > .sa-activity-panel { grid-column: span 12; }
+}
+@media (max-width: 767px) {
+  .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar { display: none; }
+  .kora-workspace[data-kora-role="superadmin"] .kora-workspace-mobile-drawer { background: #fff !important; color: #15161a !important; }
+  .kora-workspace[data-kora-role="superadmin"] main { padding: 14px !important; }
+  .kora-workspace[data-kora-role="superadmin"] .kora-admin-topbar-inner { padding-inline: 10px !important; }
+  .kora-superadmin-dashboard .sa-page-heading { align-items: flex-start; }
+  .kora-superadmin-dashboard .sa-page-heading h1 { font-size: 27px; }
+  .kora-superadmin-dashboard .sa-heading-actions { width: 100%; margin-left: 0; }
+  .kora-superadmin-dashboard .sa-period-button { flex: 1; min-width: 0; }
+  .kora-superadmin-dashboard .sa-export-button { padding-inline: 12px; }
+  .kora-superadmin-dashboard .sa-grid { gap: 12px; }
+  .kora-superadmin-dashboard .sa-grid-four > *,
+  .kora-superadmin-dashboard .sa-grid-main > .sa-finance-panel,
+  .kora-superadmin-dashboard .sa-grid-main > .sa-calendar-panel,
+  .kora-superadmin-dashboard .sa-grid-bottom > * { grid-column: span 12; }
+  .kora-superadmin-dashboard .sa-metric { min-height: 94px; padding: 16px; }
+  .kora-superadmin-dashboard .sa-panel { padding: 19px 17px; }
+  .kora-superadmin-dashboard .sa-footer-line { align-items: flex-start; flex-direction: column; }
+  .dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-mobile-drawer { background: #202020 !important; color: #f2f2f2 !important; }
+}
