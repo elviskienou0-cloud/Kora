@@ -1,21 +1,14 @@
-import { useMemo, useState } from "react"
-import {
-  Activity, ArrowRight, BarChart3, CalendarDays, Eye, Globe2, Laptop,
-  Loader2, Monitor, RefreshCw, Rocket,
-  Smartphone, Tablet, Users, UserRoundPlus,
-} from "lucide-react"
-import {
-  Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
-  Tooltip, XAxis, YAxis,
-} from "recharts"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { useAdminOverviewQuery, useActiveAnnouncementQuery } from "@/hooks/queries/useAdminOverviewQuery"
-import { formatCountryName, useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
+import { useState } from "react"
+import { BarChart3, CalendarDays, Eye, RefreshCw, Rocket, Users, UserRoundPlus } from "lucide-react"
+import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
+import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
+import MetricCard from "@/components/admin/dashboard/MetricCard"
+import AudienceChart from "@/components/admin/dashboard/AudienceChart"
+import LiveVisitorsPanel from "@/components/admin/dashboard/LiveVisitorsPanel"
+import { TopPagesPanel, TrafficSourcesPanel, DevicesPanel } from "@/components/admin/dashboard/TrafficBreakdown"
+import CountriesPanel from "@/components/admin/dashboard/CountriesPanel"
+import RecentActivityTable from "@/components/admin/dashboard/RecentActivityTable"
 
-const GOLD = "#D9A323"
-const INK = "#20232B"
-const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
 const periods = [
   { value: "today", label: "Aujourd’hui" },
   { value: "7d", label: "7 jours" },
@@ -23,180 +16,90 @@ const periods = [
   { value: "12m", label: "12 mois" },
   { value: "custom", label: "Personnalisé" },
 ]
-const deviceLabels = { phone: "Téléphone", computer: "Ordinateur", tablet: "Tablette", other: "Autre" }
-const deviceIcons = { phone: Smartphone, computer: Laptop, tablet: Tablet, other: Monitor }
-
-function Metric({ icon: Icon, label, value, note }) {
-  return (
-    <Card className="kora-admin-metric border-border/70 shadow-none">
-      <CardContent className="flex min-h-[108px] items-center gap-3 p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold-dark"><Icon className="h-5 w-5" /></span>
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="text-[26px] font-bold leading-tight tabular-nums">{value}</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">{note}</p>
-        </div>
-      </CardContent>
-    </Card>
-  )
+const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
+const changeLabel = (current, previous) => {
+  if (previous === null || previous === undefined) return null
+  const before = Number(previous) || 0
+  const now = Number(current) || 0
+  if (before === 0) return now > 0 ? "Nouveau" : null
+  const change = ((now - before) / before) * 100
+  return (change > 0 ? "+" : "") + change.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "%"
 }
-
-function Panel({ title, icon: Icon, children, action, className = "" }) {
-  return (
-    <Card className={`border-border/70 shadow-none ${className}`}>
-      <CardContent className="p-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold"><Icon className="h-[18px] w-[18px] text-gold-dark" />{title}</h2>
-          {action}
-        </div>
-        {children}
-      </CardContent>
-    </Card>
-  )
-}
-
-function BarRows({ items, labelKey, shareKey, empty = "Aucune donnée pour cette période." }) {
-  if (!items?.length) return <p className="py-8 text-center text-xs text-muted-foreground">{empty}</p>
-  return <div className="space-y-3">{items.map((item, index) => {
-    const share = Math.max(0, Math.min(100, Number(item[shareKey] || 0)))
-    return <div key={item[labelKey] || index} className="grid grid-cols-[minmax(90px,1fr)_minmax(70px,1.25fr)_42px] items-center gap-2 text-xs">
-      <span className="truncate" title={item[labelKey]}>{item[labelKey]}</span>
-      <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-gold" style={{ width: `${share}%` }} /></span>
-      <span className="text-right font-semibold tabular-nums">{share.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}%</span>
-    </div>
-  })}</div>
-}
-
-function dateLabel(value) {
-  if (!value) return "—"
-  return new Date(value).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-}
-
-function todayString() {
-  const date = new Date()
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
+const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+const today = () => localDate(new Date())
 
 export default function AdminDashboardView({ onNavigate }) {
   const [period, setPeriod] = useState("30d")
   const [startDate, setStartDate] = useState(() => {
     const date = new Date()
     date.setDate(date.getDate() - 29)
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+    return localDate(date)
   })
-  const [endDate, setEndDate] = useState(todayString)
-  const { data: overview, isLoading: overviewLoading, error: overviewError, refetch: refetchOverview } = useAdminOverviewQuery()
-  const { data: announcement } = useActiveAnnouncementQuery()
-  const analyticsArgs = period === "custom" ? {
-    period, startDate: startDate ? `${startDate}T00:00:00.000Z` : null,
-    endDate: endDate ? `${endDate}T00:00:00.000Z` : null,
-    enabled: Boolean(startDate && endDate),
-  } : { period }
-  const { data: analytics, isLoading: analyticsLoading, error: analyticsError, refetch, isFetching } = useAdminSiteAnalyticsQuery(analyticsArgs)
-
-  const totals = overview?.totals || {}
+  const [endDate, setEndDate] = useState(today)
+  const validCustomRange = Boolean(startDate && endDate && startDate <= endDate)
+  const args = period === "custom"
+    ? { period, startDate: validCustomRange ? `${startDate}T00:00:00.000Z` : null, endDate: validCustomRange ? `${endDate}T00:00:00.000Z` : null, enabled: validCustomRange }
+    : { period }
+  const { data: analytics, isLoading: analyticsLoading, isFetching: analyticsFetching, error: analyticsError, refetch: refetchAnalytics } = useAdminSiteAnalyticsQuery(args)
+  const { data: overview, isLoading: overviewLoading, isFetching: overviewFetching, error: overviewError, refetch: refetchOverview } = useAdminOverviewQuery()
   const summary = analytics?.summary || {}
-  const series = analytics?.series || []
-  const devices = useMemo(() => (analytics?.devices || []).map((item) => ({
-    ...item, label: deviceLabels[item.device] || "Autre",
-  })), [analytics?.devices])
-  const pieColors = [GOLD, INK, "#BDB5AB", "#E7C66F"]
-  const isLoading = overviewLoading || analyticsLoading
-
-  const refreshAll = async () => {
-    await Promise.all([refetch(), refetchOverview()])
-  }
+  const totals = overview?.totals || {}
+  const refreshing = analyticsFetching || overviewFetching
+  const refreshDashboard = () => Promise.all([refetchAnalytics(), refetchOverview()])
 
   return (
-    <div className="kora-admin-dashboard space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-3 text-[27px] font-bold tracking-tight"><BarChart3 className="h-8 w-8 text-gold" strokeWidth={2.5} />Vue d’ensemble</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Pilotez l’activité et la croissance de KORA</p>
+    <div className="kora-admin-dashboard space-y-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-3 text-[29px] font-bold leading-tight tracking-tight text-admin-ink">
+            <BarChart3 className="h-[34px] w-[34px] shrink-0 text-admin-gold" strokeWidth={2.6} />
+            Vue d’ensemble
+          </h1>
+          <p className="mt-1 pl-[47px] text-[15px] text-[#242832]">Pilotez l’activité et la croissance de KORA</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 rounded-full border border-border/70 bg-card p-1">
-            {periods.map((item) => <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value} className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${period === item.value ? "bg-gold text-black shadow-sm" : "text-muted-foreground hover:bg-muted"}`}>{item.label}</button>)}
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <button type="button" onClick={refreshDashboard} disabled={refreshing} className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e7e7e7] bg-white px-3 text-xs font-medium text-[#343741] transition hover:bg-[#f7f7f7] disabled:cursor-wait disabled:opacity-60">
+            <RefreshCw className={"h-3.5 w-3.5 " + (refreshing ? "animate-spin" : "")}/> Actualiser
+          </button>
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-admin-panel p-1">
+          {periods.map((item) => <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors ${period === item.value ? "bg-[#d99b16] text-white shadow-sm" : "text-[#20232b] hover:bg-[#f5f5f5]"}`}>{item.label}</button>)}
+          <button type="button" onClick={() => setPeriod("custom")} aria-label="Choisir une période personnalisée" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#20232b] hover:bg-[#f5f5f5]"><CalendarDays className="h-4 w-4"/></button>
           </div>
-          <Button size="sm" variant="outline" onClick={refreshAll} disabled={isFetching} aria-label="Actualiser les statistiques"><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /></Button>
         </div>
       </header>
 
-      {period === "custom" && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-card p-3">
-        <CalendarDays className="h-4 w-4 text-gold-dark" />
-        <input aria-label="Date de début" type="date" value={startDate} max={endDate || todayString()} onChange={(event) => setStartDate(event.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-xs" />
-        <span className="text-xs text-muted-foreground">au</span>
-        <input aria-label="Date de fin" type="date" value={endDate} min={startDate} max={todayString()} onChange={(event) => setEndDate(event.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-xs" />
-      </div>}
+      {period === "custom" ? <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-admin-border bg-white p-3">
+        <CalendarDays className="h-4 w-4 text-[#d99b16]"/>
+        <label className="text-xs text-[#555]">Du <input type="date" value={startDate} max={endDate || today()} onChange={(event)=>setStartDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
+        <label className="text-xs text-[#555]">Au <input type="date" value={endDate} min={startDate} max={today()} onChange={(event)=>setEndDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
+        {!validCustomRange ? <span className="text-xs text-red-600">Sélectionne une plage de dates valide.</span> : null}
+      </div> : null}
 
-      {announcement ? <button type="button" onClick={() => onNavigate("announcements")} className="flex w-full items-center gap-3 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-left text-sm hover:bg-gold/10"><span className="font-semibold text-gold-dark">Annonce</span><span className="min-w-0 flex-1 truncate">{announcement.title}</span></button> : null}
-
-      {isLoading ? <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Chargement des statistiques…</div> : null}
-      {(overviewError || analyticsError) && <Card className="border-destructive/30"><CardContent className="p-3 text-sm text-destructive">{overviewError?.message || analyticsError?.message || "Impossible de charger les statistiques."}</CardContent></Card>}
+      {(analyticsError || overviewError) ? <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{analyticsError?.message || overviewError?.message || "Impossible de charger les statistiques."}</div> : null}
 
       <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric icon={Users} label="Visiteurs uniques" value={number(summary.unique_visitors)} note="Sur la période sélectionnée" />
-        <Metric icon={Eye} label="Pages vues" value={number(summary.page_views)} note="Consultations enregistrées" />
-        <Metric icon={UserRoundPlus} label="Utilisateurs inscrits" value={number(totals.users)} note="Comptes enregistrés" />
-        <Metric icon={Rocket} label="Projets actifs" value={number(totals.active_projects)} note="Projets en cours" />
+        <MetricCard icon={Users} label="Visiteurs uniques" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.unique_visitors)} trend={changeLabel(summary.unique_visitors, analytics?.previous_summary?.unique_visitors)} note="Sur la période sélectionnée"/>
+        <MetricCard icon={Eye} label="Pages vues" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.page_views)} trend={changeLabel(summary.page_views, analytics?.previous_summary?.page_views)} note="Consultations enregistrées"/>
+        <MetricCard icon={UserRoundPlus} label="Utilisateurs inscrits" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.users)} note="Comptes enregistrés"/>
+        <MetricCard icon={Rocket} label="Projets actifs" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.active_projects)} note="Projets en cours"/>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.85fr)_minmax(260px,.75fr)]">
-        <Panel title="Audience du site" icon={BarChart3} action={<button type="button" onClick={() => onNavigate("audience")} className="text-xs font-medium text-gold-dark hover:underline">Détails <ArrowRight className="ml-1 inline h-3 w-3" /></button>}>
-          {series.length ? <div className="h-[245px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={series} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
-                <defs><linearGradient id="koraVisitorsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={GOLD} stopOpacity={0.3} /><stop offset="100%" stopColor={GOLD} stopOpacity={0.02} /></linearGradient></defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={10} minTickGap={18} />
-                <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={10} />
-                <Tooltip />
-                <Area type="monotone" dataKey="visitors" name="Visiteurs uniques" stroke={GOLD} strokeWidth={2.5} fill="url(#koraVisitorsFill)" />
-                <Area type="monotone" dataKey="page_views" name="Pages vues" stroke={INK} strokeWidth={2} fill="transparent" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div> : <p className="py-12 text-center text-xs text-muted-foreground">{isLoading ? "Chargement…" : "Aucune visite mesurée sur cette période. La collecte commence après consentement."}</p>}
-        </Panel>
-
-        <Panel title="Visiteurs en direct" icon={Activity}>
-          <div className="flex items-end gap-3 py-2">
-            <span className="text-4xl font-bold leading-none text-emerald-600 tabular-nums">{number(summary.live_visitors)}</span>
-            <span className="pb-1 text-sm text-muted-foreground">actifs maintenant</span>
-            <span className="mb-2 ml-auto h-2.5 w-2.5 rounded-full bg-emerald-500" />
-          </div>
-          <div className="my-3 h-px bg-border" />
-          <p className="mb-2 text-xs font-semibold">Pages actuelles</p>
-          {analytics?.live_pages?.length ? <ul className="space-y-2">{analytics.live_pages.map((item) => <li key={item.path} className="flex items-center gap-2 text-xs"><span className="min-w-0 flex-1 truncate">{item.path}</span><span className="font-semibold tabular-nums">{number(item.visitors)}</span></li>)}</ul> : <p className="py-5 text-xs text-muted-foreground">Aucun visiteur actif détecté.</p>}
-          <p className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-center text-xs text-emerald-700 dark:text-emerald-400">Actualisation automatique · 30 s</p>
-        </Panel>
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,3.05fr)_minmax(280px,1fr)]">
+        <AudienceChart series={analytics?.series || []} previousSeries={analytics?.previous_series || []} loading={analyticsLoading}/>
+        <LiveVisitorsPanel count={summary.live_visitors || 0} pages={analytics?.live_pages || []}/>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Panel title="Pages les plus consultées" icon={BarChart3}>
-          <BarRows items={analytics?.top_pages} labelKey="path" shareKey="share" />
-        </Panel>
-        <Panel title="Origine du trafic" icon={Globe2}>
-          <BarRows items={analytics?.sources} labelKey="source" shareKey="share" />
-        </Panel>
-        <Panel title="Appareils utilisés" icon={Monitor}>
-          {devices.length ? <div className="grid grid-cols-[118px_1fr] items-center gap-2">
-            <div className="h-[132px]">
-              <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={devices} dataKey="visits" nameKey="label" innerRadius={35} outerRadius={58} paddingAngle={2}>{devices.map((item, index) => <Cell key={item.device} fill={pieColors[index % pieColors.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>
-            </div>
-            <ul className="space-y-3">{devices.map((item, index) => { const Icon = deviceIcons[item.device] || Monitor; return <li key={item.device} className="flex items-center gap-2 text-xs"><Icon className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1">{item.label}</span><b className="tabular-nums">{Number(item.share || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}%</b></li> })}</ul>
-          </div> : <p className="py-8 text-center text-xs text-muted-foreground">Aucune donnée d’appareil pour cette période.</p>}
-        </Panel>
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+        <TopPagesPanel items={analytics?.top_pages || []}/>
+        <TrafficSourcesPanel items={analytics?.sources || []}/>
+        <DevicesPanel items={analytics?.devices || []}/>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <Panel title="Pays des visiteurs" icon={Globe2}>
-          {analytics?.countries?.length ? <div className="space-y-3">{analytics.countries.map((item) => <div key={item.country_code} className="grid grid-cols-[minmax(85px,1fr)_minmax(55px,1.2fr)_38px_38px] items-center gap-2 text-xs"><span className="truncate">{formatCountryName(item.country_code)}</span><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-gold" style={{ width: `${Math.max(0, Math.min(100, Number(item.share || 0)))}%` }} /></span><span className="text-right font-semibold tabular-nums">{number(item.visits)}</span><span className="text-right tabular-nums text-muted-foreground">{Number(item.share || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}%</span></div>)}</div> : <p className="py-8 text-center text-xs text-muted-foreground">Les pays seront renseignés par la région Vercel lorsque disponible.</p>}
-        </Panel>
-        <Panel title="Activité récente" icon={Activity} action={<button type="button" onClick={() => onNavigate("audience")} className="text-xs font-medium text-gold-dark hover:underline">Voir tout <ArrowRight className="ml-1 inline h-3 w-3" /></button>}>
-          {analytics?.recent_events?.length ? <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-xs"><thead className="text-muted-foreground"><tr><th className="pb-2 font-medium">Date / Heure</th><th className="pb-2 font-medium">Événement</th><th className="pb-2 font-medium">Détail</th><th className="pb-2 font-medium">Source</th></tr></thead><tbody>{analytics.recent_events.map((event, index) => <tr key={`${event.created_at}-${index}`} className="border-t border-border"><td className="py-2 tabular-nums">{dateLabel(event.created_at)}</td><td className="py-2">Visite</td><td className="max-w-[150px] truncate py-2">{event.path}</td><td className="py-2">{event.source || "Direct"}</td></tr>)}</tbody></table></div> : <p className="py-8 text-center text-xs text-muted-foreground">Aucune activité mesurée pour cette période.</p>}
-        </Panel>
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+        <CountriesPanel items={analytics?.countries || []}/>
+        <RecentActivityTable items={analytics?.recent_events || []} onViewAll={()=>onNavigate("audience")}/>
       </section>
-      <p className="text-[11px] text-muted-foreground">Les statistiques de fréquentation sont mesurées uniquement après acceptation de la mesure d’audience. Les visites de l’administration sont exclues.</p>
+      <p className="text-[10px] text-[#858585]">Mesure d’audience activée uniquement après consentement. Les pages d’administration sont exclues de la collecte.</p>
     </div>
   )
 }
