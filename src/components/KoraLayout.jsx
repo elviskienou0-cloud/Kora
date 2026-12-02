@@ -874,6 +874,8 @@ export default function KoraLayout() {
                 <input name="q" type="search" placeholder="Rechercher..." aria-label="Rechercher dans l’administration" />
               </form>
               <div className="kora-admin-topbar-actions">
+                <ThemeToggle />
+                <LanguageSwitcher compact />
                 <button type="button" onClick={() => navigate("/admin?view=announcements")} className="kora-admin-notification" aria-label="Ouvrir les annonces et notifications">
                   <Bell className="h-5 w-5" />
                 </button>
