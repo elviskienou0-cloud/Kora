@@ -16,7 +16,7 @@ import "@/styles/landing-spotlight.css"
 import "@/styles/landing-final.css"
 
 export default function Landing() {
-  const { t, language, setLanguage } = useI18n()
+  const { t, language } = useI18n()
 
   useEffect(() => {
     const root = document.documentElement
