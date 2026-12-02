@@ -548,7 +548,7 @@ export default function KoraLayout() {
     <aside className="kora-workspace-sidebar-content flex flex-col h-full">
       <div className="p-5 border-b border-sidebar-border">
         <Link to={homeHref} className="flex items-center gap-2.5 group">
-          {role === "admin" ? (
+          {role === "admin" || role === "superadmin" ? (
             <>
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
