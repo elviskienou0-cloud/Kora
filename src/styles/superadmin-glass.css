@@ -1165,3 +1165,30 @@
   background: #202020;
   color: #f2f2f2;
 }
+
+.kora-workspace[data-kora-role="superadmin"] .kora-superadmin-maintenance-widget {
+  margin: 8px 12px 12px;
+  border-radius: 20px;
+  padding: 17px 16px;
+  background: #e0a526;
+  color: #15110a;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-superadmin-maintenance-widget button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #15161a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.kora-workspace[data-kora-role="superadmin"] .kora-superadmin-maintenance-widget button:hover { background: #2a2b30; }
+.dark .kora-workspace[data-kora-role="superadmin"] .kora-superadmin-maintenance-widget {
+  background: #d9a323;
+  color: #15110a;
+}
