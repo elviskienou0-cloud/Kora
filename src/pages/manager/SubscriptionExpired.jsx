@@ -1,3 +1,4 @@
+import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Clock3, CreditCard, Crown, Loader2, LogOut, ShieldCheck } from "lucide-react"
@@ -111,6 +112,7 @@ export default function SubscriptionExpired() {
 
   return (
     <div className="min-h-screen bg-background px-4 py-10">
+      <LandingHeader />
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
