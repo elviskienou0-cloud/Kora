@@ -1148,3 +1148,20 @@
   .kora-superadmin-dashboard .sa-footer-line { align-items: flex-start; flex-direction: column; }
   .dark .kora-workspace[data-kora-role="superadmin"] .kora-workspace-mobile-drawer { background: #202020 !important; color: #f2f2f2 !important; }
 }
+
+.kora-superadmin-dashboard .sa-period-button select {
+  margin-left: auto;
+  border: 1px solid #eceef3;
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: #f8f8fa;
+  color: #353944;
+  font-size: 11px;
+  font-weight: 700;
+  outline-offset: 2px;
+}
+.dark .kora-superadmin-dashboard .sa-period-button select {
+  border-color: #414141;
+  background: #202020;
+  color: #f2f2f2;
+}
