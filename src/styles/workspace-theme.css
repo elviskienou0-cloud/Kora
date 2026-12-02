@@ -519,9 +519,6 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
 .kora-public-shell .bg-gray-100 {
   background-color: hsl(var(--muted)) !important;
 }
-.dark .kora-public-shell .dark\\:bg-gray-900 {
-  background-color: hsl(var(--card)) !important;
-}
 
 
 /* Legacy utility classes inside authenticated pages must follow the active theme. */
