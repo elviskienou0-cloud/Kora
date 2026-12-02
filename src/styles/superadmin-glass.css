@@ -521,3 +521,109 @@
 .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav button svg {
   color: #d9a323;
 }
+
+
+/* Admin and SuperAdmin share the same floating topbar geometry and theme tokens. */
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) {
+  color: hsl(var(--foreground)) !important;
+  background:
+    radial-gradient(ellipse at 92% 0%, hsl(var(--gold) / .055), transparent 30rem),
+    hsl(var(--background)) !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-topbar {
+  position: sticky;
+  top: 10px;
+  z-index: 45;
+  margin: 10px 14px 0;
+  overflow: visible;
+  border: 1px solid hsl(var(--border) / .9) !important;
+  border-radius: 22px;
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 12px 38px rgb(24 20 10 / .09);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-topbar-inner {
+  min-height: 66px;
+  color: hsl(var(--foreground));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-breadcrumb > a,
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-breadcrumb strong {
+  color: hsl(var(--foreground)) !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-breadcrumb > span {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-search {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .025);
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-search svg {
+  color: hsl(var(--gold-dark));
+}
+.dark .kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-search svg {
+  color: hsl(var(--gold-light));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-search input {
+  color: hsl(var(--foreground));
+  caret-color: hsl(var(--gold-dark));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-search input::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-notification,
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-account-trigger {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-notification:hover,
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-account-trigger:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-account-menu {
+  border-color: hsl(var(--border));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-account-menu button {
+  color: hsl(var(--foreground));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-account-menu button:hover {
+  background: hsl(var(--muted));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-avatar {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-sidebar {
+  background: #101010 !important;
+  color: #f7f7f7 !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-sidebar-content nav section > p {
+  color: #d7d7d7 !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-sidebar-content nav a:not([aria-current="page"]) {
+  color: #f0f0f0 !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-sidebar-content nav a[aria-current="page"] {
+  color: #171717 !important;
+  background: linear-gradient(105deg, #e6bd53, #d9a323) !important;
+}
+.kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-sidebar-content nav a[aria-current="page"] svg {
+  color: #171717 !important;
+}
+@media (max-width: 767px) {
+  .kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-workspace-topbar {
+    top: 6px;
+    margin: 6px 7px 0;
+    border-radius: 18px;
+  }
+  .kora-workspace:is([data-kora-role="admin"], [data-kora-role="superadmin"]) .kora-admin-topbar-inner {
+    min-height: 60px;
+  }
+}
