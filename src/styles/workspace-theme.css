@@ -440,3 +440,85 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
 @media(prefers-reduced-motion:reduce) {
   .kora-workspace-nav-link,.kora-workspace-nav-group-trigger,.kora-workspace-icon-action,.kora-workspace-account-trigger { transition:none!important; }
 }
+
+
+/* KORA shared floating navigation: one geometry for public routes. */
+.kora-floating-navigation { z-index: 70; }
+.kora-floating-navigation-shell {
+  width: 100%;
+  min-height: 66px;
+  border: 1px solid hsl(var(--border) / .88);
+  border-radius: 22px;
+  background: color-mix(in srgb, hsl(var(--card)) 90%, transparent);
+  color: hsl(var(--foreground));
+  box-shadow: 0 12px 38px rgb(24 20 10 / .09), inset 0 1px 0 hsl(var(--card) / .72);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+.kora-floating-navigation-shell a,
+.kora-floating-navigation-shell button:not([class*="bg-primary"]):not([class*="bg-gold"]) {
+  color: inherit;
+}
+.kora-floating-navigation-shell a:hover,
+.kora-floating-navigation-shell button:hover {
+  color: hsl(var(--foreground));
+}
+.kora-floating-navigation .kora-language-switcher {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.kora-public-shell .kora-floating-navigation-shell {
+  border-color: hsl(var(--border) / .9);
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
+}
+.kora-public-shell .kora-floating-navigation-shell .text-foreground\/65,
+.kora-public-shell .kora-floating-navigation-shell .text-foreground\/80 {
+  color: hsl(var(--foreground) / .82) !important;
+}
+@media (max-width: 767px) {
+  .kora-floating-navigation-shell { min-height: 60px; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kora-floating-navigation-shell,
+  .kora-floating-navigation-shell * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Theme-aware text and controls for public information and account pages. */
+.kora-public-shell .text-gray-500,
+.kora-public-shell .text-gray-600,
+.kora-public-shell .text-gray-700 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.kora-public-shell .text-gray-900 {
+  color: hsl(var(--foreground)) !important;
+}
+.kora-public-shell input:not([type="checkbox"]):not([type="radio"]),
+.kora-public-shell select,
+.kora-public-shell textarea {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+.kora-public-shell input::placeholder,
+.kora-public-shell textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+.kora-public-shell [class*="text-gold-dark"] {
+  color: hsl(var(--gold-dark));
+}
+.dark .kora-public-shell [class*="text-gold-dark"] {
+  color: hsl(var(--gold-light));
+}
+.kora-public-shell .border-gray-200,
+.kora-public-shell .border-gray-300 {
+  border-color: hsl(var(--border)) !important;
+}
+.kora-public-shell .bg-gray-50,
+.kora-public-shell .bg-gray-100 {
+  background-color: hsl(var(--muted)) !important;
+}
+.dark .kora-public-shell .dark\\:bg-gray-900 {
+  background-color: hsl(var(--card)) !important;
+}
