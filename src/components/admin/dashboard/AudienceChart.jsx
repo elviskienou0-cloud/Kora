@@ -2,6 +2,14 @@ import { useMemo } from "react"
 import { Activity } from "lucide-react"
 import DashboardPanel from "./DashboardPanel"
 
+function niceMaximum(value) {
+  if (!Number.isFinite(value) || value <= 0) return 1
+  const magnitude = 10 ** Math.floor(Math.log10(value))
+  const normalized = value / magnitude
+  const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10
+  return factor * magnitude
+}
+
 function makePath(values, max, width, height) {
   if (!values.length) return ""
   const step = values.length > 1 ? width / (values.length - 1) : 0
@@ -14,8 +22,8 @@ function makePath(values, max, width, height) {
 
 export default function AudienceChart({ series = [], previousSeries = [], loading = false }) {
   const chart = useMemo(() => {
-    const maxValue = Math.max(4, ...[...series, ...previousSeries].flatMap((item) => [Number(item.visitors) || 0, Number(item.page_views) || 0]))
-    const max = Math.ceil(maxValue / 1000) * 1000 || 1000
+    const maxValue = Math.max(0, ...[...series, ...previousSeries].flatMap((item) => [Number(item.visitors) || 0, Number(item.page_views) || 0]))
+    const max = niceMaximum(maxValue)
     const width = 820
     const height = 160
     return {
