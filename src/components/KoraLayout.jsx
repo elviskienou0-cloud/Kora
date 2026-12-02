@@ -661,7 +661,7 @@ export default function KoraLayout() {
         <button
           type="button"
           aria-expanded={menuOpen}
-          aria-label={role === "admin" ? "Menu KORA Admin" : "Menu du compte"}
+          aria-label={role === "admin" || role === "superadmin" ? "Menu KORA Admin" : "Menu du compte"}
           className={cn(
             "flex w-full items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors",
             role === "admin" || role === "superadmin"
