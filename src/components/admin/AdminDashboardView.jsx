@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BarChart3, CalendarDays, Eye, Rocket, Users, UserRoundPlus } from "lucide-react"
+import { BarChart3, CalendarDays, Eye, RefreshCw, Rocket, Users, UserRoundPlus } from "lucide-react"
 import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
 import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
 import MetricCard from "@/components/admin/dashboard/MetricCard"
@@ -40,11 +40,12 @@ export default function AdminDashboardView({ onNavigate }) {
   const args = period === "custom"
     ? { period, startDate: validCustomRange ? `${startDate}T00:00:00.000Z` : null, endDate: validCustomRange ? `${endDate}T00:00:00.000Z` : null, enabled: validCustomRange }
     : { period }
-  const { data: analytics, isLoading: analyticsLoading, error: analyticsError } = useAdminSiteAnalyticsQuery(args)
-  const { data: overview, isLoading: overviewLoading, error: overviewError } = useAdminOverviewQuery()
+  const { data: analytics, isLoading: analyticsLoading, isFetching: analyticsFetching, error: analyticsError, refetch: refetchAnalytics } = useAdminSiteAnalyticsQuery(args)
+  const { data: overview, isLoading: overviewLoading, isFetching: overviewFetching, error: overviewError, refetch: refetchOverview } = useAdminOverviewQuery()
   const summary = analytics?.summary || {}
   const totals = overview?.totals || {}
-  const isLoading = analyticsLoading || overviewLoading
+  const refreshing = analyticsFetching || overviewFetching
+  const refreshDashboard = () => Promise.all([refetchAnalytics(), refetchOverview()])
 
   return (
     <div className="kora-admin-dashboard space-y-3.5">
@@ -56,9 +57,14 @@ export default function AdminDashboardView({ onNavigate }) {
           </h1>
           <p className="mt-1 pl-[47px] text-[15px] text-[#242832]">Pilotez l’activité et la croissance de KORA</p>
         </div>
-        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-admin-panel p-1">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <button type="button" onClick={refreshDashboard} disabled={refreshing} className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e7e7e7] bg-white px-3 text-xs font-medium text-[#343741] transition hover:bg-[#f7f7f7] disabled:cursor-wait disabled:opacity-60">
+            <RefreshCw className={"h-3.5 w-3.5 " + (refreshing ? "animate-spin" : "")}/> Actualiser
+          </button>
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-admin-panel p-1">
           {periods.map((item) => <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors ${period === item.value ? "bg-[#d99b16] text-white shadow-sm" : "text-[#20232b] hover:bg-[#f5f5f5]"}`}>{item.label}</button>)}
           <button type="button" onClick={() => setPeriod("custom")} aria-label="Choisir une période personnalisée" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#20232b] hover:bg-[#f5f5f5]"><CalendarDays className="h-4 w-4"/></button>
+          </div>
         </div>
       </header>
 
@@ -71,14 +77,14 @@ export default function AdminDashboardView({ onNavigate }) {
 
       {(analyticsError || overviewError) ? <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{analyticsError?.message || overviewError?.message || "Impossible de charger les statistiques."}</div> : null}
 
-      <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-        <MetricCard icon={Users} label="Visiteurs uniques" value={isLoading ? "…" : number(summary.unique_visitors)} trend={changeLabel(summary.unique_visitors, analytics?.previous_summary?.unique_visitors)} note="Sur la période sélectionnée"/>
-        <MetricCard icon={Eye} label="Pages vues" value={isLoading ? "…" : number(summary.page_views)} trend={changeLabel(summary.page_views, analytics?.previous_summary?.page_views)} note="Consultations enregistrées"/>
-        <MetricCard icon={UserRoundPlus} label="Utilisateurs inscrits" value={isLoading ? "…" : number(totals.users)} note="Comptes enregistrés"/>
-        <MetricCard icon={Rocket} label="Projets actifs" value={isLoading ? "…" : number(totals.active_projects)} note="Projets en cours"/>
+      <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard icon={Users} label="Visiteurs uniques" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.unique_visitors)} trend={changeLabel(summary.unique_visitors, analytics?.previous_summary?.unique_visitors)} note="Sur la période sélectionnée"/>
+        <MetricCard icon={Eye} label="Pages vues" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.page_views)} trend={changeLabel(summary.page_views, analytics?.previous_summary?.page_views)} note="Consultations enregistrées"/>
+        <MetricCard icon={UserRoundPlus} label="Utilisateurs inscrits" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.users)} note="Comptes enregistrés"/>
+        <MetricCard icon={Rocket} label="Projets actifs" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.active_projects)} note="Projets en cours"/>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,3.05fr)_minmax(280px,1fr)]">
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,3.05fr)_minmax(280px,1fr)]">
         <AudienceChart series={analytics?.series || []} previousSeries={analytics?.previous_series || []} loading={analyticsLoading}/>
         <LiveVisitorsPanel count={summary.live_visitors || 0} pages={analytics?.live_pages || []}/>
       </section>
@@ -89,7 +95,7 @@ export default function AdminDashboardView({ onNavigate }) {
         <DevicesPanel items={analytics?.devices || []}/>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
         <CountriesPanel items={analytics?.countries || []}/>
         <RecentActivityTable items={analytics?.recent_events || []} onViewAll={()=>onNavigate("audience")}/>
       </section>
