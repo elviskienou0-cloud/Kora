@@ -1,105 +1,133 @@
-import { useState } from "react"
-import { BarChart3, CalendarDays, Eye, RefreshCw, Rocket, Users, UserRoundPlus } from "lucide-react"
+import { useMemo } from "react"
+import { Activity, BriefcaseBusiness, CreditCard, RefreshCw, Users, UserRound, UserCog, ContactRound, ArrowUpRight, Clock3, WalletCards, ClipboardList } from "lucide-react"
 import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
-import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
 import MetricCard from "@/components/admin/dashboard/MetricCard"
-import AudienceChart from "@/components/admin/dashboard/AudienceChart"
-import LiveVisitorsPanel from "@/components/admin/dashboard/LiveVisitorsPanel"
-import { TopPagesPanel, TrafficSourcesPanel, DevicesPanel } from "@/components/admin/dashboard/TrafficBreakdown"
-import CountriesPanel from "@/components/admin/dashboard/CountriesPanel"
-import RecentActivityTable from "@/components/admin/dashboard/RecentActivityTable"
+import DashboardPanel from "@/components/admin/dashboard/DashboardPanel"
 
-const periods = [
-  { value: "today", label: "Aujourd’hui" },
-  { value: "7d", label: "7 jours" },
-  { value: "30d", label: "30 jours" },
-  { value: "12m", label: "12 mois" },
-  { value: "custom", label: "Personnalisé" },
-]
 const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
-const changeLabel = (current, previous) => {
-  if (previous === null || previous === undefined) return null
-  const before = Number(previous) || 0
-  const now = Number(current) || 0
-  if (before === 0) return now > 0 ? "Nouveau" : null
-  const change = ((now - before) / before) * 100
-  return (change > 0 ? "+" : "") + change.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "%"
+const money = (value) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " FCFA"
+const dateLabel = (value) => value ? new Date(value).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"
+const roleLabel = (role) => ({ client: "Client", manager: "Manager", admin: "Administrateur", super_admin: "Super administrateur" }[role] || role || "—")
+const statusLabel = (status) => ({ pending: "En attente", accepted: "Acceptée", approved: "Approuvé", active: "Actif", in_progress: "En cours", completed: "Terminé", paid: "Payé", failed: "Échoué", cancelled: "Annulé", rejected: "Refusé" }[status] || status || "—")
+
+function Empty({ children = "Aucune donnée disponible." }) {
+  return <p className="py-7 text-center text-xs text-admin-muted">{children}</p>
 }
-const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-const today = () => localDate(new Date())
+
+function MiniTable({ headers, children, empty }) {
+  return <div className="overflow-x-auto">
+    {children ? <table className="w-full min-w-[420px] text-left text-admin-small">
+      <thead className="bg-admin-track/60 text-admin-ink"><tr>{headers.map((header) => <th key={header} className="px-2.5 py-2 font-semibold">{header}</th>)}</tr></thead>
+      <tbody>{children}</tbody>
+    </table> : <Empty>{empty}</Empty>}
+  </div>
+}
+
+function GrowthChart({ series = [], loading }) {
+  const chart = useMemo(() => {
+    const max = Math.max(1, ...series.flatMap((item) => [Number(item.clients) || 0, Number(item.managers) || 0]))
+    const width = 720
+    const height = 170
+    const path = (key) => series.map((item, index) => {
+      const x = series.length > 1 ? index * width / (series.length - 1) : width / 2
+      const y = height - (Number(item[key] || 0) / max) * height
+      return (index ? "L" : "M") + " " + x.toFixed(1) + " " + y.toFixed(1)
+    }).join(" ")
+    return { max, clients: path("clients"), managers: path("managers") }
+  }, [series])
+  return <DashboardPanel title="Évolution des inscriptions" icon={Activity}>
+    <div className="mb-3 flex flex-wrap gap-4 text-[11px] text-admin-muted">
+      <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#d99b16]"/>Clients</span>
+      <span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-[#30343b]"/>Managers</span>
+    </div>
+    {loading ? <Empty>Chargement des statistiques…</Empty> : series.length ? <>
+      <div className="relative pl-9">
+        <div className="absolute inset-y-0 left-0 flex flex-col justify-between pb-1 text-[10px] text-admin-muted">
+          {[chart.max, Math.round(chart.max * .75), Math.round(chart.max * .5), Math.round(chart.max * .25), 0].map((tick, index) => <span key={index}>{number(tick)}</span>)}
+        </div>
+        <svg viewBox="0 0 720 180" className="h-[210px] w-full overflow-visible" role="img" aria-label="Évolution cumulée des comptes clients et managers sur sept jours">
+          {[0,42.5,85,127.5,170].map((y) => <line key={y} x1="0" x2="720" y1={y} y2={y} stroke="currentColor" opacity=".1" strokeDasharray="3 4"/>)}
+          <path d={chart.clients} fill="none" stroke="#d99b16" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d={chart.managers} fill="none" stroke="#30343b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+          {series.map((item,index) => {
+            const x = series.length > 1 ? index * 720 / (series.length - 1) : 360
+            return <g key={item.day}><circle cx={x} cy={170-(Number(item.clients||0)/chart.max)*170} r="3.5" fill="#d99b16"/><circle cx={x} cy={170-(Number(item.managers||0)/chart.max)*170} r="3.5" fill="#30343b"/></g>
+          })}
+        </svg>
+      </div>
+      <div className="ml-9 mt-1 flex justify-between text-[10px] text-admin-muted">{series.map((item,index)=><span key={item.day+index}>{item.day}</span>)}</div>
+    </> : <Empty>Les inscriptions apparaîtront ici dès qu'un compte sera créé.</Empty>}
+  </DashboardPanel>
+}
 
 export default function AdminDashboardView({ onNavigate }) {
-  const [period, setPeriod] = useState("30d")
-  const [startDate, setStartDate] = useState(() => {
-    const date = new Date()
-    date.setDate(date.getDate() - 29)
-    return localDate(date)
-  })
-  const [endDate, setEndDate] = useState(today)
-  const validCustomRange = Boolean(startDate && endDate && startDate <= endDate)
-  const args = period === "custom"
-    ? { period, startDate: validCustomRange ? `${startDate}T00:00:00.000Z` : null, endDate: validCustomRange ? `${endDate}T00:00:00.000Z` : null, enabled: validCustomRange }
-    : { period }
-  const { data: analytics, isLoading: analyticsLoading, isFetching: analyticsFetching, error: analyticsError, refetch: refetchAnalytics } = useAdminSiteAnalyticsQuery(args)
-  const { data: overview, isLoading: overviewLoading, isFetching: overviewFetching, error: overviewError, refetch: refetchOverview } = useAdminOverviewQuery()
-  const summary = analytics?.summary || {}
-  const totals = overview?.totals || {}
-  const refreshing = analyticsFetching || overviewFetching
-  const refreshDashboard = () => Promise.all([refetchAnalytics(), refetchOverview()])
+  const { data, isLoading, isFetching, error, refetch } = useAdminOverviewQuery()
+  const totals = data?.totals || {}
+  const recentUsers = data?.recent_users || []
+  const recentRequests = data?.recent_requests || []
+  const recentPayments = data?.recent_payments || []
+  const series = data?.series || []
+  const paymentsPrevious = Number(data?.previous?.payments_prev_month || 0)
+  const paymentsCurrent = Number(totals.payments_month || 0)
+  const paymentDelta = paymentsPrevious > 0 ? ((paymentsCurrent - paymentsPrevious) / paymentsPrevious) * 100 : null
 
-  return (
-    <div className="kora-admin-dashboard space-y-3.5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-3 text-[29px] font-bold leading-tight tracking-tight text-admin-ink">
-            <BarChart3 className="h-[34px] w-[34px] shrink-0 text-admin-gold" strokeWidth={2.6} />
-            Vue d’ensemble
-          </h1>
-          <p className="mt-1 pl-[47px] text-[15px] text-[#242832]">Pilotez l’activité et la croissance de KORA</p>
+  return <div className="kora-admin-dashboard space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-admin-ink">Vue d’ensemble</h1>
+        <p className="mt-1 text-sm text-admin-muted">Pilotage de l’activité réelle de KORA</p>
+      </div>
+      <button type="button" onClick={() => refetch()} disabled={isFetching} className="inline-flex h-9 items-center gap-2 rounded-full border border-admin-border bg-admin-panel px-3 text-xs font-medium text-admin-ink transition hover:bg-admin-track disabled:opacity-60">
+        <RefreshCw className={"h-3.5 w-3.5 " + (isFetching ? "animate-spin" : "")}/> Actualiser
+      </button>
+    </header>
+
+    {error ? <div role="alert" className="rounded-lg border border-red-300/60 bg-red-50 px-3 py-2 text-xs text-red-700">{error.message || "Impossible de charger les données administratives."}</div> : null}
+
+    <section aria-label="Indicateurs KORA" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <MetricCard icon={Users} label="Utilisateurs" value={isLoading ? "…" : number(totals.users)} note="Tous les comptes" />
+      <MetricCard icon={UserRound} label="Clients" value={isLoading ? "…" : number(totals.clients)} note="Comptes clients" />
+      <MetricCard icon={UserCog} label="Managers" value={isLoading ? "…" : number(totals.managers)} note="Comptes managers" />
+      <MetricCard icon={ContactRound} label="Talents" value={isLoading ? "…" : number(totals.talents)} note="Profils enregistrés" />
+      <MetricCard icon={BriefcaseBusiness} label="Projets actifs" value={isLoading ? "…" : number(totals.active_projects)} note="En cours de réalisation" />
+      <MetricCard icon={WalletCards} label="Paiements du mois" value={isLoading ? "…" : money(totals.payments_month)} note={paymentDelta === null ? "Montants encaissés" : (paymentDelta >= 0 ? "+" : "") + paymentDelta.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "% vs mois précédent"} />
+    </section>
+
+    <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,.85fr)]">
+      <GrowthChart series={series} loading={isLoading}/>
+      <DashboardPanel title="Repères de gestion" icon={ClipboardList}>
+        <div className="space-y-2">
+          {[
+            { label: "Gérer les utilisateurs", detail: number(totals.users) + " comptes", view: "users", icon: Users },
+            { label: "Suivre les talents", detail: number(totals.talents) + " profils", view: "talents", icon: ContactRound },
+            { label: "Consulter les projets", detail: number(totals.active_projects) + " actifs", view: "projects", icon: BriefcaseBusiness },
+            { label: "Suivre les paiements", detail: money(totals.payments_month), view: "payments", icon: CreditCard },
+          ].map((item) => <button key={item.view} type="button" onClick={() => onNavigate?.(item.view)} className="flex w-full items-center gap-3 rounded-lg border border-admin-border px-3 py-3 text-left transition hover:bg-admin-track">
+            <item.icon className="h-4 w-4 shrink-0 text-admin-gold"/>
+            <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-admin-ink">{item.label}</span><span className="mt-0.5 block text-[11px] text-admin-muted">{item.detail}</span></span>
+            <ArrowUpRight className="h-4 w-4 text-admin-muted"/>
+          </button>)}
         </div>
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          <button type="button" onClick={refreshDashboard} disabled={refreshing} className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e7e7e7] bg-white px-3 text-xs font-medium text-[#343741] transition hover:bg-[#f7f7f7] disabled:cursor-wait disabled:opacity-60">
-            <RefreshCw className={"h-3.5 w-3.5 " + (refreshing ? "animate-spin" : "")}/> Actualiser
-          </button>
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#e7e7e7] bg-admin-panel p-1">
-          {periods.map((item) => <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors ${period === item.value ? "bg-[#d99b16] text-white shadow-sm" : "text-[#20232b] hover:bg-[#f5f5f5]"}`}>{item.label}</button>)}
-          <button type="button" onClick={() => setPeriod("custom")} aria-label="Choisir une période personnalisée" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#20232b] hover:bg-[#f5f5f5]"><CalendarDays className="h-4 w-4"/></button>
-          </div>
-        </div>
-      </header>
+      </DashboardPanel>
+    </section>
 
-      {period === "custom" ? <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-admin-border bg-white p-3">
-        <CalendarDays className="h-4 w-4 text-[#d99b16]"/>
-        <label className="text-xs text-[#555]">Du <input type="date" value={startDate} max={endDate || today()} onChange={(event)=>setStartDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
-        <label className="text-xs text-[#555]">Au <input type="date" value={endDate} min={startDate} max={today()} onChange={(event)=>setEndDate(event.target.value)} className="ml-1 rounded-md border border-[#dedede] px-2 py-1.5 text-xs"/></label>
-        {!validCustomRange ? <span className="text-xs text-red-600">Sélectionne une plage de dates valide.</span> : null}
-      </div> : null}
-
-      {(analyticsError || overviewError) ? <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{analyticsError?.message || overviewError?.message || "Impossible de charger les statistiques."}</div> : null}
-
-      <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard icon={Users} label="Visiteurs uniques" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.unique_visitors)} trend={changeLabel(summary.unique_visitors, analytics?.previous_summary?.unique_visitors)} note="Sur la période sélectionnée"/>
-        <MetricCard icon={Eye} label="Pages vues" value={analyticsLoading ? "…" : analyticsError ? "—" : number(summary.page_views)} trend={changeLabel(summary.page_views, analytics?.previous_summary?.page_views)} note="Consultations enregistrées"/>
-        <MetricCard icon={UserRoundPlus} label="Utilisateurs inscrits" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.users)} note="Comptes enregistrés"/>
-        <MetricCard icon={Rocket} label="Projets actifs" value={overviewLoading ? "…" : overviewError ? "—" : number(totals.active_projects)} note="Projets en cours"/>
-      </section>
-
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,3.05fr)_minmax(280px,1fr)]">
-        <AudienceChart series={analytics?.series || []} previousSeries={analytics?.previous_series || []} loading={analyticsLoading}/>
-        <LiveVisitorsPanel count={summary.live_visitors || 0} pages={analytics?.live_pages || []}/>
-      </section>
-
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <TopPagesPanel items={analytics?.top_pages || []}/>
-        <TrafficSourcesPanel items={analytics?.sources || []}/>
-        <DevicesPanel items={analytics?.devices || []}/>
-      </section>
-
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-        <CountriesPanel items={analytics?.countries || []}/>
-        <RecentActivityTable items={analytics?.recent_events || []} onViewAll={()=>onNavigate("audience")}/>
-      </section>
-      <p className="text-[10px] text-[#858585]">Mesure d’audience activée uniquement après consentement. Les pages d’administration sont exclues de la collecte.</p>
-    </div>
-  )
+    <section className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+      <DashboardPanel title="Derniers comptes inscrits" icon={Users} action={<button type="button" onClick={() => onNavigate?.("users")} className="text-[11px] font-semibold text-admin-gold-dark hover:underline">Voir tout</button>}>
+        <MiniTable headers={["Compte", "Rôle", "Date"]} empty="Aucun compte enregistré.">
+          {recentUsers.length ? recentUsers.map((user) => <tr key={user.id} className="border-t border-admin-border"><td className="max-w-[130px] truncate px-2.5 py-2 font-medium">{user.name || "Utilisateur"}</td><td className="px-2.5 py-2">{roleLabel(user.role)}</td><td className="whitespace-nowrap px-2.5 py-2 text-admin-muted">{dateLabel(user.created_at)}</td></tr>) : null}
+        </MiniTable>
+      </DashboardPanel>
+      <DashboardPanel title="Demandes récentes" icon={ClipboardList} action={<button type="button" onClick={() => onNavigate?.("requests")} className="text-[11px] font-semibold text-admin-gold-dark hover:underline">Voir tout</button>}>
+        <MiniTable headers={["Client", "Talent", "État"]} empty="Aucune demande enregistrée.">
+          {recentRequests.length ? recentRequests.map((request) => <tr key={request.id} className="border-t border-admin-border"><td className="max-w-[100px] truncate px-2.5 py-2">{request.client_name}</td><td className="max-w-[100px] truncate px-2.5 py-2">{request.talent_name}</td><td className="whitespace-nowrap px-2.5 py-2">{statusLabel(request.status)}</td></tr>) : null}
+        </MiniTable>
+      </DashboardPanel>
+      <DashboardPanel title="Paiements récents" icon={CreditCard} action={<button type="button" onClick={() => onNavigate?.("payments")} className="text-[11px] font-semibold text-admin-gold-dark hover:underline">Voir tout</button>}>
+        <MiniTable headers={["Payeur", "Montant", "État"]} empty="Aucun paiement enregistré.">
+          {recentPayments.length ? recentPayments.map((payment) => <tr key={payment.id} className="border-t border-admin-border"><td className="max-w-[100px] truncate px-2.5 py-2">{payment.payer_name}</td><td className="whitespace-nowrap px-2.5 py-2 tabular-nums">{money(payment.amount)}</td><td className="whitespace-nowrap px-2.5 py-2">{statusLabel(payment.status)}</td></tr>) : null}
+        </MiniTable>
+      </DashboardPanel>
+    </section>
+    <p className="text-[10px] text-admin-muted">Données opérationnelles issues de Supabase. Dernière synchronisation : {dateLabel(data?.generated_at)}.</p>
+  </div>
 }
