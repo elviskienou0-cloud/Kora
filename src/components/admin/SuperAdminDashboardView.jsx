@@ -55,7 +55,6 @@ function useSuperAdminDashboardQuery() {
         reportsResult,
         auditResult,
         pendingPaymentsResult,
-        webhookResult,
       ] = await Promise.all([
         supabase.rpc("admin_dashboard_overview"),
         supabase.from("payments")
@@ -72,7 +71,6 @@ function useSuperAdminDashboardQuery() {
           .order("created_at", { ascending: false })
           .limit(5),
         supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("saspay_webhook_events").select("processing_status"),
       ])
 
       if (overviewResult.error) throw overviewResult.error
@@ -85,7 +83,6 @@ function useSuperAdminDashboardQuery() {
         reports: reportsResult.data || [],
         auditLogs: auditResult.data || [],
         pendingPaymentsCount: pendingPaymentsResult.error ? null : pendingPaymentsResult.count ?? 0,
-        webhookEvents: webhookResult.data || [],
         partialErrors: {
           payments: paymentsResult.error?.message || "",
           subscriptions: subscriptionsResult.error?.message || "",
@@ -93,7 +90,6 @@ function useSuperAdminDashboardQuery() {
           reports: reportsResult.error?.message || "",
           audit: auditResult.error?.message || "",
           pendingPayments: pendingPaymentsResult.error?.message || "",
-          webhooks: webhookResult.error?.message || "",
         },
       }
     },
@@ -258,11 +254,18 @@ function PlanBreakdown({ subscriptions }) {
 function AlertList({ data }) {
   const pendingPayments = data.pendingPaymentsCount
   const openReports = data.reports.filter((report) => !["resolved", "dismissed", "closed", "rejected"].includes(String(report.status || "").toLowerCase())).length
-  const webhookFailures = data.webhookEvents.filter((event) => ["failed", "error"].includes(String(event.processing_status || "").toLowerCase())).length
+  const now = Date.now()
+  const expiringSoon = data.subscriptions.filter((subscription) => {
+    const status = String(subscription.status || "").toLowerCase()
+    const end = subscription.current_period_end || subscription.ends_at
+    if (!["active", "trialing"].includes(status) || !end) return false
+    const remaining = new Date(end).getTime() - now
+    return remaining >= 0 && remaining <= 7 * 24 * 60 * 60 * 1000
+  }).length
   const items = [
     { label: "Paiements en attente", description: "À vérifier dans les transactions", count: pendingPayments, error: data.partialErrors.pendingPayments },
     { label: "Signalements à traiter", description: "Modération des profils et contenus", count: data.partialErrors.reports ? null : openReports, error: data.partialErrors.reports },
-    { label: "Webhooks en erreur", description: "Événements SasPay non traités", count: data.partialErrors.webhooks ? null : webhookFailures, error: data.partialErrors.webhooks },
+    { label: "Abonnements à renouveler", description: "Échéance dans les 7 prochains jours", count: data.partialErrors.subscriptions ? null : expiringSoon, error: data.partialErrors.subscriptions },
   ]
   const needsAttention = items.some((item) => item.count > 0 || item.error)
 
@@ -404,7 +407,7 @@ export default function SuperAdminDashboardView() {
         <Panel title="Formules" className="sa-plan-panel">
           {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : partialErrors.subscriptions ? <div className="sa-empty">Répartition indisponible.</div> : <PlanBreakdown subscriptions={subscriptions} />}
         </Panel>
-        <div className="sa-panel"><AlertList data={data || { pendingPaymentsCount: null, reports: [], webhookEvents: [], partialErrors: {} }} /></div>
+        <div className="sa-panel"><AlertList data={data ? { ...data, subscriptions } : { pendingPaymentsCount: null, reports: [], subscriptions: [], partialErrors: {} }} /></div>
         <Panel title="Activité récente" className="sa-activity-panel">
           {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : <RecentActivity logs={data?.auditLogs || []} error={partialErrors.audit} />}
         </Panel>
