@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   Users,
@@ -21,9 +21,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
-import { APP_PARAMS } from "@/lib/app-params"
-import { cn, formatCurrency, truncate } from "@/lib/utils"
-import koraLogo from "@/assets/kora-logo.svg"
+import { cn, formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
 import { useKoraStats } from "@/lib/useKoraStats"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
