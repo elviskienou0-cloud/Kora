@@ -53,17 +53,15 @@ export default function LandingNav({ links, labels, language, onLanguageChange }
   }
 
   return (
-    <div ref={navShellRef} className={cn("kora-lp-nav-wrapper kora-floating-navigation pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:px-5", navHidden && !menuOpen && "is-hidden")}>
-      <nav aria-label={labels.aria} className="pointer-events-auto w-full max-w-6xl">
-        <div className="kora-lp-nav-shell kora-floating-navigation-shell flex min-h-14 w-full max-w-full items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg">
+    <div ref={navShellRef} className={cn("kora-lp-nav-wrapper pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3", navHidden && !menuOpen && "is-hidden")}>
+      <nav aria-label={labels.aria} className="pointer-events-auto w-fit max-w-full">
+        <div className="kora-lp-nav-shell flex min-h-14 w-fit max-w-full items-center gap-1 rounded-full border border-border bg-background/95 p-1.5 pl-3 shadow-lg">
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })} className="flex min-h-12 shrink-0 items-center gap-2 rounded-full pr-2" aria-label="KORA, accueil">
             <img src={koraLogo} alt="" width="28" height="28" className="h-7 w-7 rounded-lg" />
             <span className="hidden text-sm font-extrabold tracking-tight text-foreground sm:inline">KORA</span>
           </button>
           <ul className="mx-auto hidden items-center gap-0.5 lg:flex">
             {links.map((link) => <li key={link.id}><a href={"#" + link.id} onClick={(event) => followSection(event, link.id)} aria-current={active === link.id ? "location" : undefined} className={cn("block rounded-full px-3 py-2 text-sm font-semibold transition-colors", active === link.id ? "bg-muted text-foreground" : "text-foreground/65 hover:bg-muted hover:text-foreground")}>{link.label}</a></li>)}
-            <li><Link to="/faq" className="block rounded-full px-3 py-2 text-sm font-semibold text-foreground/65 hover:bg-muted hover:text-foreground">{labels.faq}</Link></li>
-            <li><Link to="/contact" className="block rounded-full px-3 py-2 text-sm font-semibold text-foreground/65 hover:bg-muted hover:text-foreground">{labels.contact}</Link></li>
           </ul>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <ThemeToggle className="min-h-12 min-w-12" />
@@ -80,8 +78,6 @@ export default function LandingNav({ links, labels, language, onLanguageChange }
         <div id="kora-mobile-nav" hidden={!menuOpen} className="mt-2 rounded-2xl border border-border bg-background p-3 shadow-xl lg:hidden">
           <ul className="grid gap-1">
             {links.map((link) => <li key={link.id}><a href={"#" + link.id} onClick={(event) => followSection(event, link.id)} className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold hover:bg-muted">{link.label}</a></li>)}
-            <li><Link to="/faq" onClick={() => setMenuOpen(false)} className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold hover:bg-muted">{labels.faq}</Link></li>
-            <li><Link to="/contact" onClick={() => setMenuOpen(false)} className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold hover:bg-muted">{labels.contact}</Link></li>
             <li className="grid grid-cols-2 gap-2">
               <Link to="/login" onClick={() => setMenuOpen(false)} className="flex min-h-12 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold">{labels.login}</Link>
               <Link to="/register" onClick={() => setMenuOpen(false)} className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground">{labels.start}</Link>
