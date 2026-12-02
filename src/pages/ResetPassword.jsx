@@ -1,3 +1,4 @@
+import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -125,6 +126,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-background via-accent/30 to-background py-12 px-4 kora-public-shell kora-auth-page">
+      <LandingHeader />
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-gold/20 blur-3xl" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-amber-400/15 blur-3xl" />
