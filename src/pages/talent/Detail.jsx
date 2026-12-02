@@ -364,7 +364,8 @@ export default function TalentDetail() {
   const initials = getInitials(talentName)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/30 via-background to-background p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-accent/30 via-background to-background p-4 pt-24 md:p-8 md:pt-28">
+      <LandingHeader />
       <LandingHeader />
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex items-center gap-3">
