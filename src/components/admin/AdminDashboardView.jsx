@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Activity, BriefcaseBusiness, CalendarDays, CreditCard, RefreshCw, Users, UserRound, UserCog, ContactRound, ArrowUpRight, WalletCards, ClipboardList, Eye, Monitor, Smartphone, Tablet, Globe2, Bell, Search, ShieldCheck, Flag } from "lucide-react"
+import { Activity, BriefcaseBusiness, CalendarDays, CreditCard, RefreshCw, Users, UserRound, UserCog, ContactRound, ArrowUpRight, WalletCards, ClipboardList, Eye, ShieldCheck, Flag } from "lucide-react"
 import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
 import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalyticsQuery"
 import MetricCard from "@/components/admin/dashboard/MetricCard"
@@ -110,7 +110,7 @@ export default function AdminDashboardView({ onNavigate }) {
       </DashboardPanel>
       <DashboardPanel title="À traiter" icon={ClipboardList}>
         <div className="space-y-2">
-          {[{label:"Paiements",detail:"Consulter les transactions",view:"payments",icon:CreditCard},{label:"Badges vérifiés",detail:"Demandes de vérification",view:"verification",icon:ShieldCheck},{label:"Signalements",detail:"Contenus signalés",view:"moderation",icon:Flag}].map(item=><button key={item.view} type="button" onClick={()=>onNavigate?.(item.view)} className="flex w-full items-center gap-3 rounded-xl border border-admin-border px-3 py-3 text-left hover:bg-admin-track"><item.icon className="h-4 w-4 text-admin-gold"/><span className="min-w-0 flex-1"><b className="block text-xs text-admin-ink">{item.label}</b><span className="text-[11px] text-admin-muted">{item.detail}</span></span><ArrowUpRight className="h-4 w-4 text-admin-muted"/></button>)}</div>
+          {[{label:"Paiements",detail:"Consulter les transactions",view:"payments",icon:CreditCard},{label:"Badges vérifiés",detail:"Demandes de vérification",view:"moderation",icon:ShieldCheck},{label:"Signalements",detail:"Contenus signalés",view:"moderation",icon:Flag}].map(item=><button key={item.view} type="button" onClick={()=>onNavigate?.(item.view)} className="flex w-full items-center gap-3 rounded-xl border border-admin-border px-3 py-3 text-left hover:bg-admin-track"><item.icon className="h-4 w-4 text-admin-gold"/><span className="min-w-0 flex-1"><b className="block text-xs text-admin-ink">{item.label}</b><span className="text-[11px] text-admin-muted">{item.detail}</span></span><ArrowUpRight className="h-4 w-4 text-admin-muted"/></button>)}</div>
       </DashboardPanel>
     </section>
     <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
