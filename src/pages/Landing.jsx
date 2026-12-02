@@ -62,7 +62,7 @@ export default function Landing() {
     openMenu: t("landing.openMenu"),
     closeMenu: t("landing.closeMenu"),
     faq: t("landing.navFaq"),
-    contact: t("landing.navContact"),
+    contact: t("common.contact"),
   }
 
   return (
