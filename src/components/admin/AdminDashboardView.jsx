@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { Activity, BriefcaseBusiness, CreditCard, RefreshCw, Users, UserRound, UserCog, ContactRound, ArrowUpRight, Clock3, WalletCards, ClipboardList } from "lucide-react"
+import { Activity, BriefcaseBusiness, CreditCard, RefreshCw, Users, UserRound, UserCog, ContactRound, ArrowUpRight, WalletCards, ClipboardList } from "lucide-react"
 import { useAdminOverviewQuery } from "@/hooks/queries/useAdminOverviewQuery"
 import MetricCard from "@/components/admin/dashboard/MetricCard"
 import DashboardPanel from "@/components/admin/dashboard/DashboardPanel"
