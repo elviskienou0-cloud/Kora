@@ -348,27 +348,29 @@ function getMenuItems(t) {
 const SUPERADMIN_NAV_GROUPS = [
   { label: "Pilotage", icon: LayoutDashboard, items: [
     { label: "Vue d’ensemble", href: "/superadmin", icon: LayoutDashboard, view: "dashboard" },
-    { label: "Audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
+    { label: "Analytics et audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
   ]},
   { label: "Gestion", icon: Users, items: [
     { label: "Utilisateurs", href: "/admin?view=users", icon: Users, view: "users" },
-    { label: "Managers", href: "/admin?view=managers", icon: UserCog, view: "managers" },
-    { label: "Clients", href: "/admin?view=clients", icon: UserCheck, view: "clients" },
     { label: "Talents", href: "/admin?view=talents", icon: ContactRound, view: "talents" },
     { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
     { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
+  ]},
+  { label: "Support et modération", icon: ShieldCheck, items: [
     { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
+    { label: "Signalements", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
   ]},
   { label: "Finances", icon: WalletCards, items: [
     { label: "Paiements", href: "/admin?view=payments", icon: WalletCards, view: "payments" },
     { label: "Abonnements", href: "/admin?view=subscriptions", icon: CreditCard, view: "subscriptions" },
   ]},
-  { label: "Administration", icon: ShieldCheck, items: [
-    { label: "Modération", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
-    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
-    { label: "Journaux", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
-    { label: "Paramètres", href: "/admin?view=settings", icon: Settings, view: "settings" },
+  { label: "Administration", icon: UserCog, items: [
     { label: "Administrateurs", href: "/admin?view=administrators", icon: UserCog, view: "administrators" },
+    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
+    { label: "Paramètres globaux", href: "/admin?view=settings", icon: Settings, view: "settings" },
+  ]},
+  { label: "Système", icon: ScrollText, items: [
+    { label: "Journaux et audit", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
   ]},
 ]
 
