@@ -407,7 +407,7 @@ export default function SuperAdminDashboardView() {
         <Panel title="Formules" className="sa-plan-panel">
           {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : partialErrors.subscriptions ? <div className="sa-empty">Répartition indisponible.</div> : <PlanBreakdown subscriptions={subscriptions} />}
         </Panel>
-        <div className="sa-panel"><AlertList data={data ? { ...data, subscriptions } : { pendingPaymentsCount: null, reports: [], subscriptions: [], partialErrors: {} }} /></div>
+        <div className="sa-panel">{isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : <AlertList data={data ? { ...data, subscriptions } : { pendingPaymentsCount: null, reports: [], subscriptions: [], partialErrors: {} }} />}</div>
         <Panel title="Activité récente" className="sa-activity-panel">
           {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : <RecentActivity logs={data?.auditLogs || []} error={partialErrors.audit} />}
         </Panel>
