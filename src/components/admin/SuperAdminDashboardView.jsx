@@ -2,17 +2,12 @@ import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
   Activity,
-  AlertCircle,
-  ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
-  CheckCircle2,
   ClipboardList,
-  Clock3,
   ContactRound,
   CreditCard,
   Download,
-  Flag,
   Loader2,
   RefreshCw,
   ShieldCheck,
@@ -343,7 +338,7 @@ function exportReport({ totals, subscriptions, payments, requestsCount }) {
 
 export default function SuperAdminDashboardView() {
   const { data, isLoading, isFetching, error, refetch } = useSuperAdminDashboardQuery()
-  const [monthsCount] = [12]
+  const monthsCount = 12
   const overview = data?.overview || {}
   const totals = overview.totals || {}
   const subscriptions = data?.subscriptions || []
