@@ -61,6 +61,8 @@ export default function Landing() {
     manager: t("landing.audienceManagerCta"),
     openMenu: t("landing.openMenu"),
     closeMenu: t("landing.closeMenu"),
+    faq: t("landing.navFaq"),
+    contact: t("landing.navContact"),
   }
 
   return (
