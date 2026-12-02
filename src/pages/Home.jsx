@@ -26,7 +26,8 @@ import { cn, formatCurrency, truncate } from "@/lib/utils"
 import koraLogo from "@/assets/kora-logo.svg"
 import { toast } from "sonner"
 import { useKoraStats } from "@/lib/useKoraStats"
-import { useI18n } from "@/i18n/kora-i18n.jsx"
+import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
+import ThemeToggle from "@/components/ThemeToggle.jsx"
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -277,7 +278,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-accent/10 to-background">
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-2xl border-b border-gold/15">
+      <header className="kora-workspace-topbar kora-home-topbar sticky top-0 z-40 bg-background/80 backdrop-blur-2xl border-b border-gold/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/home" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-md shadow-gold/25">
@@ -286,7 +287,9 @@ export default function Home() {
             <span className="text-xl font-black gold-text-gradient">{APP_PARAMS.name}</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
+            <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={() => navigate("/messages")} className="relative">
               <MessageCircle className="h-5 w-5" />
               {unreadMessages > 0 && (
