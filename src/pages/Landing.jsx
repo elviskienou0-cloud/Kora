@@ -3,8 +3,7 @@ import LandingHeader from "@/components/landing/LandingHeader"
 import LandingFooter from "@/components/landing/LandingFooter"
 import HomeHero from "@/components/home/HomeHero.jsx"
 import HomeCategories from "@/components/home/HomeCategories.jsx"
-import HomeStory from "@/components/home/HomeStory.jsx"
-import HomeFacts from "@/components/home/HomeFacts.jsx"
+import HomeSteps from "@/components/home/HomeSteps.jsx"
 import HomeFeatures from "@/components/home/HomeFeatures.jsx"
 import HomeTalents from "@/components/home/HomeTalents.jsx"
 import HomePricing from "@/components/home/HomePricing.jsx"
@@ -55,9 +54,8 @@ export default function Landing() {
       <LandingHeader />
       <main>
         <HomeHero />
-        <HomeFacts />
-        <HomeStory />
         <HomeCategories />
+        <HomeSteps />
         <HomeFeatures />
         <HomeTalents />
         <HomePricing />
