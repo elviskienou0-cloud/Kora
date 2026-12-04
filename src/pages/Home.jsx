@@ -26,6 +26,7 @@ import { cn, formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
 import { useKoraStats } from "@/lib/useKoraStats"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
+import { APP_PARAMS } from "@/lib/app-params"
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },

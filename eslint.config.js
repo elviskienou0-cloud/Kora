@@ -64,6 +64,8 @@ export default [
         { ignore: ["cmdk-input-wrapper", "toast-close"] },
       ],
       "react-hooks/rules-of-hooks": "error",
+      "no-undef": "error",
+      "react/jsx-no-undef": "error",
     },
   },
 ];
