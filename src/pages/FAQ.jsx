@@ -83,12 +83,12 @@ const FAQS = [
   {
     question: "Comment fonctionne le paiement d'un abonnement ?",
     answer:
-      "Les modalités de paiement disponibles sont indiquées dans l'espace Abonnement. Lorsqu'un paiement nécessite une validation manuelle, l'activation de l'abonnement intervient après vérification du paiement par KORA.",
+      "Choisissez Pro ou Business dans l'espace Abonnement, puis payez sur la page sécurisée de SasPay. L'abonnement s'active automatiquement dès que SasPay confirme le paiement, pour 30 jours, sans renouvellement automatique.",
   },
   {
     question: "Que faire si mon paiement n'est pas encore validé ?",
     answer:
-      "Si votre paiement nécessite une validation manuelle et que votre abonnement n'est pas encore activé, vérifiez que les informations ou justificatifs demandés ont bien été transmis, puis contactez KORA si nécessaire.",
+      "Si SasPay n'a pas confirmé votre paiement après 30 minutes, envoyez une preuve de paiement depuis l'historique de votre page Abonnement. Un administrateur KORA la vérifie puis active votre abonnement. Contactez KORA si le délai se prolonge.",
   },
   {
     question: "Que faire si je rencontre un bug ?",

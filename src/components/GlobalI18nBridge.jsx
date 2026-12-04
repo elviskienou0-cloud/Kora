@@ -26,34 +26,21 @@ function buildLanguageMaps() {
   return { frToEn, enToFr }
 }
 const LANGUAGE_MAPS = buildLanguageMaps()
-function escapeRegExp(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") }
-function replaceKnownPhrases(value, map) {
-  if (!value || !map.size) return value
-  let result = value
-  const entries = [...map.entries()].sort((a,b) => b[0].length - a[0].length)
-  for (const [from, to] of entries) {
-    if (!from || from.length < 2) continue
-    const pattern = new RegExp("(^|\\s|[([{—–:;,!?])" + escapeRegExp(from) + "(?=$|\\s|[)\\]}—–:;,!?])", "g")
-    result = result.replace(pattern, (_, prefix) => prefix + to)
-  }
-  return result
-}
-function replaceWholeWords(value, map) {
-  if (!value || !map.size) return value
-  let result = value
-  const entries = [...map.entries()].filter(([from]) => /^[A-Za-zÀ-ÿ -]+$/.test(from) && from.trim().split(/\s+/).length <= 3).sort((a,b) => b[0].length - a[0].length)
-  for (const [from, to] of entries) {
-    if (from.trim().length < 3) continue
-    const pattern = new RegExp("(^|\\s|[([{—–:;,!?])" + escapeRegExp(from) + "(?=$|\\s|[)\\]}—–:;,!?])", "gi")
-    result = result.replace(pattern, (_, prefix) => prefix + to)
-  }
-  return result
-}
+// Traduction de secours des libellés d'interface encore écrits en dur.
+// Seul un texte qui correspond EXACTEMENT à un libellé du dictionnaire est
+// remplacé : le contenu saisi par les utilisateurs (bios, messages, demandes,
+// noms) n'est jamais réécrit mot à mot. Les zones marquées data-i18n-ignore
+// ou .notranslate sont ignorées.
 function translateValue(value, language) {
   if (!value || typeof value !== "string") return value
   const map = language === "en" ? LANGUAGE_MAPS.frToEn : LANGUAGE_MAPS.enToFr
-  const phraseTranslated = replaceKnownPhrases(value, map)
-  return phraseTranslated !== value ? phraseTranslated : replaceWholeWords(value, map)
+  const trimmed = value.trim()
+  if (!trimmed) return value
+  const translated = map.get(trimmed)
+  if (!translated) return value
+  const leading = value.slice(0, value.indexOf(trimmed))
+  const trailing = value.slice(value.indexOf(trimmed) + trimmed.length)
+  return leading + translated + trailing
 }
 function shouldSkipNode(node) {
   const parent = node.parentElement

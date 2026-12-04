@@ -98,6 +98,7 @@ export function useTalentsQuery({
           cover_url,
           city,
           daily_rate,
+          show_daily_rate,
           currency,
           rating,
           reviews_count,

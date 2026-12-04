@@ -66,14 +66,7 @@ notification.title ||
 function isActiveRequest(status) {
 const value = String(status || "").toLowerCase()
 
-return [
-"pending",
-"en_attente",
-"accepted",
-"acceptee",
-"in_progress",
-"en_cours",
-].includes(value)
+return ["pending", "accepted", "in_progress"].includes(value)
 }
 
 export default function ManagerDashboard() {

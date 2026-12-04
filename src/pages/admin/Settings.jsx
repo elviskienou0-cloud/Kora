@@ -6,21 +6,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { supabase } from "@/lib/supabase"
 
+// Seuls les réglages réellement lus par l'application sont proposés ici.
+// Les tarifs et formules se gèrent dans la section « Formules et tarifs ».
 const DEFAULTS = {
-  site_name: "KORA",
-  site_tagline: "La plateforme des talents africains",
-  support_email: "kora.support2@gmail.com",
-  contact_email: "kora.contact1@gmail.com",
-  currency: "XOF",
   maintenance_mode: false,
-  registrations_enabled: true,
-  talent_auto_publish: false,
   default_theme: "system",
 }
 
 const SECTIONS = [
-  { title: "Général", description: "Informations publiques de la plateforme.", keys: ["site_name", "site_tagline", "support_email", "contact_email", "currency"] },
-  { title: "Plateforme", description: "Contrôles opérationnels de KORA.", keys: ["maintenance_mode", "registrations_enabled", "talent_auto_publish", "default_theme"] },
+  { title: "Plateforme", description: "Contrôles opérationnels de KORA.", keys: ["maintenance_mode", "default_theme"] },
 ]
 
 const LABELS = {

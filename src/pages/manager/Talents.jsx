@@ -1344,16 +1344,16 @@ export default function ManagerTalents() {
     try {
       const { error } = await supabase
         .from("talent_profiles")
-        .update({ status: "rejected", is_visible: false })
+        .update({ status: "draft", is_visible: false })
         .eq("id", talent.id)
         .eq("managed_by", managerId)
 
       if (error) throw error
-      toast.success(`${talent.name} a été refusé`)
+      toast.success(`${talent.name} est repassé en brouillon`)
       await loadTalents()
     } catch (error) {
       console.error("Erreur refus :", error)
-      toast.error(error?.message || "Impossible de refuser ce talent")
+      toast.error(error?.message || "Impossible de mettre ce talent en brouillon")
     } finally {
       setActionLoading(null)
     }
@@ -1729,7 +1729,13 @@ export default function ManagerTalents() {
                               )}
                             </Button>
 
-                            {talent.status !== "published" ? (
+                            {["rejected", "suspended"].includes(talent.status) ? (
+                              <span className="inline-flex h-8 items-center rounded-lg bg-red-500/10 px-2.5 text-xs font-semibold text-red-600" title={language === "en" ? "Only KORA moderation can lift this status." : "Seule la modération KORA peut lever ce statut."}>
+                                {talent.status === "rejected"
+                                  ? (language === "en" ? "Rejected by moderation" : "Rejeté par la modération")
+                                  : (language === "en" ? "Suspended by moderation" : "Suspendu par la modération")}
+                              </span>
+                            ) : talent.status !== "published" ? (
                               <Button
                                 variant="outline"
                                 size="sm"

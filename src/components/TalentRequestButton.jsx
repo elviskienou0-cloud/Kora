@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
 import { CalendarDays, Loader2, MapPin, Send, X } from "lucide-react"
 import { toast } from "sonner"
 
@@ -11,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/lib/AuthContext"
 import { createRequestFromTalent } from "@/lib/requestInvitations"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
+import { setReturnTo } from "@/lib/authReturnTo.js"
 
 const PROJECT_TYPES = [
   { value: "advertising", key: "advertising" },
@@ -27,6 +29,19 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
   const { user } = useAuth()
   const { t } = useI18n()
   const authUserId = user?.authId || user?.id
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  // Connexion demandée avant de remplir le formulaire, pour ne rien perdre.
+  const openForm = () => {
+    if (!authUserId) {
+      toast.info(t("talent.loginToInvite"))
+      setReturnTo(`${location.pathname}${location.search}`)
+      navigate("/login")
+      return
+    }
+    setOpen(true)
+  }
 
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -131,7 +146,7 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
 
   return (
     <>
-      <Button type="button" variant="outline" className="gap-2" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" className="gap-2" onClick={openForm}>
         <Send className="h-4 w-4" />
         {t("requestForm.openButton")}
       </Button>

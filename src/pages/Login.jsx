@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card"
 
 import { useAuth } from "@/lib/AuthContext"
+import { getReturnTo } from "@/lib/authReturnTo.js"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { APP_PARAMS } from "@/lib/app-params"
 import koraLogo from "@/assets/kora-logo.svg"
@@ -71,9 +72,10 @@ export default function Login() {
           ? "/admin"
           : connectedUser?.role === "manager"
           ? "/manager/dashboard"
-          : "/client/dashboard"
+          : "/home"
 
-      navigate(destination, { replace: true })
+      // Retour à la page demandée avant la connexion (fiche talent partagée, etc.).
+      navigate(getReturnTo(destination), { replace: true })
     } catch (error) {
       console.error("KORA Login :", error)
 

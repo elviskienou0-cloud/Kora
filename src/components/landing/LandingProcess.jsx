@@ -11,7 +11,7 @@ function talentName(talent) {
 }
 
 export default function LandingProcess() {
-  const { t, language } = useI18n()
+  const { language } = useI18n()
   const en = language === "en"
   const [talents, setTalents] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
