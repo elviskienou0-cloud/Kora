@@ -1,5 +1,5 @@
 import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Outlet,
   NavLink,
@@ -416,6 +416,7 @@ export default function KoraLayout() {
   const roleLabels = getRoleLabels(t)
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const drawerTouchStartX = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [adminTopbarMenuOpen, setAdminTopbarMenuOpen] = useState(false)
   const [adminAccess, setAdminAccess] = useState(null)
@@ -423,6 +424,28 @@ export default function KoraLayout() {
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
 
   const role = user?.role
+
+  // Menu mobile : se ferme au changement de page, avec Échap,
+  // et bloque le défilement de la page derrière lui.
+  useEffect(() => {
+    setSidebarOpen(false)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined
+    const onKey = (event) => { if (event.key === "Escape") setSidebarOpen(false) }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKey)
+    }
+  }, [sidebarOpen])
+
+  useEffect(() => {
+    if (!isMobile) setSidebarOpen(false)
+  }, [isMobile])
 
   // ==========================================================
   // CHARGEMENT DES DROITS ADMIN
@@ -882,41 +905,52 @@ export default function KoraLayout() {
         </div>
       )}
 
-      <AnimatePresence>
-        {isMobile && sidebarOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+      {isMobile && (
+        <>
+          <button
+            type="button"
+            aria-label="Fermer le menu"
+            aria-hidden={!sidebarOpen}
+            tabIndex={-1}
+            onClick={() => setSidebarOpen(false)}
+            className={cn(
+              "fixed inset-0 z-40 cursor-pointer bg-black/50 backdrop-blur-sm transition-opacity duration-200",
+              sidebarOpen ? "opacity-100" : "pointer-events-none opacity-0"
+            )}
+            style={{ touchAction: "manipulation" }}
+          />
+
+          <aside
+            aria-hidden={!sidebarOpen}
+            inert={!sidebarOpen ? "" : undefined}
+            onTouchStart={(event) => {
+              drawerTouchStartX.current = event.touches[0]?.clientX ?? null
+            }}
+            onTouchEnd={(event) => {
+              const startX = drawerTouchStartX.current
+              const endX = event.changedTouches[0]?.clientX
+              drawerTouchStartX.current = null
+              if (startX != null && endX != null && startX - endX > 60) setSidebarOpen(false)
+            }}
+            className={cn(
+              "kora-workspace-mobile-drawer fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-sidebar border-r border-sidebar-border transition-transform duration-300 ease-out motion-reduce:transition-none",
+              sidebarOpen ? "translate-x-0" : "pointer-events-none -translate-x-[105%]"
+            )}
+          >
+            <button
+              type="button"
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-            />
-
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{
-                type: "spring",
-                damping: 25,
-                stiffness: 200,
-              }}
-              className="kora-workspace-mobile-drawer fixed inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-sidebar-border"
+              className="absolute top-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full hover:bg-sidebar-accent/50 transition-colors"
+              style={{ touchAction: "manipulation" }}
+              aria-label="Fermer le menu"
             >
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="absolute top-4 right-4 p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors"
-                aria-label="Fermer le menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <X className="h-5 w-5" />
+            </button>
 
-              {renderSidebarContent()}
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+            {renderSidebarContent()}
+          </aside>
+        </>
+      )}
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="kora-workspace-topbar sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
