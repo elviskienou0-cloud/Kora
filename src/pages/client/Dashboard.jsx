@@ -15,7 +15,6 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import { Loader2 } from "lucide-react"
 import {
-  TrendingUp,
   Clock,
   Heart,
   Send,
@@ -163,7 +162,6 @@ export default function ClientDashboard() {
     accepted: 0,
     favorites: 0,
     searches: 0,
-    spent: 0,
   })
   const [recentRequests, setRecentRequests] = useState([])
   const [recommendedTalents, setRecommendedTalents] = useState([])
@@ -198,7 +196,6 @@ export default function ClientDashboard() {
           searchesResult,
           recentResult,
           talentsResult,
-          transactionsResult,
         ] = await Promise.all([
           supabase
             .from("profiles")
@@ -215,7 +212,7 @@ export default function ClientDashboard() {
             .from("requests")
             .select("id", { count: "exact", head: true })
             .eq("client_id", user.id)
-            .in("status", ["accepted", "acceptee", "completed", "terminee"]),
+            .in("status", ["accepted", "in_progress", "completed"]),
 
           supabase
             .from("favorites")
@@ -240,11 +237,6 @@ export default function ClientDashboard() {
             .select("*")
             .order("created_at", { ascending: false })
             .limit(3),
-
-          supabase
-            .from("kora_transactions")
-            .select("amount, status")
-            .eq("client_id", user.id),
         ])
 
         if (profileResult.error) throw profileResult.error
@@ -254,23 +246,16 @@ export default function ClientDashboard() {
         if (searchesResult.error) throw searchesResult.error
         if (recentResult.error) throw recentResult.error
         if (talentsResult.error) throw talentsResult.error
-        if (transactionsResult.error) throw transactionsResult.error
 
         if (!mounted) return
 
         setProfile(profileResult.data)
-
-        const paidStatuses = new Set(["paid", "completed", "confirmed", "success", "succeeded"])
-        const totalSpent = (transactionsResult.data || [])
-          .filter((transaction) => paidStatuses.has(String(transaction.status || "").toLowerCase()))
-          .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0)
 
         setStats({
           requests: requestsResult.count || 0,
           accepted: acceptedResult.count || 0,
           favorites: favoritesResult.count || 0,
           searches: searchesResult.count || 0,
-          spent: totalSpent,
         })
 
         setRecentRequests(recentResult.data || [])
@@ -368,7 +353,7 @@ export default function ClientDashboard() {
             <Button
               variant="outline"
               className="w-full border-gold/50 text-gold-dark hover:bg-gold/10 sm:w-auto"
-              onClick={() => navigate("/categories")}
+              onClick={() => navigate("/client/browse")}
             >
               <Search className="mr-2 h-4 w-4" />
               {t("dashboard.searchAction")}
@@ -376,7 +361,7 @@ export default function ClientDashboard() {
 
             <Button
               className="w-full bg-gold text-[#29251d] shadow-sm hover:bg-gold-dark hover:text-white sm:w-auto"
-              onClick={() => navigate("/categories")}
+              onClick={() => navigate("/client/browse")}
             >
               <Send className="mr-2 h-4 w-4" />
               {t("dashboard.newRequest")}
@@ -386,7 +371,7 @@ export default function ClientDashboard() {
 
         <motion.div
           variants={itemVariants}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
         >
           <StatCard
             title={t("dashboard.clientRequestsSent")}
@@ -407,13 +392,6 @@ export default function ClientDashboard() {
             value={stats.favorites}
             icon={Heart}
             iconClass="bg-rose-500/15 text-rose-500"
-          />
-
-          <StatCard
-            title={t("dashboard.clientBudgetSpent")}
-            value={formatCurrency(stats.spent, language)}
-            icon={TrendingUp}
-            iconClass="bg-primary/10 text-primary"
           />
         </motion.div>
 
@@ -451,7 +429,7 @@ export default function ClientDashboard() {
                   title={t("dashboard.noClientRequests")}
                   description={t("dashboard.noRequestDescription")}
                   actionLabel={t("dashboard.exploreTalents")}
-                  onAction={() => navigate("/categories")}
+                  onAction={() => navigate("/client/browse")}
                 />
               ) : (
                 <div className="divide-y divide-border">
@@ -593,7 +571,7 @@ export default function ClientDashboard() {
                   <Button
                     variant="ghost"
                     className="w-full text-gold-dark hover:bg-gold/10"
-                    onClick={() => navigate("/categories")}
+                    onClick={() => navigate("/client/browse")}
                   >
                     {t("dashboard.seeAllTalents")}
                     <ChevronRight className="ml-1 h-4 w-4" />

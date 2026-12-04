@@ -10,56 +10,6 @@ import { Reveal, SectionHeader } from "./landingKit.jsx"
 
 const PLAN_ORDER = ["FREE", "PRO", "BUSINESS"]
 
-const PLAN_HIGHLIGHTS = {
-  FREE: {
-    fr: [
-      "Création et présentation du profil talent",
-      "Galerie et portfolio",
-      "Gestion du cachet",
-      "Profil manager",
-      "Messagerie intégrée",
-    ],
-    en: [
-      "Create and present talent profiles",
-      "Gallery and portfolio",
-      "Fee management",
-      "Manager profile",
-      "Integrated messaging",
-    ],
-  },
-  PRO: {
-    fr: [
-      "Gestion de plusieurs talents",
-      "Gestion des demandes",
-      "Notifications",
-      "Tableau de bord simplifié",
-      "Messagerie intégrée",
-    ],
-    en: [
-      "Manage multiple talents",
-      "Request management",
-      "Notifications",
-      "Basic dashboard",
-      "Integrated messaging",
-    ],
-  },
-  BUSINESS: {
-    fr: [
-      "Gestion de projets",
-      "Analyses et performances détaillées",
-      "Collaboration avec permissions d'équipe",
-      "Gestion des collaborateurs",
-      "Rapports d'activité et exports PDF / Excel",
-    ],
-    en: [
-      "Project management",
-      "Detailed analytics and performance",
-      "Collaboration with team permissions",
-      "Team member management",
-      "Activity reports and PDF / Excel exports",
-    ],
-  },
-};
 
 export default function LandingPricing() {
   const { t, language } = useI18n()
@@ -203,7 +153,7 @@ export default function LandingPricing() {
                         <span className="text-sm font-extrabold">{limitText(plan)}</span>
                       </div>
                       <ul className="mt-5 space-y-2.5">
-                        {(PLAN_HIGHLIGHTS[id]?.[language === "en" ? "en" : "fr"] || []).map((feature) => (
+                        {(Array.isArray(plan.features) ? plan.features : []).filter((feature) => typeof feature === "string" && feature.trim()).map((feature) => (
                           <li key={feature} className="flex items-start gap-2 text-sm leading-relaxed">
                             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
                             <span>{feature}</span>

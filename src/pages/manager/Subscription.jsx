@@ -31,61 +31,26 @@ function formatMoney(value, currency = "XOF") {
   }).format(Number(value || 0))
 }
 
-const PLAN_HIGHLIGHTS = {
-  FREE: {
-    fr: [
-      "Création et présentation du profil talent",
-      "Galerie et portfolio",
-      "Gestion du cachet",
-      "Profil manager",
-      "Messagerie intégrée",
-    ],
-    en: [
-      "Create and present talent profiles",
-      "Gallery and portfolio",
-      "Fee management",
-      "Manager profile",
-      "Integrated messaging",
-    ],
-  },
-  PRO: {
-    fr: [
-      "Gestion de plusieurs talents",
-      "Gestion des demandes",
-      "Notifications",
-      "Tableau de bord simplifié",
-      "Messagerie intégrée",
-    ],
-    en: [
-      "Manage multiple talents",
-      "Request management",
-      "Notifications",
-      "Basic dashboard",
-      "Integrated messaging",
-    ],
-  },
-  BUSINESS: {
-    fr: [
-      "Gestion de projets",
-      "Analyses et performances détaillées",
-      "Collaboration avec permissions d'équipe",
-      "Gestion des collaborateurs",
-      "Rapports d'activité et exports PDF / Excel",
-    ],
-    en: [
-      "Project management",
-      "Detailed analytics and performance",
-      "Collaboration with team permissions",
-      "Team member management",
-      "Activity reports and PDF / Excel exports",
-    ],
-  },
-};
-
-function getPlanHighlights(plan, language) {
-  const id = String(plan?.id || "").toUpperCase()
-  return PLAN_HIGHLIGHTS[id]?.[language === "en" ? "en" : "fr"] || []
+// Les fonctionnalités affichées viennent de la table `plans` (source unique,
+// éditable par le Super Admin), jamais d'une liste écrite dans le code.
+function getPlanHighlights(plan) {
+  return Array.isArray(plan?.features)
+    ? plan.features.filter((feature) => typeof feature === "string" && feature.trim())
+    : []
 }
+
+function getTalentLimitLabel(plan, language) {
+  const limit = plan?.talent_limit
+  if (limit === null || limit === undefined) return language === "en" ? "Unlimited talents" : "Talents illimités"
+  const count = Number(limit)
+  return language === "en"
+    ? `Up to ${count} talent${count > 1 ? "s" : ""}`
+    : `Jusqu'à ${count} talent${count > 1 ? "s" : ""}`
+}
+
+// Délai après lequel un paiement SasPay toujours en attente peut être débloqué
+// par l'envoi d'une preuve, puis une validation manuelle de l'administrateur.
+const SASPAY_PROOF_DELAY_MS = 30 * 60 * 1000
 
 function formatDate(value, language = "fr") {
   if (!value) return "—"
@@ -112,6 +77,7 @@ export default function ManagerSubscription() {
   const [pendingPayment, setPendingPayment] = useState(readPendingPayment)
   const [proofFiles, setProofFiles] = useState({})
   const [uploadingProofId, setUploadingProofId] = useState(null)
+  const [acceptedCgv, setAcceptedCgv] = useState(false)
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!managerId) return
@@ -189,6 +155,13 @@ export default function ManagerSubscription() {
     const planId = String(plan.id).toUpperCase()
     if (planId === "FREE") return activateFree()
     if (!["PRO", "BUSINESS"].includes(planId)) return
+    if (!acceptedCgv) {
+      toast.error(language === "en"
+        ? "Please accept the Terms of Sale before paying."
+        : "Acceptez les Conditions générales de vente avant de payer.")
+      document.getElementById("kora-cgv-consent")?.focus()
+      return
+    }
 
     setLoadingPlan(plan.id)
     try {
@@ -311,8 +284,8 @@ export default function ManagerSubscription() {
       }
 
       toast.success(language === "en"
-        ? "Proof sent. KORA is waiting for SasPay's secure payment confirmation."
-        : "Preuve envoyée. KORA attend la confirmation sécurisée de SasPay.")
+        ? "Proof sent. An administrator will check it and activate your subscription."
+        : "Preuve envoyée. Un administrateur va la vérifier et activer votre abonnement.")
       await load()
     } catch (error) {
       console.error("Erreur envoi preuve paiement :", error)
@@ -336,7 +309,7 @@ export default function ManagerSubscription() {
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 border-gold/30 bg-gold/10 text-gold-dark">
           <Crown className="h-3.5 w-3.5" />
-          {subscription?.plan_name || (currentPlanId === "BUSINESS" ? "Business" : currentPlanId === "PRO" ? "Pro" : "Gratuit")}
+          {subscription?.plan_name || plans.find((plan) => String(plan.id).toUpperCase() === currentPlanId)?.name || currentPlanId}
         </Badge>
       </div>
 
@@ -351,8 +324,8 @@ export default function ManagerSubscription() {
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {language === "en"
-                    ? "KORA is waiting for SasPay's secure payment confirmation. Your subscription activates automatically after verification."
-                    : "KORA attend la confirmation sécurisée du paiement par SasPay. Votre abonnement sera activé automatiquement après vérification."}
+                    ? "KORA is waiting for SasPay's secure payment confirmation. Your subscription activates automatically once SasPay confirms. If nothing happens after 30 minutes, you can send a payment proof from the history below."
+                    : "KORA attend la confirmation sécurisée du paiement par SasPay. Votre abonnement s'active automatiquement dès cette confirmation. Si rien ne se passe après 30 minutes, vous pouvez envoyer une preuve depuis l'historique ci-dessous."}
                 </p>
                 {pendingPayment.reference && (
                   <p className="mt-2 text-xs font-semibold text-muted-foreground">
@@ -424,6 +397,25 @@ export default function ManagerSubscription() {
         </Card>
       )}
 
+      <label className="flex items-start gap-3 rounded-2xl border border-border/60 bg-card p-4 text-sm">
+        <input
+          id="kora-cgv-consent"
+          type="checkbox"
+          checked={acceptedCgv}
+          onChange={(event) => setAcceptedCgv(event.target.checked)}
+          className="mt-1"
+        />
+        <span>
+          {language === "en" ? "Before paying, I accept the " : "Avant tout paiement, j'accepte les "}
+          <Link to="/cgv" target="_blank" className="font-semibold text-gold-dark hover:underline">
+            {language === "en" ? "Terms of Sale" : "Conditions générales de vente"}
+          </Link>
+          {language === "en"
+            ? ": monthly subscription, no automatic renewal, no refund once activated."
+            : " : abonnement mensuel, sans renouvellement automatique, non remboursable une fois activé."}
+        </span>
+      </label>
+
       <div id="kora-subscription-plans" className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {plans.map((plan) => {
           const id = String(plan.id).toUpperCase()
@@ -449,9 +441,9 @@ export default function ManagerSubscription() {
                   <div>
                     <CardTitle className="font-black">{plan.name}</CardTitle>
                     <CardDescription>
-                      {id === "FREE"
-                        ? (language === "en" ? "30-day free trial" : "30 jours d'essai offerts")
-                        : (language === "en" ? "30 days" : "30 jours")}
+                      {Number(plan.trial_days) > 0
+                        ? (language === "en" ? `${plan.trial_days}-day free trial` : `${plan.trial_days} jours d'essai offerts`)
+                        : (language === "en" ? "30 days, no automatic renewal" : "30 jours, sans renouvellement automatique")}
                     </CardDescription>
                   </div>
                   {isCurrent && <Badge className="bg-gold/10 text-gold-dark border-gold/30">{t("subscriptions.active")}</Badge>}
@@ -469,7 +461,7 @@ export default function ManagerSubscription() {
                 <Separator />
 
                 <div className="space-y-2.5">
-                  {getPlanHighlights(plan, language).map((feature) => (
+                  {[getTalentLimitLabel(plan, language), ...getPlanHighlights(plan)].map((feature) => (
                     <div key={feature} className="flex items-start gap-2 text-sm text-muted-foreground">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{feature}</span>
@@ -479,7 +471,7 @@ export default function ManagerSubscription() {
 
                 <Button
                   className="w-full gap-2"
-                  disabled={(id === "FREE" && (isCurrent || isExpiredFree)) || loadingPlan === plan.id}
+                  disabled={(id === "FREE" && (isCurrent || isExpiredFree)) || (id !== "FREE" && !acceptedCgv) || loadingPlan === plan.id}
                   onClick={() => requestPayment(plan)}
                 >
                   {loadingPlan === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
@@ -524,7 +516,7 @@ export default function ManagerSubscription() {
                     <td className="px-6 py-3.5">
                       {payment.proof_url ? (
                         <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700">{language === "en" ? "Sent" : "Envoyée"}</Badge>
-                      ) : payment.status === "pending" && payment.provider === "saspay" ? (
+                      ) : payment.status === "pending" && payment.provider === "saspay" && nowMs - new Date(payment.created_at).getTime() < SASPAY_PROOF_DELAY_MS ? (
                         <span className="text-xs text-muted-foreground">{language === "en" ? "Waiting for SasPay confirmation" : "En attente de confirmation SasPay"}</span>
                       ) : payment.status === "pending" ? (
                         <div className="min-w-[220px] space-y-2">

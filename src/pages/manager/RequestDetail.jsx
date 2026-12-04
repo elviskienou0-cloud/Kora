@@ -292,7 +292,7 @@ export default function ManagerRequestDetail() {
 
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground">{t("requestForm.description")}</p>
-              <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{request.description || t("common.noDescription")}</p>
+              <p data-i18n-ignore className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{request.description || t("common.noDescription")}</p>
             </div>
 
             {request.additional_info && (

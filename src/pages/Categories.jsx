@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { getVisibleDailyRate, rateOnRequestLabel } from "@/lib/talentRate.js"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
@@ -85,7 +86,6 @@ export default function Categories() {
   const [categoriesLoading, setCategoriesLoading] = useState(true)
   const [categoriesError, setCategoriesError] = useState("")
   const [search, setSearch] = useState("")
-  const [showMobile, setShowMobile] = useState(false)
   const { categoryCounts } = useKoraStats()
 
   const [talents, setTalents] = useState([])
@@ -159,6 +159,7 @@ export default function Categories() {
           title,
           city,
           daily_rate,
+          show_daily_rate,
           currency,
           rating,
           reviews_count,
@@ -420,8 +421,14 @@ export default function Categories() {
                       </div>
                       <div className="pt-3 border-t border-border/50 flex items-center justify-between">
                         <div>
-                          <p className="text-[10px] text-muted-foreground">À partir de</p>
-                          <p className="text-lg font-black gold-text-gradient">{formatCurrency(t.daily_rate, t.currency || "XOF")}<span className="text-[10px] text-muted-foreground ml-1 font-medium">/jour</span></p>
+                          {getVisibleDailyRate(t) !== null ? (
+                            <>
+                              <p className="text-[10px] text-muted-foreground">À partir de</p>
+                              <p className="text-lg font-black gold-text-gradient">{formatCurrency(getVisibleDailyRate(t), t.currency || "XOF")}<span className="text-[10px] text-muted-foreground ml-1 font-medium">/jour</span></p>
+                            </>
+                          ) : (
+                            <p className="text-sm font-bold text-muted-foreground">{rateOnRequestLabel("fr")}</p>
+                          )}
                         </div>
                         <Button size="sm" variant="outline" className="text-xs gap-1">
                           Voir <ArrowRight className="h-3.5 w-3.5" />

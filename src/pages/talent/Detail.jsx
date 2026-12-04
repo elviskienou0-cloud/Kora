@@ -3,6 +3,7 @@ import LandingHeader from "@/components/landing/LandingHeader.jsx"
 
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { setReturnTo } from "@/lib/authReturnTo.js"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
 import {
@@ -68,12 +69,13 @@ export default function TalentDetail() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { user, isAuthenticated } = useAuth()
   const authUserId = user?.authId || user?.id
+  // Contacter / demander : réservé aux clients (et aux visiteurs, invités à se connecter).
+  const canBook = !isAuthenticated || String(user?.role || "").toLowerCase() === "client"
 
   const [talent, setTalent] = useState(null)
   const [manager, setManager] = useState(null)
   const [skills, setSkills] = useState([])
   const [portfolio, setPortfolio] = useState([])
-  const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState("")
   const [liked, setLiked] = useState(false)
@@ -237,6 +239,7 @@ export default function TalentDetail() {
   const toggleFavorite = async () => {
     if (!authUserId) {
       toast.info("Connectez-vous pour enregistrer ce talent dans vos favoris.")
+      setReturnTo(`/talent/${id}`)
       navigate("/login")
       return
     }
@@ -302,6 +305,7 @@ export default function TalentDetail() {
   const handleContact = async () => {
     if (!isAuthenticated || !authUserId) {
       toast.info("Connectez-vous pour contacter ce talent.")
+      setReturnTo(`/talent/${id}?contact=1`)
       navigate("/login")
       return
     }
@@ -437,7 +441,7 @@ export default function TalentDetail() {
                 <div className="space-y-6">
                   <div>
                     <h3 className="font-black mb-2">À propos</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{talent.bio || "Aucune présentation renseignée."}</p>
+                    <p data-i18n-ignore className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{talent.bio || "Aucune présentation renseignée."}</p>
                   </div>
 
                   <div>
@@ -504,14 +508,18 @@ export default function TalentDetail() {
                 </div>
                 <Separator />
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div><div className="flex items-center justify-center gap-1 mb-1"><Star className="h-4 w-4 text-gold fill-gold" /><span className="font-black">{Number(talent.rating || 0).toFixed(1)}</span></div><p className="text-[11px] text-muted-foreground">Note</p></div>
+                  <div><div className="flex items-center justify-center gap-1 mb-1"><Star className="h-4 w-4 text-gold fill-gold" /><span className="font-black">{Number(talent.reviews_count || 0) > 0 ? Number(talent.rating || 0).toFixed(1) : "—"}</span></div><p className="text-[11px] text-muted-foreground">{Number(talent.reviews_count || 0) > 0 ? "Note" : "Aucun avis"}</p></div>
                   <div><p className="font-black">{Number(talent.reviews_count || 0)}</p><p className="text-[11px] text-muted-foreground">Avis</p></div>
                   <div><p className="font-black">{Number(talent.completed_projects || 0)}</p><p className="text-[11px] text-muted-foreground">Projets</p></div>
                 </div>
-                <div className="grid gap-2">
-                  <Button className="gap-2" onClick={handleContact} disabled={contacting}><MessageCircle className="h-4 w-4" /> {contacting ? "Ouverture…" : "Contacter"}</Button>
-                  <TalentRequestButton talentId={talent.id} talentName={talentName} />
-                </div>
+                {canBook ? (
+                  <div className="grid gap-2">
+                    <Button className="gap-2" onClick={handleContact} disabled={contacting}><MessageCircle className="h-4 w-4" /> {contacting ? "Ouverture…" : "Contacter"}</Button>
+                    <TalentRequestButton talentId={talent.id} talentName={talentName} />
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Le contact et les demandes de réservation sont réservés aux comptes clients.</p>
+                )}
               </CardContent>
             </Card>
 

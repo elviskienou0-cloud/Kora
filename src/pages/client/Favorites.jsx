@@ -1,3 +1,4 @@
+import { getVisibleDailyRate, rateOnRequestLabel } from "@/lib/talentRate.js";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -98,6 +99,7 @@ export default function ClientFavorites() {
             title,
             city,
             daily_rate,
+            show_daily_rate,
             rating,
             reviews_count,
             completed_projects,
@@ -127,7 +129,7 @@ export default function ClientFavorites() {
               title: t.title || "",
               city: t.city || "",
               country: t.countries?.name || "",
-              rate: Number(t.daily_rate) || 0,
+              rate: getVisibleDailyRate(t),
               rating: Number(t.rating) || 0,
               reviews: Number(t.reviews_count) || 0,
               completedProjects: Number(t.completed_projects) || 0,
@@ -483,7 +485,7 @@ export default function ClientFavorites() {
                     <CardFooter className="flex items-center justify-between py-4">
                       <div>
                         <p className="text-xs text-muted-foreground">{t("favorites.dailyRate")}</p>
-                        <p className="text-lg font-bold gold-text-gradient">{new Intl.NumberFormat(language === "en" ? "en-GB" : "fr-FR", { style: "currency", currency: "XOF", maximumFractionDigits: 0 }).format(talent.rate)}</p>
+                        <p className="text-lg font-bold gold-text-gradient">{talent.rate !== null ? new Intl.NumberFormat(language === "en" ? "en-GB" : "fr-FR", { style: "currency", currency: "XOF", maximumFractionDigits: 0 }).format(talent.rate) : rateOnRequestLabel(language)}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Button

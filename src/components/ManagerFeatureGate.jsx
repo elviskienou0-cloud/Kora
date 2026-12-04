@@ -12,9 +12,20 @@ const ACCESS_FIELDS = {
   requests: "can_manage_requests",
   notifications: "can_view_notifications",
   projects: "can_manage_projects",
+  analytics: "can_view_advanced_analytics",
+  team: "can_manage_team",
 }
 
-export default function ManagerFeatureGate({ feature, children }) {
+// Formule minimale pour chaque fonctionnalité (miroir de get_my_manager_plan_access).
+const REQUIRED_PLAN = {
+  requests: "FREE",
+  notifications: "FREE",
+  projects: "BUSINESS",
+  analytics: "BUSINESS",
+  team: "BUSINESS",
+}
+
+export default function ManagerFeatureGate({ feature, children, allowNonManagers = false }) {
   const { user } = useAuth()
   const { language } = useI18n()
   const navigate = useNavigate()
@@ -30,6 +41,12 @@ export default function ManagerFeatureGate({ feature, children }) {
     const field = ACCESS_FIELDS[feature]
 
     async function checkAccess() {
+      // Un client invité dans l'équipe d'un manager Business accède aux
+      // analyses partagées : les droits sont alors vérifiés par la RPC de la page.
+      if (allowNonManagers && user?.role && user.role !== "manager") {
+        if (active) setState({ loading: false, allowed: true, error: "", planId: null })
+        return
+      }
       if (!field || !(user?.authId || user?.id) || user.role !== "manager") {
         if (active) setState({ loading: false, allowed: false, error: "", planId: null })
         return
@@ -71,7 +88,7 @@ export default function ManagerFeatureGate({ feature, children }) {
 
     void checkAccess()
     return () => { active = false }
-  }, [feature, user?.authId, user?.id, user?.role, language])
+  }, [feature, allowNonManagers, user?.authId, user?.id, user?.role, language])
 
   if (state.loading) {
     return (
@@ -97,7 +114,7 @@ export default function ManagerFeatureGate({ feature, children }) {
   }
 
   if (!state.allowed) {
-    const requiredPlan = feature === "requests" || feature === "notifications" ? "PRO" : "BUSINESS"
+    const requiredPlan = REQUIRED_PLAN[feature] || "BUSINESS"
     return (
       <Card className="mx-auto max-w-xl border-gold/25">
         <CardContent className="space-y-4 p-6 text-center">

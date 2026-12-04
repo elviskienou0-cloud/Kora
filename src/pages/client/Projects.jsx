@@ -102,7 +102,6 @@ export default function ClientProjects() {
     isLoading,
     isFetching,
     isError,
-    error,
   } = useProjectsQuery({
     userId: authUserId,
     role: "client",
@@ -294,7 +293,7 @@ export default function ClientProjects() {
               aria-label={t("common.loading")}
             />
           </div>
-        ) : projects.length === 0 ? (
+        ) : isError ? null : projects.length === 0 ? (
           /* EMPTY */
           <Card className="border-dashed border-gold/30">
             <CardContent className="flex flex-col items-center justify-center py-20 text-center">

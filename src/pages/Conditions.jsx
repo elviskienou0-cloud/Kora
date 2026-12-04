@@ -150,9 +150,9 @@ export default function Conditions() {
             </p>
 
             <p className="mt-4">
-              Les conditions tarifaires applicables sont celles affichées au moment de la souscription. Les règles commerciales détaillées figurent dans les CGV de KORA. Lorsqu'une validation manuelle du
-              paiement est prévue, l'accès aux fonctionnalités concernées peut
-              rester soumis à la confirmation par KORA.
+              Les conditions tarifaires applicables sont celles affichées au moment de la souscription. Les règles commerciales détaillées figurent dans les CGV de KORA. L'abonnement s'active
+              à la confirmation du paiement par SasPay ou, à défaut, après
+              vérification d'une preuve de paiement par KORA.
             </p>
           </section>
 

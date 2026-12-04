@@ -95,8 +95,9 @@ Deno.serve(async (req: Request) => {
     if (planError) throw planError;
     if (!plan) return respond(req, { error: "Plan introuvable ou désactivé." }, 404);
 
-    const expectedAmount = planId === "PRO" ? 2500 : 5000;
-    if (Number(plan.price) !== expectedAmount || plan.currency !== "XOF") {
+    // Le prix vient de la table plans (éditable par le Super Admin), jamais du code.
+    const planPrice = Number(plan.price);
+    if (!Number.isInteger(planPrice) || planPrice <= 0 || plan.currency !== "XOF") {
       return respond(req, { error: "Configuration tarifaire KORA invalide." }, 409);
     }
 
@@ -105,6 +106,13 @@ Deno.serve(async (req: Request) => {
     });
     if (paymentError) throw paymentError;
     if (!payment?.id) return respond(req, { error: "Impossible de créer le paiement KORA." }, 500);
+
+    // Le montant facturé est celui enregistré sur le paiement KORA : c'est aussi
+    // celui que le webhook SasPay vérifie avant d'activer l'abonnement.
+    const expectedAmount = Number(payment.amount);
+    if (!Number.isInteger(expectedAmount) || expectedAmount <= 0) {
+      return respond(req, { error: "Montant du paiement KORA invalide." }, 409);
+    }
 
     // Reuse an already-created hosted checkout URL instead of creating another session.
     if (payment.checkout_url && payment.provider_payment_id &&
@@ -119,7 +127,11 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data: profile } = await admin.from("profiles").select("name").eq("id", user.id).maybeSingle();
     const reference = payment.reference || payment.transaction_reference || `KORA-${crypto.randomUUID()}`;
-    const returnUrl = "https://www.koratalent.online/manager/subscription?payment=return";
+    // Retour vers l'origine qui a lancé le paiement (site, préversion, app), si elle est autorisée.
+    const returnOrigin = origin && isAllowedOrigin(origin) && origin.startsWith("https://") && origin !== "https://localhost"
+      ? origin
+      : "https://www.koratalent.online";
+    const returnUrl = `${returnOrigin}/manager/subscription?payment=return`;
     const metadata = {
       kora_payment_id: payment.id,
       kora_reference: reference,

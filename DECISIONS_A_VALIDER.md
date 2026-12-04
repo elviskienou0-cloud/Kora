@@ -1,5 +1,18 @@
 # Décisions métier à valider
 
+## Décisions tranchées le 4 décembre 2026
+
+| Sujet | Décision | Mise en œuvre |
+|---|---|---|
+| D-001 / D-003 Tarifs et périmètre | La table `plans` est la seule source ; éditable par le Super Admin. Grille actuelle : Gratuit 0 (1 talent), Pro 2 500 (3), Business 5 000 XOF (illimité). | `admin_update_plan`, `src/pages/admin/Plans.jsx` |
+| D-004 Paiement | SasPay avec activation automatique par webhook signé. Secours : preuve + validation admin après 30 minutes. Remplace la règle « Orange Money / Moov en direct, validation manuelle ». | `create-payment`, `saspay-webhook`, `admin_validate_payment` |
+| D-005 Essai gratuit | 30 jours sur Gratuit, avec demandes, notifications et tableau de bord, pour tester réellement KORA. | `get_my_manager_plan_access`, `manager_has_feature` |
+| D-006 Expiration | Lecture seule ; talents retirés de la recherche publique et fermés aux demandes jusqu'au renouvellement. | `is_talent_public`, `manager_access_is_active` |
+| Modération | Publication libre par le manager ; un rejet ou une suspension ne peut être levé que par un administrateur. | `protect_talent_profile_fields` |
+
+Les sections ci-dessous gardent l'historique des constats ; D-007 à D-011 restent ouverts.
+
+
 Les points ci-dessous sont volontairement laissés ouverts. Aucune logique tarifaire, de paiement ou de stack n'est modifiée sans arbitrage.
 
 ## D-001 | Tarifs contradictoires entre versions
