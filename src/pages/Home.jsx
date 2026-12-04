@@ -234,7 +234,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-accent/10 to-background">
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-10">
         <motion.section initial="hidden" animate="visible" variants={stagger}>
           <motion.div variants={fadeInUp} custom={0} className="relative rounded-3xl overflow-hidden border border-transparent">
             <div className="absolute inset-0 gold-gradient opacity-95" />
@@ -282,26 +282,26 @@ export default function Home() {
         </motion.section>
 
         <motion.section initial="hidden" animate="visible" variants={stagger}>
-          <div className="flex items-end justify-between mb-6">
+          <div className="flex items-end justify-between mb-4 sm:mb-6">
             <div>
-              <h2 className="text-2xl font-black tracking-tight">{t("dashboard.title")}</h2>
+              <h2 className="text-xl font-black tracking-tight sm:text-2xl">{t("dashboard.title")}</h2>
               <p className="text-muted-foreground font-medium">{t("home.realtimeStats")}</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {stats.map((s, i) => {
               const Icon = s.icon
               return (
                 <motion.div key={s.label} variants={fadeInUp} custom={i}>
                   <Card className="h-full group hover:shadow-xl hover:shadow-gold/5 transition-all">
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-5">
-                        <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br", s.color)}>
-                          <Icon className="h-6 w-6" strokeWidth={2} />
+                    <CardContent className="p-3 sm:p-6">
+                      <div className="mb-2 flex items-start justify-between sm:mb-5">
+                        <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br sm:h-12 sm:w-12 sm:rounded-2xl", s.color)}>
+                          <Icon className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={2} />
                         </div>
                       </div>
-                      <p className="text-3xl font-black mb-1">{s.value}</p>
-                      <p className="text-sm font-semibold text-muted-foreground">{s.label}</p>
+                      <p className="mb-0.5 text-xl font-black sm:mb-1 sm:text-3xl">{s.value}</p>
+                      <p className="text-[11px] font-semibold leading-tight text-muted-foreground sm:text-sm">{s.label}</p>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -314,7 +314,7 @@ export default function Home() {
           <div className="flex items-end justify-between flex-wrap gap-4">
             <div>
               <Badge variant="gold" className="mb-2 px-3 py-1 text-xs font-bold">{t("home.koraSelection")}</Badge>
-              <h2 className="text-2xl font-black tracking-tight">{t("home.recommendedTalents")}</h2>
+              <h2 className="text-xl font-black tracking-tight sm:text-2xl">{t("home.recommendedTalents")}</h2>
               <p className="text-muted-foreground font-medium">{t("home.recommendedDescription")}</p>
             </div>
             <Button variant="outline" className="gap-1.5" onClick={() => navigate(user?.role === "client" ? "/client/browse" : "/categories")}>

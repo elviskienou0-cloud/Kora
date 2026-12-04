@@ -977,7 +977,7 @@ export default function ClientBrowse() {
               handleCategoryChange
             }
           >
-            <TabsList className="flex h-auto flex-wrap gap-2 bg-transparent p-0">
+            <TabsList className="-mx-3 flex h-auto w-[calc(100%+1.5rem)] flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:w-full sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {categoryOptions.map(
                 (category) => {
                   const Icon =
@@ -992,7 +992,7 @@ export default function ClientBrowse() {
                         category.id
                       }
                       className={cn(
-                        "h-10 gap-2 rounded-xl border px-4 transition-all data-[state=active]:shadow-md",
+                        "h-9 shrink-0 gap-2 rounded-xl border px-3 text-xs transition-all data-[state=active]:shadow-md sm:h-10 sm:px-4 sm:text-sm",
                         selectedCategory ===
                           category.id
                           ? "gold-gradient text-primary-foreground border-transparent shadow-gold/30"
@@ -1238,9 +1238,6 @@ export default function ClientBrowse() {
               className="flex flex-wrap items-center justify-between gap-3 text-sm"
             >
               <p className="text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {filteredTalents.length}
-                </span>{" "}
                 {t("browse.resultsDisplayed", undefined, { displayed: filteredTalents.length, total: totalTalents })}
               </p>
 
