@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, CalendarDays, Edit3, Loader2, MessageCircle, Star, XCircle } from "lucide-react"
+import { ArrowLeft, CalendarDays, CheckCircle2, Edit3, Loader2, MessageCircle, Star, XCircle } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -124,11 +124,30 @@ export default function ProjectDetail() {
       .eq("client_id", authUserId)
 
     if (error) {
-      toast.error(t("projects.saveError"))
+      toast.error(error.message || t("projects.saveError"))
       return
     }
 
     toast.success(t("projects.cancelledToast"))
+    loadProject()
+  }
+
+  const completeProject = async () => {
+    if (!project || project.status !== "active") return
+    if (!window.confirm(language === "en" ? "Confirm that this project is completed? You will then be able to leave a review." : "Confirmer que ce projet est terminé ? Vous pourrez ensuite laisser un avis.")) return
+
+    const { error } = await supabase
+      .from("projects")
+      .update({ status: "completed" })
+      .eq("id", project.id)
+      .eq("client_id", authUserId)
+
+    if (error) {
+      toast.error(error.message || t("projects.saveError"))
+      return
+    }
+
+    toast.success(language === "en" ? "Project marked as completed." : "Projet marqué comme terminé.")
     loadProject()
   }
 
@@ -214,6 +233,9 @@ export default function ProjectDetail() {
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" asChild><Link to={`/client/projects/${project.id}/edit`}><Edit3 className="mr-2 h-4 w-4" /> {t("common.edit")}</Link></Button>
               <Button variant="outline" onClick={() => navigate("/messages")}><MessageCircle className="mr-2 h-4 w-4" /> {t("navigation.messages")}</Button>
+              {project.status === "active" && project.manager_id && (
+                <Button onClick={completeProject} className="bg-emerald-600 text-white hover:bg-emerald-700"><CheckCircle2 className="mr-2 h-4 w-4" /> {language === "en" ? "Mark as completed" : "Marquer comme terminé"}</Button>
+              )}
               {!['completed', 'cancelled'].includes(project.status) && (
                 <Button variant="ghost" onClick={cancelProject} className="text-red-600 hover:bg-red-50 hover:text-red-700"><XCircle className="mr-2 h-4 w-4" /> {t("projects.cancel")}</Button>
               )}
