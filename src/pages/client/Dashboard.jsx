@@ -371,7 +371,7 @@ export default function ClientDashboard() {
 
         <motion.div
           variants={itemVariants}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+          className="grid grid-cols-3 gap-2 sm:gap-4"
         >
           <StatCard
             title={t("dashboard.clientRequestsSent")}
@@ -592,7 +592,7 @@ export default function ClientDashboard() {
             </CardHeader>
 
             <CardContent>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 <ActivityItem
                   icon={Search}
                   label={t("dashboard.searches")}
@@ -625,25 +625,25 @@ export default function ClientDashboard() {
 function StatCard({ title, value, icon: Icon, iconClass }) {
   return (
     <Card className="border-gold/20 shadow-sm">
-      <CardContent className="p-4 sm:p-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">
+      <CardContent className="p-3 sm:p-6">
+        <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium leading-tight text-muted-foreground sm:text-sm">
               {title}
             </p>
 
-            <h3 className="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">
+            <h3 className="mt-1 break-words text-xl font-bold tracking-tight sm:mt-2 sm:text-3xl">
               {value}
             </h3>
           </div>
 
           <div
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 sm:rounded-xl",
               iconClass
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
       </CardContent>
@@ -653,19 +653,19 @@ function StatCard({ title, value, icon: Icon, iconClass }) {
 
 function ActivityItem({ icon: Icon, label, value, description }) {
   return (
-    <div className="rounded-2xl border border-border/60 p-4 sm:p-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/10 text-gold-dark">
-          <Icon className="h-5 w-5" />
+    <div className="min-w-0 rounded-2xl border border-border/60 p-3 sm:p-5">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold/10 text-gold-dark sm:h-10 sm:w-10 sm:rounded-xl">
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </div>
 
-        <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-2xl font-bold">{value}</p>
+        <div className="min-w-0">
+          <p className="truncate text-[11px] text-muted-foreground sm:text-sm">{label}</p>
+          <p className="text-xl font-bold sm:text-2xl">{value}</p>
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 hidden text-xs text-muted-foreground sm:block">
         {description}
       </p>
     </div>
@@ -680,7 +680,7 @@ function EmptyState({
   onAction,
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-10 text-center">
+    <div className="flex flex-col items-center justify-center py-6 text-center sm:py-10">
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/10 text-gold-dark">
         <Icon className="h-6 w-6" />
       </div>
