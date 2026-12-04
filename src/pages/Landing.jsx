@@ -8,6 +8,7 @@ import LandingCategories from "@/components/landing/LandingCategories"
 import LandingWhy from "@/components/landing/LandingWhy"
 import LandingPricing from "@/components/landing/LandingPricing"
 import LandingOrientation from "@/components/landing/LandingOrientation"
+import LandingManagerFaq from "@/components/landing/LandingManagerFaq"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import "@/styles/landing-v2.css"
 import "@/styles/landing-motion.css"
@@ -30,12 +31,12 @@ export default function Landing() {
   useEffect(() => {
     const meta = {
       fr: {
-        title: "KORA | Découvrez les talents africains et collaborez avec leurs managers",
-        description: "Découvrez des profils de talents africains, contactez leurs managers et suivez vos demandes et collaborations sur KORA.",
+        title: "KORA | La vitrine professionnelle de vos talents, essai gratuit 30 jours",
+        description: "Managers de talents : présentez vos talents, recevez les demandes de réservation des clients et suivez vos collaborations. 0 % de commission, essai gratuit de 30 jours.",
       },
       en: {
-        title: "KORA | Discover African talent and collaborate with their managers",
-        description: "Explore African talent profiles, contact their managers, and follow requests and collaborations on KORA.",
+        title: "KORA | A professional showcase for your talents, 30-day free trial",
+        description: "Talent managers: present your talents, receive clients' booking requests and follow your collaborations. 0% commission, 30-day free trial.",
       },
     }[language]
     const previousTitle = document.title
@@ -59,6 +60,7 @@ export default function Landing() {
         <LandingCategories />
         <LandingWhy />
         <LandingPricing />
+        <LandingManagerFaq />
         <LandingOrientation />
       </main>
       <LandingFooter />

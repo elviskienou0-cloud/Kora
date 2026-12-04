@@ -112,3 +112,8 @@ html:not(.dark) .kora-lp #categories .kora-lp-category-card{color:#201d16!import
 html.dark .kora-lp #categories .kora-lp-category-card{color:#f4f0e6!important;background:#171613!important;border-color:rgba(212,175,55,.22)!important}
 html.dark .kora-lp #categories .kora-lp-category-card span.font-bold{color:#f4f0e6!important}
 html.dark .kora-lp #categories .kora-lp-category-grid-scroll{scrollbar-color:rgba(229,198,92,.45) transparent}
+
+/* Thème clair : le bouton secondaire et la légende du téléphone étaient blancs sur fond crème, donc invisibles. */
+html:not(.dark) .kora-lp .kora-spotlight-secondary{color:#17140f;border-color:rgba(23,20,15,.28)}
+html:not(.dark) .kora-lp .kora-spotlight-secondary:hover{background:rgba(23,20,15,.05)}
+html:not(.dark) .kora-lp .kora-phone-caption{color:#6b6252}
