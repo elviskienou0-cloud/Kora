@@ -354,27 +354,29 @@ function getMenuItems(t) {
 const SUPERADMIN_NAV_GROUPS = [
   { label: "Pilotage", icon: LayoutDashboard, items: [
     { label: "Vue d’ensemble", href: "/superadmin", icon: LayoutDashboard, view: "dashboard" },
-    { label: "Audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
+    { label: "Analytics et audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
   ]},
   { label: "Gestion", icon: Users, items: [
     { label: "Utilisateurs", href: "/admin?view=users", icon: Users, view: "users" },
-    { label: "Managers", href: "/admin?view=managers", icon: UserCog, view: "managers" },
-    { label: "Clients", href: "/admin?view=clients", icon: UserCheck, view: "clients" },
     { label: "Talents", href: "/admin?view=talents", icon: ContactRound, view: "talents" },
     { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
     { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
+  ]},
+  { label: "Support et modération", icon: ShieldCheck, items: [
     { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
+    { label: "Signalements", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
   ]},
   { label: "Finances", icon: WalletCards, items: [
     { label: "Paiements", href: "/admin?view=payments", icon: WalletCards, view: "payments" },
     { label: "Abonnements", href: "/admin?view=subscriptions", icon: CreditCard, view: "subscriptions" },
   ]},
-  { label: "Administration", icon: ShieldCheck, items: [
-    { label: "Modération", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
-    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
-    { label: "Journaux", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
-    { label: "Paramètres", href: "/admin?view=settings", icon: Settings, view: "settings" },
+  { label: "Administration", icon: UserCog, items: [
     { label: "Administrateurs", href: "/admin?view=administrators", icon: UserCog, view: "administrators" },
+    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
+    { label: "Paramètres globaux", href: "/admin?view=settings", icon: Settings, view: "settings" },
+  ]},
+  { label: "Système", icon: ScrollText, items: [
+    { label: "Journaux et audit", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
   ]},
 ]
 
@@ -418,6 +420,7 @@ export default function KoraLayout() {
   const [adminTopbarMenuOpen, setAdminTopbarMenuOpen] = useState(false)
   const [adminAccess, setAdminAccess] = useState(null)
   const [managerPlanAccess, setManagerPlanAccess] = useState(null)
+  const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
 
   const role = user?.role
 
@@ -453,6 +456,34 @@ export default function KoraLayout() {
       mounted = false
     }
   }, [role])
+
+  useEffect(() => {
+    let mounted = true
+
+    if (role !== "superadmin") {
+      setMaintenanceEnabled(null)
+      return () => { mounted = false }
+    }
+
+    const loadMaintenanceStatus = async () => {
+      const { data, error } = await supabase.rpc("get_kora_settings")
+      if (!mounted) return
+      if (error) {
+        setMaintenanceEnabled(null)
+        return
+      }
+      const setting = (data || []).find((item) => item.key === "maintenance_mode")
+      setMaintenanceEnabled(setting?.value === true || setting?.value === "true")
+    }
+
+    void loadMaintenanceStatus()
+    const intervalId = window.setInterval(loadMaintenanceStatus, 10000)
+
+    return () => {
+      mounted = false
+      window.clearInterval(intervalId)
+    }
+  }, [role, location.pathname, location.search])
 
   useEffect(() => {
     let mounted = true
@@ -581,7 +612,7 @@ export default function KoraLayout() {
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
-                <span className="mt-1 block text-[9px] font-medium tracking-wide text-white/75">Talent · Opportunité · Réussite</span>
+                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "superadmin" ? "SUPERADMIN" : "Talent · Opportunité · Réussite"}</span>
               </span>
             </>
           ) : (
@@ -682,6 +713,22 @@ export default function KoraLayout() {
               {t("premium.button")}
             </button>
           </div>
+        </div>
+      )}
+
+      {role === "superadmin" && (
+        <div className="kora-superadmin-maintenance-widget">
+          <div className="text-[14px] font-extrabold">Mode maintenance</div>
+          <div className="mt-1 text-[11px] font-medium">
+            {maintenanceEnabled === null
+              ? "Statut indisponible"
+              : maintenanceEnabled
+                ? "Actuellement activé"
+                : "Actuellement désactivé"}
+          </div>
+          <button type="button" onClick={() => navigate("/admin?view=settings")}>
+            Configurer
+          </button>
         </div>
       )}
 
