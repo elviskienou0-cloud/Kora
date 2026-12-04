@@ -30,7 +30,7 @@ const LABELS = {
 }
 
 const DESCRIPTION = {
-  maintenance_mode: "Active temporairement le mode maintenance.",
+  maintenance_mode: "Redirige automatiquement les clients, managers et visiteurs vers l’écran de maintenance. Les administrateurs conservent l’accès pour intervenir. Le changement est appliqué dès l’activation.",
   registrations_enabled: "Autorise ou bloque les nouvelles inscriptions.",
   talent_auto_publish: "Contrôle la publication automatique des nouveaux talents.",
   default_theme: "Thème appliqué aux nouveaux visiteurs et utilisateurs sans préférence locale.",
@@ -74,12 +74,12 @@ export default function AdminSettings({ canEdit = false }) {
     setSaved("")
   }
 
-  const save = async (key) => {
+  const save = async (key, overrideValue = settings[key]) => {
     setSaving(key)
     setError("")
     setSaved("")
     try {
-      let value = settings[key]
+      const value = overrideValue
       const { error: rpcError } = await supabase.rpc("update_kora_setting", {
         p_key: key,
         p_value: value,
@@ -88,9 +88,27 @@ export default function AdminSettings({ canEdit = false }) {
       setSaved(key)
       window.setTimeout(() => setSaved((current) => current === key ? "" : current), 2500)
     } catch (err) {
+      if (key === "maintenance_mode") {
+        setSettings((current) => ({ ...current, maintenance_mode: !Boolean(overrideValue) }))
+      }
       setError(err?.message || "Impossible d'enregistrer ce paramètre.")
     } finally {
       setSaving("")
+    }
+  }
+
+  const toggleSetting = (key, currentValue) => {
+    const nextValue = !currentValue
+    if (key === "maintenance_mode" && nextValue) {
+      const confirmed = window.confirm(
+        "Activer le mode maintenance ? Tous les clients, managers et visiteurs seront redirigés vers l’écran de maintenance jusqu’à sa désactivation. Les administrateurs conserveront l’accès."
+      )
+      if (!confirmed) return
+    }
+
+    updateLocal(key, nextValue)
+    if (key === "maintenance_mode") {
+      void save(key, nextValue)
     }
   }
 
@@ -163,7 +181,7 @@ export default function AdminSettings({ canEdit = false }) {
                           {isBoolean ? (
                             <button
                               type="button"
-                              onClick={() => updateLocal(key, !value)}
+                              onClick={() => toggleSetting(key, value)}
                               className={`relative h-8 w-14 rounded-full border transition-colors ${value ? "bg-primary" : "bg-muted"}`}
                               role="switch"
                               aria-checked={Boolean(value)}
@@ -193,7 +211,12 @@ export default function AdminSettings({ canEdit = false }) {
                             />
                           )}
 
-                          {canEdit && (
+                          {canEdit && key === "maintenance_mode" && (
+                            <span className="min-w-[110px] text-right text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">
+                              {saving === key ? "Application…" : saved === key ? "Appliqué" : value ? "Activé" : "Désactivé"}
+                            </span>
+                          )}
+                          {canEdit && key !== "maintenance_mode" && (
                             <Button type="button" size="sm" onClick={() => save(key)} disabled={saving === key} className="shrink-0 gap-2">
                               {saving === key ? <Loader2 className="h-4 w-4 animate-spin" /> : saved === key ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                               {saved === key ? "Enregistré" : "Enregistrer"}

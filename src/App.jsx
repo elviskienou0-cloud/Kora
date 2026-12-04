@@ -38,6 +38,7 @@ const DataRights = lazy(() => import("@/pages/DataRights.jsx"))
 const SignalerProbleme = lazy(() => import("@/pages/SignalerProbleme.jsx"))
 import CookieConsent from "@/components/CookieConsent.jsx"
 import SiteAnalyticsTracker from "@/components/SiteAnalyticsTracker.jsx"
+import MaintenanceGate from "@/components/MaintenanceGate.jsx"
 
 // =========================
 // APPLICATION
@@ -94,10 +95,11 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <CookieConsent />
-      <SiteAnalyticsTracker />
+      <MaintenanceGate>
+        <CookieConsent />
+        <SiteAnalyticsTracker />
 
-      <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-r-transparent" /></div>}>
+        <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-r-transparent" /></div>}>
       <Routes>
 
           {/* =====================================================
@@ -520,7 +522,8 @@ export default function App() {
           />
 
         </Routes>
-      </Suspense>
+        </Suspense>
+      </MaintenanceGate>
     </>
   )
 }
