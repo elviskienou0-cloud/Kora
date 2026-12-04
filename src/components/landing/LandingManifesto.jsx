@@ -23,9 +23,11 @@ export default function LandingManifesto() {
         <Reveal>
           <p className="kora-final-manifesto-lead">{en ? "From the talent profile to the signed collaboration, in three steps." : "De la fiche talent à la collaboration signée, en trois étapes."}</p>
         </Reveal>
-        <div className="kora-final-manifesto-grid">
-          {items.map(([title, text]) => <article key={title}><span>{title}</span><p>{text}</p></article>)}
-        </div>
+        <Reveal className="kora-steps-reveal">
+          <div className="kora-final-manifesto-grid kora-steps-grid">
+            {items.map(([title, text], index) => <article key={title} style={{ "--step-index": index }}><span>{title}</span><p>{text}</p></article>)}
+          </div>
+        </Reveal>
       </div>
     </section>
   )

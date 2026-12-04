@@ -9,6 +9,7 @@ import LandingWhy from "@/components/landing/LandingWhy"
 import LandingPricing from "@/components/landing/LandingPricing"
 import LandingOrientation from "@/components/landing/LandingOrientation"
 import LandingManagerFaq from "@/components/landing/LandingManagerFaq"
+import { LandingScrollProgress, LandingStickyTrialCta } from "@/components/landing/LandingMotion.jsx"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import "@/styles/landing-v2.css"
 import "@/styles/landing-motion.css"
@@ -52,6 +53,7 @@ export default function Landing() {
 
   return (
     <div id="top" className="kora-public-shell kora-lp relative flex min-h-screen flex-col">
+      <LandingScrollProgress />
       <LandingHeader />
       <main className="relative z-10">
         <LandingHero />
@@ -64,6 +66,7 @@ export default function Landing() {
         <LandingOrientation />
       </main>
       <LandingFooter />
+      <LandingStickyTrialCta />
     </div>
   )
 }

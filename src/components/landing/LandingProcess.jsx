@@ -69,9 +69,9 @@ export default function LandingProcess() {
       <div className="kora-lp-container">
         <SectionHeader
           titleId="process-title"
-          eyebrow={en ? "A CLEAR JOURNEY" : "UN PARCOURS CLAIR"}
-          title={en ? "How does KORA work?" : "Comment fonctionne KORA ?"}
-          description={en ? "A structured path that connects a client to a talent through the manager." : "Un parcours structuré qui relie un client à un talent par l'intermédiaire de son manager."}
+          eyebrow={en ? "ON THE CLIENT SIDE" : "CÔTÉ CLIENTS"}
+          title={en ? "How clients reach your talents" : "Comment les clients arrivent jusqu'à vos talents"}
+          description={en ? "The client finds a published profile, sends a request, and you, the manager, stay the single point of contact." : "Le client trouve un profil publié, envoie sa demande, et vous restez, en tant que manager, l'interlocuteur unique."}
         />
         <div className="kora-final-process-grid">
           <div className="kora-final-flow">

@@ -117,3 +117,56 @@ html.dark .kora-lp #categories .kora-lp-category-grid-scroll{scrollbar-color:rgb
 html:not(.dark) .kora-lp .kora-spotlight-secondary{color:#17140f;border-color:rgba(23,20,15,.28)}
 html:not(.dark) .kora-lp .kora-spotlight-secondary:hover{background:rgba(23,20,15,.05)}
 html:not(.dark) .kora-lp .kora-phone-caption{color:#6b6252}
+
+/* ===================== Animations landing (déc. 2026) ===================== */
+/* Notification illustrative dans le téléphone : masquée par défaut. */
+.kora-lp .kora-phone-toast{position:absolute;left:12px;right:12px;top:58px;z-index:3;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:#171717;color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(-14px) scale(.97);pointer-events:none}
+.kora-lp .kora-phone-toast strong{display:block;font-size:12px;font-weight:800}
+.kora-lp .kora-phone-toast small{display:block;margin-top:2px;font-size:10.5px;color:rgba(255,255,255,.72)}
+.kora-lp .kora-phone-toast-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#F5C542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+
+/* Bouton d'essai fixe sur mobile. */
+.kora-lp-sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;display:none;transform:translateY(130%);opacity:0;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s}
+.kora-lp-sticky-cta.is-visible{transform:none;opacity:1}
+.kora-lp-sticky-cta button{display:flex;width:100%;min-height:54px;align-items:center;justify-content:center;gap:10px;border-radius:999px;background:#171717;color:#fff;font-size:15px;font-weight:800;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+html.dark .kora-lp-sticky-cta button{background:#F5C542;color:#171717}
+@media (max-width:767px){.kora-lp-sticky-cta{display:block}.kora-lp footer{padding-bottom:84px}}
+
+/* Cartes de tarifs : légère élévation au survol. */
+.kora-lp .kora-lp-plan-card{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.kora-lp .kora-lp-plan-card:hover{transform:translateY(-6px);box-shadow:0 26px 50px -28px rgba(23,20,15,.45)}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Entrée échelonnée du haut de page. */
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*{opacity:0;animation:koraHeroRise .8s cubic-bezier(.22,1,.36,1) forwards}
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*:nth-child(1){animation-delay:.05s}
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*:nth-child(2){animation-delay:.15s}
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*:nth-child(3){animation-delay:.28s}
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*:nth-child(4){animation-delay:.4s}
+  .kora-lp .kora-hero-animated .kora-final-hero-copy>*:nth-child(5){animation-delay:.52s}
+  .kora-lp .kora-hero-animated .kora-phone-stage{opacity:0;animation:koraPhoneIn 1s cubic-bezier(.22,1,.36,1) .3s forwards}
+  .kora-lp .kora-hero-animated .kora-phone-frame{animation:koraPhoneBob 6s ease-in-out 1.3s infinite}
+  .kora-lp .kora-hero-animated .kora-phone-toast{animation:koraToast 7s cubic-bezier(.22,1,.36,1) 1.8s infinite}
+  .kora-lp .kora-hero-animated .kora-phone-toast-dot{animation:koraDot 1.6s ease-out infinite}
+  .kora-lp .kora-spotlight-pill>span{animation:koraDot 2s ease-out infinite}
+
+  /* Étapes : la ligne dorée se dessine, puis les cartes apparaissent l'une après l'autre. */
+  .kora-lp .kora-steps-grid article{position:relative;border-top-color:transparent;opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--step-index,0) * .16s + .15s)}
+  .kora-lp .kora-steps-grid article::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:#d4af37;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--step-index,0) * .16s)}
+  .kora-lp .kora-steps-reveal.is-visible .kora-steps-grid article{opacity:1;transform:none}
+  .kora-lp .kora-steps-reveal.is-visible .kora-steps-grid article::before{transform:scaleX(1)}
+
+  /* Carte recommandée : reflet doré qui passe lentement. */
+  .kora-lp .kora-lp-plan-card-featured{position:relative;overflow:hidden}
+  .kora-lp .kora-lp-plan-card-featured::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.22) 50%,transparent 60%);transform:translateX(-120%);animation:koraSheen 5.5s ease-in-out 1.5s infinite;pointer-events:none}
+
+  /* FAQ : la réponse glisse à l'ouverture. */
+  .kora-lp #faq-managers details[open]>p{animation:koraHeroRise .45s cubic-bezier(.22,1,.36,1)}
+}
+
+@keyframes koraHeroRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes koraPhoneIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes koraPhoneBob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes koraToast{0%,8%{opacity:0;transform:translateY(-14px) scale(.97)}14%,52%{opacity:1;transform:none}60%,100%{opacity:0;transform:translateY(-10px) scale(.98)}}
+@keyframes koraDot{0%{box-shadow:0 0 0 0 rgba(245,197,66,.55)}70%{box-shadow:0 0 0 9px rgba(245,197,66,0)}100%{box-shadow:0 0 0 0 rgba(245,197,66,0)}}
+@keyframes koraSheen{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}

@@ -9,7 +9,7 @@ export default function LandingHero() {
   const en = language === "en"
 
   return (
-    <section className="kora-landing-hero kora-spotlight-hero kora-final-hero" aria-labelledby="kora-hero-title">
+    <section className="kora-landing-hero kora-spotlight-hero kora-final-hero kora-hero-animated" aria-labelledby="kora-hero-title">
       <div className="kora-spotlight-beams" aria-hidden="true"><i /><i /><i /></div>
       <div className="kora-final-hero-grid">
         <div className="kora-final-hero-copy">
@@ -58,6 +58,10 @@ export default function LandingHero() {
                 <div><span><FolderKanban size={17}/></span><small>{en ? "Requests" : "Demandes"}</small></div>
                 <div><span><MessageCircle size={17}/></span><small>{en ? "Messages" : "Messages"}</small></div>
                 <div><span><BriefcaseBusiness size={17}/></span><small>{en ? "Projects" : "Projets"}</small></div>
+              </div>
+              <div className="kora-phone-toast" aria-hidden="true">
+                <span className="kora-phone-toast-dot" />
+                <span><strong>{en ? "New request" : "Nouvelle demande"}</strong><small>{en ? "A client wants to book a talent" : "Un client souhaite réserver un talent"}</small></span>
               </div>
               <div className="kora-phone-bottom">
                 <span className="is-active"><FolderKanban size={16}/><small>{en ? "Requests" : "Demandes"}</small></span>
