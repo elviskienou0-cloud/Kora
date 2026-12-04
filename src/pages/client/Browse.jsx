@@ -1,3 +1,4 @@
+import { getVisibleDailyRate, rateOnRequestLabel } from "@/lib/talentRate.js"
 import {
   useEffect,
   useMemo,
@@ -271,7 +272,7 @@ export default function ClientBrowse() {
           0,
 
         rate:
-          Number(talent.daily_rate) || 0,
+          getVisibleDailyRate(talent),
 
         currency:
           talent.currency || "XOF",
@@ -331,14 +332,14 @@ export default function ClientBrowse() {
       case "rate-asc":
         result.sort(
           (a, b) =>
-            a.rate - b.rate
+            (a.rate ?? Number.POSITIVE_INFINITY) - (b.rate ?? Number.POSITIVE_INFINITY)
         )
         break
 
       case "rate-desc":
         result.sort(
           (a, b) =>
-            b.rate - a.rate
+            (b.rate ?? -1) - (a.rate ?? -1)
         )
         break
 
@@ -1500,11 +1501,13 @@ export default function ClientBrowse() {
                             </p>
 
                             <p className="text-lg font-bold text-gold-dark">
-                              {formatMoney(
-                                talent.rate,
-                                talent.currency,
-                                language
-                              )}
+                              {talent.rate !== null
+                                ? formatMoney(
+                                  talent.rate,
+                                  talent.currency,
+                                  language
+                                )
+                                : rateOnRequestLabel(language)}
                             </p>
                           </div>
 

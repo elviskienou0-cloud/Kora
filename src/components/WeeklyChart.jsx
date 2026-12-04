@@ -12,16 +12,6 @@ import {
 import { TrendingUp } from "lucide-react"
 import { cn } from "@/lib/utils.js"
 
-const DAYS_FR = {
-  Mon: "Lun",
-  Tue: "Mar",
-  Wed: "Mer",
-  Thu: "Jeu",
-  Fri: "Ven",
-  Sat: "Sam",
-  Sun: "Dim",
-}
-
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (

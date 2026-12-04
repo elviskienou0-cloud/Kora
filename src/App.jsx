@@ -38,6 +38,7 @@ const DataRights = lazy(() => import("@/pages/DataRights.jsx"))
 const SignalerProbleme = lazy(() => import("@/pages/SignalerProbleme.jsx"))
 import CookieConsent from "@/components/CookieConsent.jsx"
 import SiteAnalyticsTracker from "@/components/SiteAnalyticsTracker.jsx"
+import MaintenanceGate from "@/components/MaintenanceGate.jsx"
 
 // =========================
 // APPLICATION
@@ -81,7 +82,6 @@ const ManagerSettings = lazy(() => import("@/pages/manager/Settings.jsx"))
 const ManagerNotifications = lazy(() => import("@/pages/manager/Notifications.jsx"))
 const ManagerBusinessAnalytics = lazy(() => import("@/pages/manager/BusinessAnalytics.jsx"))
 const ManagerTeam = lazy(() => import("@/pages/manager/Team.jsx"))
-const SubscriptionExpired = lazy(() => import("@/pages/manager/SubscriptionExpired.jsx"))
 
 // =========================
 // ADMIN / SUPERADMIN
@@ -95,10 +95,11 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <CookieConsent />
-      <SiteAnalyticsTracker />
+      <MaintenanceGate>
+        <CookieConsent />
+        <SiteAnalyticsTracker />
 
-      <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-r-transparent" /></div>}>
+        <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-r-transparent" /></div>}>
       <Routes>
 
           {/* =====================================================
@@ -199,13 +200,7 @@ export default function App() {
 
           <Route
             path="/subscription-expired"
-            element={
-              <ProtectedRoute>
-                <RoleGuard allowedRoles={["manager"]}>
-                  <SubscriptionExpired />
-                </RoleGuard>
-              </ProtectedRoute>
-            }
+            element={<Navigate to="/manager/subscription" replace />}
           />
 
           {/* =====================================================
@@ -449,7 +444,9 @@ export default function App() {
               path="/manager/analytics"
               element={
                 <RoleGuard allowedRoles={["manager", "client"]}>
-                  <ManagerBusinessAnalytics />
+                  <ManagerFeatureGate feature="analytics" allowNonManagers>
+                    <ManagerBusinessAnalytics />
+                  </ManagerFeatureGate>
                 </RoleGuard>
               }
             />
@@ -458,7 +455,9 @@ export default function App() {
               path="/manager/team"
               element={
                 <RoleGuard allowedRoles={["manager", "client"]}>
-                  <ManagerTeam />
+                  <ManagerFeatureGate feature="team" allowNonManagers>
+                    <ManagerTeam />
+                  </ManagerFeatureGate>
                 </RoleGuard>
               }
             />
@@ -523,7 +522,8 @@ export default function App() {
           />
 
         </Routes>
-      </Suspense>
+        </Suspense>
+      </MaintenanceGate>
     </>
   )
 }

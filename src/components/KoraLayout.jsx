@@ -54,6 +54,11 @@ function getMenuItems(t) {
         icon: Home,
       },
       {
+        label: t("navigation.dashboard"),
+        href: "/client/dashboard",
+        icon: LayoutDashboard,
+      },
+      {
         label: t("navigation.discover"),
         href: "/client/browse",
         icon: Search,
@@ -84,8 +89,9 @@ function getMenuItems(t) {
         icon: Bell,
       },
       {
-        label: t("manager.teamTitle"),
+        label: t("navigation.sharedWorkspaces"),
         href: "/manager/team",
+        clientTeamOnly: true,
         icon: Users,
       },
     ],
@@ -414,7 +420,6 @@ export default function KoraLayout() {
   const [adminTopbarMenuOpen, setAdminTopbarMenuOpen] = useState(false)
   const [adminAccess, setAdminAccess] = useState(null)
   const [managerPlanAccess, setManagerPlanAccess] = useState(null)
-  const [expandedAdminGroups, setExpandedAdminGroups] = useState({})
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
 
   const role = user?.role
@@ -502,6 +507,29 @@ export default function KoraLayout() {
     return () => { mounted = false }
   }, [role, user?.authId])
 
+  // Un client ne voit « Espaces partagés » que s'il a été invité dans
+  // l'équipe Business d'un manager (invitation reçue ou accès actif).
+  const [clientHasTeamAccess, setClientHasTeamAccess] = useState(false)
+
+  useEffect(() => {
+    let mounted = true
+    if (role !== "client" || !user?.authId) {
+      setClientHasTeamAccess(false)
+      return () => { mounted = false }
+    }
+    supabase.rpc("get_my_manager_team_context").then(({ data, error }) => {
+      if (!mounted) return
+      if (error) {
+        setClientHasTeamAccess(false)
+        return
+      }
+      const workspaces = Array.isArray(data?.workspaces) ? data.workspaces : []
+      const incoming = Array.isArray(data?.incoming_invitations) ? data.incoming_invitations : []
+      setClientHasTeamAccess(workspaces.length > 0 || incoming.length > 0)
+    })
+    return () => { mounted = false }
+  }, [role, user?.authId])
+
   // ==========================================================
   // PERMISSIONS ADMIN
   // ==========================================================
@@ -526,7 +554,7 @@ export default function KoraLayout() {
   const rawMenu = menuItems[role] || menuItems.client
   const roleMenu = role === "manager"
     ? rawMenu.filter((item) => !item.feature || managerPlanAccess?.[item.feature] === true)
-    : rawMenu
+    : rawMenu.filter((item) => !item.clientTeamOnly || clientHasTeamAccess)
 
   const menu =
     role === "admin" &&
