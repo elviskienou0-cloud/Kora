@@ -32,7 +32,7 @@ export function LandingScrollProgress() {
     }
   }, [])
 
-  return <div className="kora-lp-scroll-progress" aria-hidden="true"><span ref={barRef} /></div>
+  return <div className="kh-progress" aria-hidden="true"><span ref={barRef} /></div>
 }
 
 // Bouton d'essai fixé en bas de l'écran sur mobile, visible une fois le haut
@@ -64,7 +64,7 @@ export function LandingStickyTrialCta() {
   }, [])
 
   return (
-    <div className={"kora-lp-sticky-cta" + (visible ? " is-visible" : "")} aria-hidden={!visible}>
+    <div className={"kh-sticky-cta" + (visible ? " is-visible" : "")} aria-hidden={!visible}>
       <button type="button" tabIndex={visible ? 0 : -1} onClick={() => navigate("/register?role=manager")}>
         {language === "en" ? "Start the free 30-day trial" : "Essai gratuit 30 jours"}
         <ArrowRight size={18} aria-hidden="true" />
