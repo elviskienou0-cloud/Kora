@@ -10,7 +10,7 @@ export default function Confidentialite() {
         <div className="mb-10 kora-page-intro">
           <p className="mb-3 text-sm font-medium uppercase tracking-wider text-gray-500">KORA</p>
           <h1 className="text-4xl font-bold tracking-tight">Politique de confidentialité</h1>
-          <p className="mt-4 text-sm text-gray-500">Dernière mise à jour : 5 octobre 2026</p>
+          <p className="mt-4 text-sm text-gray-500">Dernière mise à jour : 4 décembre 2026</p>
         </div>
 
         <div className="space-y-10 leading-7 text-gray-700 dark:text-gray-300">
@@ -34,7 +34,7 @@ export default function Confidentialite() {
 
           <section><h2 className="mb-3 text-2xl font-semibold text-gray-900 dark:text-white">5. Destinataires et prestataires</h2>
             <p>Les données sont accessibles uniquement aux personnes et services nécessaires au fonctionnement de KORA, selon leurs droits : l'utilisateur lui-même, les autres utilisateurs lorsque la fonctionnalité rend l'information visible, les administrateurs habilités et les prestataires techniques nécessaires.</p>
-            <p className="mt-3">KORA utilise notamment Vercel pour le déploiement de l'interface et Supabase pour l'authentification, la base de données et certains services backend. Les paiements sont prévus via SasPay selon le fonctionnement commercial en vigueur.</p>
+            <p className="mt-3">KORA utilise notamment Vercel pour le déploiement de l'interface et Supabase pour l'authentification, la base de données et certains services backend. Les paiements d'abonnement sont traités par SasPay. Les données de la plateforme sont hébergées par Supabase dans l'Union européenne (Irlande), ce qui implique un transfert de données hors du Burkina Faso.</p><p className="mt-3">Pour la modération, la sécurité et le traitement des signalements, les administrateurs KORA habilités peuvent consulter les conversations de la messagerie. Ces accès sont réservés aux administrateurs disposant de cette permission et sont journalisés.</p>
           </section>
 
           <section><h2 className="mb-3 text-2xl font-semibold text-gray-900 dark:text-white">6. Transferts et hébergement</h2>

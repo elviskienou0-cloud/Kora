@@ -44,9 +44,6 @@ function AnalyticsChart({ series = [], loading }) {
     <div className="ml-8 flex justify-between gap-2 text-[10px] text-admin-muted">{series.map((x,i)=><span key={i}>{x.label}</span>)}</div>
   </div>
 }
-function Breakdown({items=[],nameKey,valueKey="visits"}) {
-  return items.length ? <div className="space-y-2.5">{items.slice(0,5).map((item,i)=><div key={i} className="flex items-center gap-3 text-xs"><span className="min-w-0 flex-1 truncate text-admin-ink">{item[nameKey] || "Autre"}</span><span className="tabular-nums text-admin-muted">{number(item[valueKey])}</span></div>)}</div> : <Empty>Aucune donnée sur cette période.</Empty>
-}
 
 export default function AdminDashboardView({ onNavigate }) {
   const [period,setPeriod] = useState("7d")

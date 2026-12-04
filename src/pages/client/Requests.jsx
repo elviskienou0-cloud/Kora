@@ -52,7 +52,6 @@ export default function ClientRequests() {
     isLoading,
     isFetching,
     isError,
-    error,
   } = useRequestsQuery({
     userId: clientId,
     role: "client",
@@ -225,7 +224,7 @@ export default function ClientRequests() {
           <div className="flex min-h-[40vh] items-center justify-center">
             <Loader2 className="h-7 w-7 animate-spin text-gold" />
           </div>
-        ) : enrichedRequests.length === 0 ? (
+        ) : isError ? null : enrichedRequests.length === 0 ? (
           <Card className="border-dashed border-gold/30">
             <CardContent className="py-20 text-center text-sm text-muted-foreground">
               {t("requests.noRequests")}

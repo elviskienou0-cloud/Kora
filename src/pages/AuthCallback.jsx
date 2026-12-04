@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
+import { getReturnTo } from "@/lib/authReturnTo.js"
 
 const ROLE_DASHBOARDS = {
-  client: "/client/dashboard",
+  client: "/home",
   manager: "/manager/dashboard",
   admin: "/admin",
   superadmin: "/superadmin",
@@ -70,7 +71,7 @@ export default function AuthCallback() {
           throw new Error("Votre profil KORA ne possède aucun rôle autorisé.")
         }
 
-        navigate(destination, { replace: true })
+        navigate(getReturnTo(destination), { replace: true })
       } catch (error) {
         setCallbackError(
           error?.message ||

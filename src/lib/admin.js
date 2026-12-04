@@ -103,7 +103,7 @@ export async function validateAdminPayment(paymentId, status, note = "") {
 
 export async function updateManagerProjectStatus(projectId, status) {
   if (!projectId) throw new Error("Projet manquant.")
-  const { data, error } = await supabase.rpc("manager_update_project_status", {
+  const { data, error } = await supabase.rpc("manager_update_project_status_v2", {
     p_project_id: projectId,
     p_status: status,
   })

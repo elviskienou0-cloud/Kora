@@ -29,6 +29,7 @@ import AdminPayments from "@/pages/admin/Payments.jsx"
 import AdminLogs from "@/pages/admin/Logs.jsx"
 import AdminAnnouncements from "@/pages/admin/Announcements.jsx"
 import AdminSettings from "@/pages/admin/Settings.jsx"
+import AdminPlans from "@/pages/admin/Plans.jsx"
 import AdminAssociateDashboard from "@/pages/admin/AdminAssociateDashboard.jsx"
 import AdminAdministrators from "@/pages/admin/Administrators.jsx"
 
@@ -182,7 +183,12 @@ export default function AdminPanel() {
       case "announcements":
         return <AdminAnnouncements />
       case "settings":
-        return <AdminSettings canEdit={adminAccess?.access_level === "super_admin"} />
+        return (
+          <div className="space-y-6">
+            <AdminPlans canEdit={adminAccess?.access_level === "super_admin"} />
+            <AdminSettings canEdit={adminAccess?.access_level === "super_admin"} />
+          </div>
+        )
       case "administrators":
         return <AdminAdministrators />
       case "dashboard":

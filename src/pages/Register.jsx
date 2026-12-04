@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import { Eye, EyeOff, Lock, Mail, UserRound, ArrowRight } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
+import { getReturnTo } from "@/lib/authReturnTo.js"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -92,10 +93,10 @@ export default function Register() {
           sessionStorage.removeItem("kora_pending_subscription_plan")
           navigate(`/manager/subscription?checkout=${storedPlan}`, { replace: true })
         } else {
-          navigate("/manager/dashboard", { replace: true })
+          navigate(getReturnTo("/manager/dashboard"), { replace: true })
         }
       } else {
-        navigate("/client/dashboard", { replace: true })
+        navigate(getReturnTo("/home"), { replace: true })
       }
     } catch (err) {
       setError(err?.message || "Impossible de créer le compte.")

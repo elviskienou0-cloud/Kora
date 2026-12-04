@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { getVisibleDailyRate, rateOnRequestLabel } from "@/lib/talentRate.js"
 import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
@@ -59,7 +60,7 @@ function activityIcon(action = "") {
 
 export default function Home() {
   const navigate = useNavigate()
-  const { user, isAuthenticated, isLoading, logout } = useAuth()
+  const { user, isAuthenticated, isLoading } = useAuth()
   const { t, language } = useI18n()
   const [recommended, setRecommended] = useState([])
   const [loadingRecommended, setLoadingRecommended] = useState(true)
@@ -79,7 +80,7 @@ export default function Home() {
         const { data, error } = await supabase
           .from("talent_profiles")
           .select(`
-            id, first_name, last_name, title, bio, daily_rate,
+            id, first_name, last_name, title, bio, daily_rate, show_daily_rate,
             rating, reviews_count, completed_projects, verified,
             categories ( slug, name ),
             countries ( name ),
@@ -99,7 +100,7 @@ export default function Home() {
             role: t.title || "",
             country: t.countries?.name || "",
             avatar: initialsOf(t.first_name, t.last_name),
-            price: t.daily_rate,
+            price: getVisibleDailyRate(t),
             rating: Number(t.rating || 0),
             reviews: t.reviews_count || 0,
             completed: t.completed_projects || 0,
@@ -139,7 +140,6 @@ export default function Home() {
     return () => { mounted = false }
   }, [isAuthenticated, user?.authId, user?.role])
 
-  const [unreadMessages, setUnreadMessages] = useState(0)
   const toggleFavorite = async (talentId, event) => {
     event?.stopPropagation()
     if (user?.role !== "client" || !user.authId || favoritePending.has(talentId)) return
@@ -174,48 +174,6 @@ export default function Home() {
     }
   }
 
-
-  useEffect(() => {
-    let mounted = true
-
-    async function loadUnreadMessages() {
-      if (!user?.authId) {
-        setUnreadMessages(0)
-        return
-      }
-
-      try {
-        const { data: participantRows, error: participantsError } = await supabase
-          .from("conversation_participants")
-          .select("conversation_id")
-          .eq("user_id", user.authId)
-        if (participantsError) throw participantsError
-
-        const conversationIds = (participantRows || []).map((row) => row.conversation_id)
-        if (conversationIds.length === 0) {
-          if (mounted) setUnreadMessages(0)
-          return
-        }
-
-        const { count, error: messagesError } = await supabase
-          .from("messages")
-          .select("id", { count: "exact", head: true })
-          .in("conversation_id", conversationIds)
-          .neq("sender_id", user.authId)
-          .is("read_at", null)
-        if (messagesError) throw messagesError
-        if (mounted) setUnreadMessages(count ?? 0)
-      } catch (error) {
-        if (!mounted) return
-        console.error("Erreur chargement messages non lus :", error)
-        setUnreadMessages(0)
-      }
-    }
-
-    if (isAuthenticated) loadUnreadMessages()
-    else setUnreadMessages(0)
-    return () => { mounted = false }
-  }, [isAuthenticated, user?.authId])
 
   const { stats: globalStats } = useKoraStats({ enabled: isAuthenticated, emptyOnError: true })
   const statLabelKeys = ["landing.statsTalents", "landing.statsProjects", "landing.statsCountries", "landing.statsSatisfaction"]
@@ -269,7 +227,6 @@ export default function Home() {
 
   if (isLoading || !user) return null
 
-  const roleLabel = { admin: t("account.admin"), manager: t("account.manager"), client: t("account.client") }[user.role] || t("account.account")
 
   const firstName = user.name?.split(" ")[0] || user.name
 
@@ -300,7 +257,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex w-full shrink-0 sm:w-auto">
-                  <Button size="lg" className={cn("w-full gap-2 font-black sm:w-auto", user.role === "client" ? "bg-[#e8b72d] text-[#29251d] hover:bg-[#d9a91f]" : "bg-background text-foreground hover:bg-background/90")} onClick={() => navigate("/categories")}>
+                  <Button size="lg" className={cn("w-full gap-2 font-black sm:w-auto", user.role === "client" ? "bg-[#e8b72d] text-[#29251d] hover:bg-[#d9a91f]" : "bg-background text-foreground hover:bg-background/90")} onClick={() => navigate(user?.role === "client" ? "/client/browse" : "/categories")}>
                     {language === "en" ? "Explore" : "Explorer"} <ArrowRight className="h-5 w-5" />
                   </Button>
                 </div>
@@ -359,7 +316,7 @@ export default function Home() {
               <h2 className="text-2xl font-black tracking-tight">{t("home.recommendedTalents")}</h2>
               <p className="text-muted-foreground font-medium">{t("home.recommendedDescription")}</p>
             </div>
-            <Button variant="outline" className="gap-1.5" onClick={() => navigate("/categories")}>
+            <Button variant="outline" className="gap-1.5" onClick={() => navigate(user?.role === "client" ? "/client/browse" : "/categories")}>
               {language === "en" ? "View all" : "Voir tout"} <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -417,8 +374,14 @@ export default function Home() {
                       <Separator />
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-[10px] text-muted-foreground">{t("home.from")}</p>
-                          <p className="text-lg font-black gold-text-gradient">{formatCurrency(talent.price)}<span className="text-[10px] font-medium text-muted-foreground ml-1">{language === "en" ? "/day" : "/jour"}</span></p>
+                          {talent.price !== null ? (
+                            <>
+                              <p className="text-[10px] text-muted-foreground">{t("home.from")}</p>
+                              <p className="text-lg font-black gold-text-gradient">{formatCurrency(talent.price)}<span className="text-[10px] font-medium text-muted-foreground ml-1">{language === "en" ? "/day" : "/jour"}</span></p>
+                            </>
+                          ) : (
+                            <p className="text-sm font-bold text-muted-foreground">{rateOnRequestLabel(language)}</p>
+                          )}
                         </div>
                         <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                           <Briefcase className="h-3.5 w-3.5" /> {talent.completed} {t("home.projectsCompleted")}

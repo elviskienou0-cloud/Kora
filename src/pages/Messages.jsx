@@ -958,6 +958,7 @@ export default function Messages() {
                           }`}
                         >
                           <div
+                            data-i18n-ignore
                             className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm ${
                               mine
                                 ? "rounded-br-md bg-foreground text-background"
