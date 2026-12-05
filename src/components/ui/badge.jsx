@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-transparent bg-gradient-to-r from-gold-light/30 to-gold/30 text-gold-dark border-gold/30",
+          "border-gold/30 bg-gold/10 text-gold-dark",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
@@ -16,7 +16,7 @@ const badgeVariants = cva(
         outline:
           "text-foreground border-gold/40",
         gold:
-          "border-transparent bg-gradient-to-r from-amber-300/40 via-yellow-500/40 to-amber-600/40 text-amber-900 border-amber-400/50",
+          "border-gold/30 bg-gold/15 font-bold tracking-wide text-gold-dark",
       },
     },
     defaultVariants: {

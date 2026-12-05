@@ -59,7 +59,6 @@ export default function ClientSettings({ initialTab = "profile" }) {
         setPreferences({ email: notif.email !== false, push: notif.push !== false, marketing: notif.marketing === true })
         if (loadedPreferenceUserRef.current !== authUserId) {
           if (prefs.language === "fr" || prefs.language === "en") setLanguage(prefs.language)
-          if (["light", "dark", "auto"].includes(prefs.theme)) setTheme(prefs.theme)
           loadedPreferenceUserRef.current = authUserId
         }
       } catch (error) {

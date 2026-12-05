@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
-const STORAGE_KEY = "kora-theme"
-const DEFAULT_THEME = "light"
+const STORAGE_KEY = "kora-theme-v2"
+const DEFAULT_THEME = "dark"
 
 const ThemeContext = createContext(null)
 
@@ -28,7 +28,7 @@ export function ThemeProvider({ children }) {
     root.dataset.theme = effectiveTheme
 
     const themeColor = document.querySelector('meta[name="theme-color"]')
-    if (themeColor) themeColor.content = effectiveTheme === "dark" ? "#17130B" : "#F8F7F3"
+    if (themeColor) themeColor.content = effectiveTheme === "dark" ? "#0e0c08" : "#fbf8f1"
   }, [effectiveTheme])
 
   const setTheme = useCallback((nextTheme) => {

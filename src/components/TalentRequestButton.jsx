@@ -31,7 +31,7 @@ function localTodayIso() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
-export default function TalentRequestButton({ talentId, talentName = "ce talent" }) {
+export default function TalentRequestButton({ talentId, talentName = "ce talent", label, className, variant = "outline" }) {
   const { user } = useAuth()
   const { t, language } = useI18n()
   const authUserId = user?.authId || user?.id
@@ -161,15 +161,15 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
 
   return (
     <>
-      <Button type="button" variant="outline" className="gap-2" onClick={openForm}>
+      <Button type="button" variant={variant} className={className || "gap-2"} onClick={openForm}>
         <Send className="h-4 w-4" />
-        {t("requestForm.openButton")}
+        {label || t("requestForm.openButton")}
       </Button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-3xl">
-            <Card className="max-h-[92vh] overflow-y-auto border-gold/20 shadow-2xl">
+            <Card className="max-h-[92svh] overflow-y-auto rounded-b-none rounded-t-[28px] border-gold/20 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[24px]">
               <CardHeader className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
                 <div className="flex items-start justify-between gap-4">
                   <div>

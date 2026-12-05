@@ -4,9 +4,9 @@ import { Globe2, Languages } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { getLanguageStorageKey, isSupportedLanguage, readStoredLanguage } from "@/i18n/language-preferences.js"
 
-const THEME_STORAGE_KEY = "kora-theme"
+const THEME_STORAGE_KEY = "kora-theme-v2"
 const THEME_EXPLICIT_STORAGE_KEY = "kora-theme-explicit"
-const DEFAULT_THEME = "light"
+const DEFAULT_THEME = "dark"
 
 export const SUPPORTED_LANGUAGES = {
   fr: { code: "fr", label: "Français", flag: "🇫🇷", htmlLang: "fr", locale: "fr_FR" },
@@ -3119,7 +3119,7 @@ function getInitialTheme() {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
     const explicitlySelected = window.localStorage.getItem(THEME_EXPLICIT_STORAGE_KEY) === "1"
 
-    // Light is Kora's default. The old version used "auto" by default, so
+    // Nuit dorée (dark) is Kora's default since December 2026. The old version used "auto" by default, so
     // migrate that legacy value once unless the user explicitly chose a theme.
     if (saved === "auto" && !explicitlySelected) {
       window.localStorage.setItem(THEME_STORAGE_KEY, DEFAULT_THEME)

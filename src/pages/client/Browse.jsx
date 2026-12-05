@@ -11,15 +11,9 @@ import {
 import { toast } from "sonner"
 import {
   Search,
-  Heart,
-  Send,
-  Star,
   MapPin,
-  Briefcase,
   Filter,
   X,
-  CheckCircle2,
-  Eye,
   Users,
   Loader2,
   AlertCircle,
@@ -28,28 +22,21 @@ import {
 } from "lucide-react"
 import {
   useNavigate,
+  useSearchParams,
 } from "react-router-dom"
+import { Chip, ChipRow, EmptyBlock, PageHead, TalentTile } from "@/components/kora/mobile.jsx"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardFooter,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
+
+
+
+
 
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/AuthContext"
@@ -134,8 +121,10 @@ export default function ClientBrowse() {
   const [search, setSearch] =
     useState("")
 
+  const [searchParams] = useSearchParams()
+
   const [selectedCategory, setSelectedCategory] =
-    useState("all")
+    useState(() => searchParams.get("categorie") || "all")
 
   const [selectedCountry, setSelectedCountry] =
     useState("all")
@@ -296,6 +285,9 @@ export default function ClientBrowse() {
 
         verified:
           Boolean(talent.verified),
+
+        avatarUrl:
+          talent.avatar_url || null,
 
         available:
           Boolean(talent.available),
@@ -850,37 +842,24 @@ export default function ClientBrowse() {
    * ============================================================
    */
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/40 via-background to-background p-4 md:p-8">
+    <div className="min-h-full">
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="mx-auto max-w-7xl space-y-6"
+        className="mx-auto max-w-7xl space-y-4"
       >
         <motion.div
           variants={itemVariants}
         >
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                {t("browse.title")}
-              </h1>
+          <PageHead
+            eyebrow={language === "en" ? "Discover" : "Découvrir"}
+            title={t("browse.title")}
+            subtitle={totalTalents === 1 ? t("browse.availableCountOne", undefined, { count: totalTalents }) : t("browse.availableCountMany", undefined, { count: totalTalents })}
+            actions={talentsFetching && !loading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label={t("browse.refresh")} /> : null}
+          />
 
-              <p className="mt-1 text-sm text-muted-foreground">
-                {totalTalents === 1 ? t("browse.availableCountOne", undefined, { count: totalTalents }) : t("browse.availableCountMany", undefined, { count: totalTalents })}
-              </p>
-            </div>
-
-            {talentsFetching &&
-            !loading ? (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {t("browse.refresh")}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row">
+          <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
 
@@ -890,7 +869,7 @@ export default function ClientBrowse() {
                 onChange={
                   handleSearchChange
                 }
-                className="h-12 pl-12 pr-4 border-border focus:border-gold focus:ring-gold/30 bg-card text-base"
+                className="h-12 rounded-2xl pl-12 pr-10 border-border focus:border-gold focus:ring-gold/30 bg-card text-base"
               />
 
               {search ? (
@@ -907,7 +886,7 @@ export default function ClientBrowse() {
               ) : null}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-2 lg:flex lg:gap-3">
               <select
                 value={sortBy}
                 onChange={(event) =>
@@ -969,46 +948,18 @@ export default function ClientBrowse() {
           variants={itemVariants}
           className="space-y-4"
         >
-          <Tabs
-            value={
-              selectedCategory
-            }
-            onValueChange={
-              handleCategoryChange
-            }
-          >
-            <TabsList className="-mx-3 flex h-auto w-[calc(100%+1.5rem)] flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:w-full sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-              {categoryOptions.map(
-                (category) => {
-                  const Icon =
-                    category.icon
-
-                  return (
-                    <TabsTrigger
-                      key={
-                        category.id
-                      }
-                      value={
-                        category.id
-                      }
-                      className={cn(
-                        "h-9 shrink-0 gap-2 rounded-xl border px-3 text-xs transition-all data-[state=active]:shadow-md sm:h-10 sm:px-4 sm:text-sm",
-                        selectedCategory ===
-                          category.id
-                          ? "gold-gradient text-primary-foreground border-transparent shadow-gold/30"
-                          : "border-border bg-card text-muted-foreground hover:border-border hover:text-foreground"
-                      )}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {
-                        category.label
-                      }
-                    </TabsTrigger>
-                  )
-                }
-              )}
-            </TabsList>
-          </Tabs>
+          <ChipRow label={language === "en" ? "Categories" : "Catégories"}>
+            {categoryOptions.map((category) => (
+              <Chip
+                key={category.id}
+                active={selectedCategory === category.id}
+                icon={category.icon}
+                onClick={() => handleCategoryChange(category.id)}
+              >
+                {category.label}
+              </Chip>
+            ))}
+          </ChipRow>
 
           <AnimatePresence>
             {showFilters ? (
@@ -1248,301 +1199,43 @@ export default function ClientBrowse() {
               ) : null}
             </motion.div>
 
-            <motion.div
-              variants={
-                containerVariants
-              }
-              initial="hidden"
-              animate="visible"
-              className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
-            >
-              {filteredTalents.length ===
-              0 ? (
-                <motion.div
-                  variants={
-                    itemVariants
-                  }
-                  className="col-span-full"
-                >
-                  <Card className="border-dashed border-border bg-card/50">
-                    <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-gold-dark">
-                        <Search className="h-8 w-8" />
-                      </div>
-
-                      <h3 className="text-lg font-semibold">
-                        {t("browse.noResultsTitle")}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-                        {t("browse.noResultsDescription")}
-                      </p>
-
-                      <Button
-                        onClick={
-                          resetFilters
-                        }
-                        variant="outline"
-                        className="mt-5 border-gold/50 text-gold-dark hover:bg-accent"
-                      >
-                        {t("browse.resetFiltersAction")}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ) : (
-                filteredTalents.map(
-                  (talent) => (
-                    <motion.div
-                      key={
-                        talent.id
-                      }
-                      variants={
-                        itemVariants
-                      }
-                      layout
-                    >
-                      <Card className="group h-full border-gold/15 transition-all duration-300 hover:border-border hover:shadow-xl hover:shadow-gold/10 hover:-translate-y-0.5">
-                        <CardHeader className="pb-3">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-start gap-3">
-                              <Avatar className="h-14 w-14 ring-2 ring-gold/30 ring-offset-2 ring-offset-card">
-                                <AvatarFallback className="gold-gradient text-white font-bold text-lg">
-                                  {talent.firstName[0] ||
-                                    ""}
-                                  {talent.lastName[0] ||
-                                    ""}
-                                </AvatarFallback>
-                              </Avatar>
-
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <h3 className="font-bold truncate">
-                                    {
-                                      talent.firstName
-                                    }{" "}
-                                    {
-                                      talent.lastName
-                                    }
-                                  </h3>
-
-                                  {talent.verified ? (
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 fill-emerald-50" />
-                                  ) : null}
-                                </div>
-
-                                {talent.title ? (
-                                  <p className="text-sm font-medium text-gold-dark truncate">
-                                    {
-                                      talent.title
-                                    }
-                                  </p>
-                                ) : null}
-
-                                {(talent.city ||
-                                  talent.country) ? (
-                                  <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                    <MapPin className="h-3 w-3" />
-                                    {[
-                                      talent.city,
-                                      talent.country,
-                                    ]
-                                      .filter(
-                                        Boolean
-                                      )
-                                      .join(
-                                        ", "
-                                      )}
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                toggleFavorite(
-                                  talent.id
-                                )
-                              }
-                              className="shrink-0 rounded-full p-2 transition-all hover:bg-rose-50 active:scale-90"
-                              aria-label={
-                                favorites.has(
-                                  talent.id
-                                )
-                                  ? t("browse.favoriteRemove")
-                                  : t("browse.favoriteAdd")
-                              }
-                            >
-                              <Heart
-                                className={cn(
-                                  "h-5 w-5 transition-all",
-                                  favorites.has(
-                                    talent.id
-                                  )
-                                    ? "fill-rose-500 text-rose-500"
-                                    : "text-muted-foreground group-hover:text-rose-400"
-                                )}
-                              />
-                            </button>
-                          </div>
-                        </CardHeader>
-
-                        <CardContent className="space-y-4 pb-4">
-                          {talent.bio ? (
-                            <p className="text-sm text-muted-foreground line-clamp-2">
-                              {
-                                talent.bio
-                              }
-                            </p>
-                          ) : null}
-
-                          {talent.skills
-                            .length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {talent.skills
-                                .slice(
-                                  0,
-                                  4
-                                )
-                                .map(
-                                  (
-                                    skill
-                                  ) => (
-                                    <Badge
-                                      key={
-                                        skill
-                                      }
-                                      variant="outline"
-                                      className="border-gold/25 bg-gold/5 text-gold-dark text-xs font-medium"
-                                    >
-                                      {
-                                        skill
-                                      }
-                                    </Badge>
-                                  )
-                                )}
-
-                              {talent.skills
-                                .length >
-                              4 ? (
-                                <Badge
-                                  variant="outline"
-                                  className="border-muted text-muted-foreground text-xs"
-                                >
-                                  +
-                                  {talent
-                                    .skills
-                                    .length -
-                                    4}
-                                </Badge>
-                              ) : null}
-                            </div>
-                          ) : null}
-
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-3">
-                              <div className="flex items-center gap-0.5">
-                                <Star className="h-3.5 w-3.5 fill-gold text-gold" />
-
-                                <span className="font-semibold text-foreground">
-                                  {talent.rating
-                                    ? talent.rating.toFixed(
-                                        1
-                                      )
-                                    : "—"}
-                                </span>
-
-                                <span className="text-muted-foreground">
-                                  (
-                                  {
-                                    talent.reviews
-                                  }
-                                  )
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <Briefcase className="h-3.5 w-3.5" />
-                                {
-                                  talent.completedProjects
-                                }{" "}
-                                {t("browse.projectsCompleted")}
-                              </div>
-                            </div>
-
-                            {talent.available ? (
-                              <Badge
-                                variant="outline"
-                                className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 text-[10px]"
-                              >
-                                {t("common.available")}
-                              </Badge>
-                            ) : (
-                              <Badge
-                                variant="outline"
-                                className="border-muted text-muted-foreground text-[10px]"
-                              >
-                                {t("browse.busy")}
-                              </Badge>
-                            )}
-                          </div>
-                        </CardContent>
-
-                        <Separator />
-
-                        <CardFooter className="flex items-center justify-between py-4">
-                          <div>
-                            <p className="text-xs text-muted-foreground">
-                              {t("browse.dailyRate")}
-                            </p>
-
-                            <p className="text-lg font-bold text-gold-dark">
-                              {talent.rate !== null
-                                ? formatMoney(
-                                  talent.rate,
-                                  talent.currency,
-                                  language
-                                )
-                                : rateOnRequestLabel(language)}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                navigate(
-                                  `/talent/${talent.id}`
-                                )
-                              }
-                              className="text-gold-dark hover:bg-accent h-9 w-9 p-0"
-                              title={t("browse.viewProfile")} aria-label={t("browse.viewProfile")}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-
-                            <Button
-                              size="sm"
-                              onClick={() =>
-                                navigate(
-                                  `/talent/${talent.id}?contact=1`
-                                )
-                              }
-                              className="h-9 bg-foreground text-background hover:bg-foreground/90 shadow-sm"
-                            >
-                              <Send className="h-3.5 w-3.5 mr-1.5" />
-                              {t("browse.contactAction")}
-                            </Button>
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </motion.div>
-                  )
-                )
-              )}
-            </motion.div>
+            {filteredTalents.length === 0 ? (
+              <EmptyBlock
+                icon={Search}
+                title={t("browse.noResultsTitle")}
+                text={t("browse.noResultsDescription")}
+                action={
+                  <Button onClick={resetFilters} variant="outline" className="rounded-full border-gold/50">
+                    {t("browse.resetFiltersAction")}
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="kx-tilegrid">
+                {filteredTalents.map((talent) => (
+                  <TalentTile
+                    key={talent.id}
+                    talent={{
+                      id: talent.id,
+                      name: `${talent.firstName} ${talent.lastName}`.trim(),
+                      role: talent.title || talent.categoryName,
+                      city: talent.city,
+                      country: talent.country,
+                      rating: talent.rating,
+                      verified: talent.verified,
+                      avatarUrl: talent.avatarUrl,
+                      priceText: talent.rate !== null ? formatMoney(talent.rate, talent.currency, language) : null,
+                    }}
+                    onOpen={() => navigate(`/talent/${talent.id}`)}
+                    favorite={favorites.has(talent.id)}
+                    onToggleFavorite={() => toggleFavorite(talent.id)}
+                    favoriteLabel={favorites.has(talent.id) ? t("browse.favoriteRemove") : t("browse.favoriteAdd")}
+                    priceLabel={rateOnRequestLabel(language)}
+                    perDayLabel={language === "en" ? "/day" : "/jour"}
+                  />
+                ))}
+              </div>
+            )}
 
             {totalPages > 1 ? (
               <motion.div

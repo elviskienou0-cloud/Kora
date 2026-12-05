@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom"
 import {
 Users,
 ClipboardList,
+MessageCircle,
+BarChart3,
+Crown,
 Search,
 Bell,
-ArrowRight,
 UserPlus,
 RefreshCw,
 } from "lucide-react"
@@ -16,14 +18,11 @@ import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { supabase } from "@/lib/supabase"
 
 import { Button } from "@/components/ui/button"
-import {
-Card,
-CardContent,
-CardHeader,
-CardTitle,
-} from "@/components/ui/card"
+
+
 import { Input } from "@/components/ui/input"
 import WeeklyChart from "@/components/WeeklyChart"
+import { EmptyBlock, ListGroup, ListRow, SectionHead, StatStrip, StatusPill, TalentTile } from "@/components/kora/mobile.jsx"
 
 function getTalentName(talent) {
 if (!talent) return "Talent sans nom"
@@ -37,7 +36,7 @@ const fullName = `${talent.first_name || ""} ${
 return fullName || "Talent sans nom"
 }
 
-function getInitials(talent) {
+function _getInitials(talent) {
 const name = getTalentName(talent)
 
 const parts = name
@@ -252,335 +251,146 @@ if (!user || user.role !== "manager") {
 return null
 }
 
-return ( <div className="min-h-full space-y-8 bg-background p-4 md:p-6"> <div> <h1 className="text-3xl font-bold tracking-tight">
-{t("manager.dashboard")}</h1>
+const firstName = (user.name || "").split(" ")[0] || "Manager"
+const pendingRequests = requests.filter((request) => String(request.status || "").toLowerCase() === "pending").length
+const quickActions = [
+  { label: "Ajouter un talent", icon: UserPlus, to: "/manager/talents" },
+  
+  planAccess?.can_manage_requests ? { label: "Demandes", icon: ClipboardList, to: "/manager/requests", badge: pendingRequests } : null,
+  { label: "Messages", icon: MessageCircle, to: "/messages" },
+  planAccess?.can_view_advanced_analytics ? { label: t("manager.analyticsTitle"), icon: BarChart3, to: "/manager/analytics" } : null,
+  { label: "Abonnement", icon: Crown, to: "/manager/subscription" },
+].filter(Boolean)
 
-    <p className="mt-2 text-muted-foreground">
-      {t("manager.manageTalents")}
-    </p>
-    {planAccess?.can_view_advanced_analytics && (
-      <Button className="mt-4" onClick={() => navigate("/manager/analytics")}>
-        {t("manager.analyticsTitle")}
-        <ArrowRight className="ml-2 h-4 w-4" />
-      </Button>
-    )}
-  </div>
+return (
+  <div className="mx-auto w-full max-w-5xl space-y-7 pb-4">
+    <section className="kx-hero">
+      <p className="kx-hero-kicker">Espace Manager</p>
+      <h1 className="kx-hero-title">Bonjour, {firstName}</h1>
+      <p className="kx-hero-text">{t("manager.manageTalents")}</p>
+    </section>
 
-  {error && (
-    <Card className="border-destructive">
-      <CardContent className="p-6">
-        <p className="text-sm text-destructive">
-          {error}
-        </p>
+    {error ? (
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-600 dark:text-red-300">
+        {error}
+        <Button variant="outline" size="sm" className="ml-3 rounded-full" onClick={() => window.location.reload()}>Réessayer</Button>
+      </div>
+    ) : null}
 
-        <Button
-          variant="outline"
-          className="mt-4"
-          onClick={() => window.location.reload()}
-        >
-          Réessayer
-        </Button>
-      </CardContent>
-    </Card>
-  )}
+    <StatStrip
+      items={[
+        { label: t("manager.myTalents"), value: talents.length, icon: Users },
+        ...(planAccess?.can_manage_requests
+          ? [
+              { label: t("manager.activeRequests"), value: activeRequests, icon: ClipboardList },
+              { label: "En attente", value: pendingRequests, icon: Bell },
+            ]
+          : []),
+      ]}
+    />
 
-  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-    <Card>
-      <CardContent className="flex items-center justify-between p-6">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {t("manager.myTalents")}
-          </p>
+    <section>
+      <SectionHead title={t("manager.quickManagement")} />
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-2.5">
+        {quickActions.map(({ label, icon: Icon, to, badge }) => (
+          <button key={to} type="button" onClick={() => navigate(to)} className="kx-quick">
+            <span className="kx-quick-icon"><Icon className="h-5 w-5" />{badge ? <span className="kx-quick-badge">{badge}</span> : null}</span>
+            <span className="kx-quick-label">{label}</span>
+          </button>
+        ))}
+      </div>
+    </section>
 
-          <p className="mt-2 text-3xl font-bold">
-            {talents.length}
-          </p>
+    {planAccess?.can_view_simple_dashboard ? (
+      <section>
+        <WeeklyChart data={weeklyRequests} title={t("manager.requestActivity")} subtitle={t("manager.requestsLast7Days")} />
+      </section>
+    ) : null}
+
+    <section>
+      <SectionHead
+        title={t("manager.myTalents")}
+        hint={t("manager.talentsManaged")}
+        actionLabel="Gérer"
+        onAction={() => navigate("/manager/talents")}
+      />
+      {talents.length > 6 ? (
+        <div className="relative mb-3">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("manager.searchTalent")} className="h-11 rounded-2xl pl-10" />
         </div>
-
-        <div className="rounded-xl bg-accent p-3">
-          <Users className="h-6 w-6 text-foreground" />
-        </div>
-      </CardContent>
-    </Card>
-
-    {planAccess?.can_manage_requests && (
-      <Card>
-        <CardContent className="flex items-center justify-between p-6">
-          <div>
-            <p className="text-sm text-muted-foreground">{t("manager.activeRequests")}</p>
-            <p className="mt-2 text-3xl font-bold">{activeRequests}</p>
-          </div>
-          <div className="rounded-xl bg-accent p-3">
-            <ClipboardList className="h-6 w-6 text-foreground" />
-          </div>
-        </CardContent>
-      </Card>
-    )}
-  </div>
-
-  <div className="grid gap-6 lg:grid-cols-3">
-    {planAccess?.can_view_simple_dashboard && (
-      <div className="lg:col-span-2">
-        <WeeklyChart
-          data={weeklyRequests}
-          title={t("manager.requestActivity")}
-          subtitle={t("manager.requestsLast7Days")}
+      ) : null}
+      {filteredTalents.length === 0 ? (
+        <EmptyBlock
+          icon={UserPlus}
+          title={search ? t("manager.noTalentFound") : t("manager.noTalent")}
+          text={search ? t("manager.noTalentMatch") : t("manager.addTalentHint")}
+          action={!search ? <Button className="rounded-full" onClick={() => navigate("/manager/talents")}>Ajouter un talent</Button> : null}
         />
-      </div>
-    )}
-
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("manager.quickManagement")}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t("manager.quickManagementDescription")}
-        </p>
-      </CardHeader>
-      <CardContent>
-        <Button
-          className="w-full"
-          onClick={() => navigate("/manager/talents")}
-        >
-          {t("manager.editMyTalents")}
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
-      </CardContent>
-    </Card>
-  </div>
-
-  <div className="grid gap-6 lg:grid-cols-3">
-    <Card className="lg:col-span-2">
-      <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>{t("manager.myTalents")}</CardTitle>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("manager.talentsManaged")}
-            </p>
-          </div>
-
-          <Button
-            onClick={() => navigate("/manager/talents")}
-          >
-            {t("manager.manageMyTalents")}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent>
-        <div className="relative mb-6">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-          <Input
-            value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
-            placeholder={t("manager.searchTalent")}
-            className="pl-9"
-          />
-        </div>
-
-        {filteredTalents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-10 text-center">
-            <UserPlus className="mb-4 h-10 w-10 text-muted-foreground" />
-
-            <h3 className="font-semibold">
-              {search
-                ? t("manager.noTalentFound")
-                : t("manager.noTalent")}
-            </h3>
-
-            <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-              {search
-                ? `${t("manager.noTalentMatch")}`
-                : t("manager.addTalentHint")}
-            </p>
-
-            {!search && (
-              <Button
-                className="mt-5"
-                onClick={() =>
-                  navigate("/manager/talents")
-                }
-              >
-                Ajouter un talent
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {filteredTalents.slice(0, 6).map((talent) => (
-              <Card
-                key={talent.id}
-                className="overflow-hidden border-border/80 shadow-sm"
-              >
-                <CardContent className="p-5">
-                  <div className="flex items-center gap-4">
-                    {talent.avatar_url ||
-                    talent.photo_url ? (
-                      <img
-                        src={
-                          talent.avatar_url ||
-                          talent.photo_url
-                        }
-                        alt={getTalentName(talent)}
-                        className="h-14 w-14 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted font-semibold">
-                        {getInitials(talent)}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-semibold">
-                        {getTalentName(talent)}
-                      </h3>
-
-                      <p className="truncate text-sm text-muted-foreground">
-                        {talent.category_name ||
-                          talent.category ||
-                          "Talent"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    className="mt-4 w-full"
-                    onClick={() =>
-                      navigate("/manager/talents")
-                    }
-                  >
-                    {t("manager.manageTalentLabel")}
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-
-    {planAccess?.can_view_notifications && (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>{t("navigation.notifications")}</CardTitle>
-
-          <Bell className="h-5 w-5 text-muted-foreground" />
-        </div>
-      </CardHeader>
-
-      <CardContent>
-        {notifications.length === 0 ? (
-          <div className="py-8 text-center">
-            <Bell className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-
-            <p className="text-sm text-muted-foreground">
-              {t("manager.noNotifications")}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {notifications.map((notification) => (
-              <div
-                key={notification.id}
-                className="rounded-xl border border-border/80 bg-card p-3"
-              >
-                <p className="text-sm">
-                  {getNotificationText(
-                    notification
-                  )}
-                </p>
-
-                {notification.created_at && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {new Date(
-                      notification.created_at
-                    ).toLocaleDateString("fr-FR")}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-    )}
-  </div>
-
-  {planAccess?.can_manage_requests && (
-  <Card>
-    <CardHeader>
-      <div className="flex items-center justify-between">
-        <div>
-          <CardTitle>{t("manager.recentRequests")}</CardTitle>
-
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("manager.recentRequestsDescription")}
-          </p>
-        </div>
-
-        <Button
-          variant="outline"
-          onClick={() =>
-            navigate("/manager/requests")
-          }
-        >
-          {t("manager.viewRequests")}
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
-      </div>
-    </CardHeader>
-
-    <CardContent>
-      {requests.length === 0 ? (
-        <div className="py-8 text-center">
-          <ClipboardList className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-
-          <p className="text-sm text-muted-foreground">
-            {t("manager.noRequests")}
-          </p>
-        </div>
       ) : (
-        <div className="space-y-3">
-          {requests.slice(0, 5).map((request) => (
-            <div
-              key={request.id}
-              className="flex items-center justify-between gap-4 rounded-lg border p-4"
-            >
-              <div className="min-w-0">
-                <p className="font-medium">
-                  Demande #{String(request.id).slice(0, 8)}
-                </p>
-
-                <p className="text-sm text-muted-foreground">
-                  {request.status || t("manager.undefinedStatus")}
-                </p>
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  navigate("/manager/requests")
-                }
-              >
-                {t("manager.open")}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
+        <div className="kx-tilerail">
+          {filteredTalents.slice(0, 8).map((talent) => (
+            <TalentTile
+              key={talent.id}
+              talent={{
+                id: talent.id,
+                name: getTalentName(talent),
+                role: talent.title || talent.category_name || talent.category || "Talent",
+                city: talent.city,
+                rating: talent.rating,
+                verified: talent.verified,
+                avatarUrl: talent.avatar_url || talent.photo_url,
+                priceText: null,
+              }}
+              onOpen={() => navigate(`/talent/${talent.id}`)}
+              priceLabel={talent.status === "published" ? "Publié" : "Brouillon"}
+            />
           ))}
         </div>
       )}
-    </CardContent>
-  </Card>
-  )}
-</div>
+    </section>
 
+    {planAccess?.can_manage_requests ? (
+      <section>
+        <SectionHead title={t("manager.recentRequests")} actionLabel={t("manager.viewRequests")} onAction={() => navigate("/manager/requests")} />
+        {requests.length === 0 ? (
+          <EmptyBlock icon={ClipboardList} title={t("manager.noRequests")} />
+        ) : (
+          <ListGroup>
+            {requests.slice(0, 5).map((request) => (
+              <ListRow
+                key={request.id}
+                leading={<span className="kx-row-icon"><ClipboardList className="h-5 w-5" /></span>}
+                title={request.title || `Demande #${String(request.id).slice(0, 8)}`}
+                meta={request.created_at ? new Date(request.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : undefined}
+                trailing={<StatusPill status={String(request.status || "").toLowerCase()}>{({ pending: "En attente", accepted: "Acceptée", rejected: "Refusée", cancelled: "Annulée", completed: "Terminée" })[String(request.status || "").toLowerCase()] || request.status || t("manager.undefinedStatus")}</StatusPill>}
+                onClick={() => navigate(`/manager/requests/${request.id}`)}
+              />
+            ))}
+          </ListGroup>
+        )}
+      </section>
+    ) : null}
+
+    {planAccess?.can_view_notifications ? (
+      <section>
+        <SectionHead title={t("navigation.notifications")} actionLabel="Tout voir" onAction={() => navigate("/manager/notifications")} />
+        {notifications.length === 0 ? (
+          <EmptyBlock icon={Bell} title={t("manager.noNotifications")} />
+        ) : (
+          <ListGroup>
+            {notifications.map((notification) => (
+              <ListRow
+                key={notification.id}
+                leading={<span className="kx-row-icon"><Bell className="h-5 w-5" /></span>}
+                title={getNotificationText(notification)}
+                meta={notification.created_at ? new Date(notification.created_at).toLocaleDateString("fr-FR") : undefined}
+              />
+            ))}
+          </ListGroup>
+        )}
+      </section>
+    ) : null}
+  </div>
 )
 }

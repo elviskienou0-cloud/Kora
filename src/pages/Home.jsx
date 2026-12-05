@@ -7,26 +7,19 @@ import {
   Briefcase,
   Star,
   TrendingUp,
-  ChevronRight,
   MessageCircle,
-  Heart,
-  Award,
-  MapPin,
-  ArrowRight,
   Hand as HandWaving,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
 import { cn, formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
 import { useKoraStats } from "@/lib/useKoraStats"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
-import { APP_PARAMS } from "@/lib/app-params"
+import { resolveTalentProfileMediaBatch } from "@/lib/talentMedia"
+import { Chip, ChipRow, EmptyBlock, ListGroup, ListRow, SectionHead, StatStrip, StatusPill, TalentTile } from "@/components/kora/mobile.jsx"
+import { FileText, Search, Globe2 } from "lucide-react"
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -82,7 +75,7 @@ export default function Home() {
           .from("talent_profiles")
           .select(`
             id, first_name, last_name, title, bio, daily_rate, show_daily_rate,
-            rating, reviews_count, completed_projects, verified,
+            rating, reviews_count, completed_projects, verified, avatar_url, city,
             categories ( slug, name ),
             countries ( name ),
             talent_profile_skills ( skills ( name ) )
@@ -90,12 +83,13 @@ export default function Home() {
           .eq("status", "published")
           .eq("is_visible", true)
           .order("rating", { ascending: false })
-          .limit(4)
+          .limit(8)
 
         if (error) throw error
+        const withMedia = await resolveTalentProfileMediaBatch(data || [])
         if (!mounted) return
         setRecommended(
-          (data || []).map((t) => ({
+          withMedia.map((t) => ({
             id: t.id,
             name: `${t.first_name} ${t.last_name}`.trim(),
             role: t.title || "",
@@ -109,6 +103,8 @@ export default function Home() {
             skills: (t.talent_profile_skills || []).map((row) => row.skills?.name).filter(Boolean),
             bio: t.bio || "",
             category: t.categories?.slug || "",
+            avatarUrl: t.avatar_url || null,
+            city: t.city || "",
           }))
         )
 
@@ -183,17 +179,6 @@ export default function Home() {
     label: t(statLabelKeys[index] || "landing.statsTalents"),
   }))
 
-  const stats = translatedGlobalStats.slice(0, 3).map((stat, index) => ({
-    ...stat,
-    label: index === 0 ? t("landing.statsTalents") : stat.label,
-    color: [
-      "from-blue-400/20 text-blue-600",
-      "from-emerald-400/20 text-emerald-600",
-      "from-amber-400/20 text-amber-600",
-    ][index],
-    icon: [Users, Briefcase, Star][index],
-  }))
-
   const [activity, setActivity] = useState([])
 
   useEffect(() => {
@@ -226,213 +211,186 @@ export default function Home() {
     return () => { mounted = false }
   }, [isAuthenticated, user?.authId])
 
+  const [categories, setCategories] = useState([])
+  const [myRequests, setMyRequests] = useState([])
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined
+    let mounted = true
+    supabase
+      .from("categories")
+      .select("id, slug, name")
+      .order("name")
+      .then(({ data }) => { if (mounted) setCategories(data || []) })
+    return () => { mounted = false }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    if (!isAuthenticated || user?.role !== "client" || !user?.authId) {
+      setMyRequests([])
+      return undefined
+    }
+    let mounted = true
+    supabase
+      .from("requests")
+      .select("id, title, status, created_at, talent_profiles ( first_name, last_name )")
+      .eq("client_id", user.authId)
+      .order("created_at", { ascending: false })
+      .limit(3)
+      .then(({ data, error }) => {
+        if (!mounted) return
+        if (error) console.warn("Demandes récentes indisponibles :", error.message)
+        setMyRequests(data || [])
+      })
+    return () => { mounted = false }
+  }, [isAuthenticated, user?.authId, user?.role])
+
   if (isLoading || !user) return null
 
 
   const firstName = user.name?.split(" ")[0] || user.name
+  const en = language === "en"
+  const isClient = user.role === "client"
+  const browseHref = isClient ? "/client/browse" : "/categories"
+  const requestStatusLabel = (status) => ({
+    pending: en ? "Pending" : "En attente",
+    accepted: en ? "Accepted" : "Acceptée",
+    rejected: en ? "Declined" : "Refusée",
+    cancelled: en ? "Cancelled" : "Annulée",
+    completed: en ? "Completed" : "Terminée",
+  }[status] || status)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-accent/10 to-background">
+    <div className="mx-auto w-full max-w-5xl space-y-7 pb-4">
+      <motion.section initial="hidden" animate="visible" variants={stagger} className="space-y-3">
+        <motion.div variants={fadeInUp} custom={0} className="kx-hero">
+          <p className="kx-hero-kicker flex items-center gap-1.5">
+            <HandWaving className="h-3.5 w-3.5" aria-hidden="true" />
+            {en ? "Welcome back" : "Bon retour"}
+          </p>
+          <h1 className="kx-hero-title">{en ? `Hello, ${firstName}` : `Bonjour, ${firstName}`}</h1>
+          <p className="kx-hero-text">
+            {isClient ? t("home.clientIntro") : user.role === "manager" ? t("home.managerIntro") : t("home.adminIntro")}
+          </p>
+          <button type="button" className="kx-searchbtn" onClick={() => navigate(browseHref)}>
+            <Search className="h-5 w-5" aria-hidden="true" />
+            {en ? "Search a talent, a skill…" : "Rechercher un talent, un métier…"}
+          </button>
+        </motion.div>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-10">
-        <motion.section initial="hidden" animate="visible" variants={stagger}>
-          <motion.div variants={fadeInUp} custom={0} className="relative rounded-3xl overflow-hidden border border-transparent">
-            <div className="absolute inset-0 gold-gradient opacity-95" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.3),transparent_60%)]" />
-            <div className="relative p-5 sm:p-10 text-primary-foreground">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div>
-                  <div className="inline-flex items-center gap-2 mb-3">
-                    <HandWaving className="h-5 w-5 sm:h-6 sm:w-6 animate-pulse" />
-                    <span className="text-[10px] sm:text-sm font-black uppercase tracking-wider text-current">{t("home.welcomeBack", undefined, { name: APP_PARAMS.name })}</span>
-                  </div>
-                  <h1 className="mb-2 text-2xl font-black leading-tight tracking-tight sm:text-4xl">
-                    {t("home.welcomeUser", undefined, { name: firstName })} 👋
-                  </h1>
-                  <p className="max-w-xl text-sm font-medium leading-relaxed sm:text-base opacity-90">
-                    {user.role === "client"
-                      ? t("home.clientIntro")
-                      : user.role === "manager"
-                      ? t("home.managerIntro")
-                      : t("home.adminIntro")}
-                  </p>
-                </div>
-                <div className="flex w-full shrink-0 sm:w-auto">
-                  <Button size="lg" className="w-full gap-2 font-black sm:w-auto bg-background text-foreground hover:bg-background/90" onClick={() => navigate(user?.role === "client" ? "/client/browse" : "/categories")}>
-                    {language === "en" ? "Explore" : "Explorer"} <ArrowRight className="h-5 w-5" />
-                  </Button>
-                </div>
-              </div>
-              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:grid-cols-4 sm:gap-3">
-                {translatedGlobalStats.slice(0, 4).map((s, index) => {
-                  const Icon = [Users, Briefcase, Star, TrendingUp][index] || Star
-                  return (
-                    <div key={s.label} className="min-w-0 rounded-2xl border p-3 sm:p-4 border-white/25 bg-white/15 backdrop-blur-sm">
-                      <div className="mb-1.5 flex items-center gap-2 opacity-90">
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <p className="min-w-0 text-[9px] font-bold uppercase leading-snug tracking-wide sm:text-xs">{s.label}</p>
-                      </div>
-                      <p className="text-xl font-black tabular-nums sm:text-2xl text-current">{s.value}</p>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </motion.div>
-        </motion.section>
+        {categories.length > 0 ? (
+          <ChipRow label={en ? "Categories" : "Catégories"}>
+            {categories.map((category) => (
+              <Chip
+                key={category.id}
+                onClick={() => navigate(isClient ? `/client/browse?categorie=${category.id}` : `/categories`)}
+              >
+                {category.name}
+              </Chip>
+            ))}
+          </ChipRow>
+        ) : null}
+      </motion.section>
 
-        <motion.section initial="hidden" animate="visible" variants={stagger}>
-          <div className="flex items-end justify-between mb-4 sm:mb-6">
-            <div>
-              <h2 className="text-xl font-black tracking-tight sm:text-2xl">{t("dashboard.title")}</h2>
-              <p className="text-muted-foreground font-medium">{t("home.realtimeStats")}</p>
-            </div>
+      <section>
+        <StatStrip
+          items={[
+            { label: t("landing.statsTalents"), value: translatedGlobalStats[0]?.value ?? "—", icon: Users },
+            { label: t("landing.statsProjects"), value: translatedGlobalStats[1]?.value ?? "—", icon: Briefcase },
+            { label: t("landing.statsCountries"), value: translatedGlobalStats[2]?.value ?? "—", icon: Globe2 },
+          ]}
+        />
+      </section>
+
+      <section>
+        <SectionHead
+          title={t("home.recommendedTalents")}
+          hint={en ? "Hand-picked on KORA" : "La sélection KORA du moment"}
+          actionLabel={en ? "See all" : "Tout voir"}
+          onAction={() => navigate(browseHref)}
+        />
+        {loadingRecommended ? (
+          <div className="kx-tilerail" aria-busy="true">
+            {[0, 1, 2].map((i) => <div key={i} className="kx-tile aspect-[4/6] animate-pulse" />)}
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {stats.map((s, i) => {
-              const Icon = s.icon
+        ) : recommended.length === 0 ? (
+          <EmptyBlock icon={Users} title={t("home.noPublishedTalents")} />
+        ) : (
+          <div className="kx-tilerail">
+            {recommended.map((talent) => (
+              <TalentTile
+                key={talent.id}
+                talent={{
+                  ...talent,
+                  priceText: talent.price !== null ? formatCurrency(talent.price) : null,
+                }}
+                onOpen={() => navigate(`/talent/${talent.id}`)}
+                favorite={favoriteIds.has(talent.id)}
+                onToggleFavorite={isClient ? () => toggleFavorite(talent.id) : undefined}
+                favoriteLabel={favoriteIds.has(talent.id) ? t("browse.favoriteRemove") : t("browse.favoriteAdd")}
+                priceLabel={rateOnRequestLabel(language)}
+                perDayLabel={en ? "/day" : "/jour"}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {isClient ? (
+        <section>
+          <SectionHead
+            title={en ? "Your requests" : "Vos demandes"}
+            actionLabel={myRequests.length ? (en ? "All" : "Toutes") : undefined}
+            onAction={() => navigate("/client/requests")}
+          />
+          {myRequests.length === 0 ? (
+            <EmptyBlock
+              icon={FileText}
+              title={en ? "No request yet" : "Aucune demande pour l'instant"}
+              text={en ? "Find a talent and send a booking request in a few taps." : "Trouvez un talent et envoyez une demande de réservation en quelques gestes."}
+              action={<Button onClick={() => navigate("/client/browse")} className="rounded-full">{en ? "Find a talent" : "Trouver un talent"}</Button>}
+            />
+          ) : (
+            <ListGroup>
+              {myRequests.map((request) => {
+                const talentName = [request.talent_profiles?.first_name, request.talent_profiles?.last_name].filter(Boolean).join(" ")
+                return (
+                  <ListRow
+                    key={request.id}
+                    leading={<span className="kx-row-icon"><FileText className="h-5 w-5" /></span>}
+                    title={request.title || (en ? "Request" : "Demande")}
+                    subtitle={talentName || undefined}
+                    meta={timeAgo(request.created_at, language)}
+                    trailing={<StatusPill status={request.status}>{requestStatusLabel(request.status)}</StatusPill>}
+                    onClick={() => navigate("/client/requests")}
+                  />
+                )
+              })}
+            </ListGroup>
+          )}
+        </section>
+      ) : null}
+
+      <section>
+        <SectionHead title={t("dashboard.recentActivity")} hint={t("home.latestActions")} />
+        {activity.length === 0 ? (
+          <EmptyBlock icon={TrendingUp} title={t("dashboard.noActivity")} />
+        ) : (
+          <ListGroup>
+            {activity.map((a) => {
+              const { Icon, bg, color } = activityIcon(a.action)
               return (
-                <motion.div key={s.label} variants={fadeInUp} custom={i}>
-                  <Card className="h-full group hover:shadow-xl hover:shadow-gold/5 transition-all">
-                    <CardContent className="p-3 sm:p-6">
-                      <div className="mb-2 flex items-start justify-between sm:mb-5">
-                        <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br sm:h-12 sm:w-12 sm:rounded-2xl", s.color)}>
-                          <Icon className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={2} />
-                        </div>
-                      </div>
-                      <p className="mb-0.5 text-xl font-black sm:mb-1 sm:text-3xl">{s.value}</p>
-                      <p className="text-[11px] font-semibold leading-tight text-muted-foreground sm:text-sm">{s.label}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                <ListRow
+                  key={a.id}
+                  leading={<span className={cn("kx-row-icon", bg)}><Icon className={cn("h-5 w-5", color)} /></span>}
+                  title={`${a.action}${a.entity_type ? ` · ${a.entity_type}` : ""}`}
+                  subtitle={timeAgo(a.created_at, language)}
+                />
               )
             })}
-          </div>
-        </motion.section>
-
-        <motion.section initial="hidden" animate="visible" variants={stagger} className="space-y-6">
-          <div className="flex items-end justify-between flex-wrap gap-4">
-            <div>
-              <Badge variant="gold" className="mb-2 px-3 py-1 text-xs font-bold">{t("home.koraSelection")}</Badge>
-              <h2 className="text-xl font-black tracking-tight sm:text-2xl">{t("home.recommendedTalents")}</h2>
-              <p className="text-muted-foreground font-medium">{t("home.recommendedDescription")}</p>
-            </div>
-            <Button variant="outline" className="gap-1.5" onClick={() => navigate(user?.role === "client" ? "/client/browse" : "/categories")}>
-              {language === "en" ? "View all" : "Voir tout"} <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {loadingRecommended ? (
-              <p className="col-span-full text-sm text-muted-foreground">{t("home.loadingRecommended")}</p>
-            ) : recommended.length === 0 ? (
-              <p className="col-span-full text-sm text-muted-foreground">{t("home.noPublishedTalents")}</p>
-            ) : (
-              recommended.map((talent, i) => {
-              return (
-                <motion.div key={talent.id} variants={fadeInUp} custom={i} whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
-                  <Card className="h-full cursor-pointer group" role="link" tabIndex={0} aria-label={language === "en" ? `Open ${talent.name} profile` : `Ouvrir le profil de ${talent.name}`} onClick={() => navigate(`/talent/${talent.id}`)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/talent/${talent.id}`) } }}>
-                    <CardContent className="p-5 space-y-4">
-                      <div className="flex items-start gap-3">
-                        <Avatar className="h-14 w-14 ring-2 ring-gold/30">
-                          <AvatarFallback className="text-base">{talent.avatar}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 mb-0.5">
-                            <p className="font-bold truncate">{talent.name}</p>
-                            {talent.verified && <Award className="h-3.5 w-3.5 text-blue-500 shrink-0" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{talent.country}</p>
-                          <div className="flex items-center gap-1 mt-1">
-                            <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
-                            <span className="text-xs font-bold">{talent.rating}</span>
-                            <span className="text-[10px] text-muted-foreground">({talent.reviews} {t("reviews.reviews")})</span>
-                          </div>
-                        </div>
-                        {user.role === "client" ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className={cn("h-8 w-8 shrink-0 rounded-xl", favoriteIds.has(talent.id) && "text-rose-600")}
-                            disabled={favoritePending.has(talent.id)}
-                            aria-label={favoriteIds.has(talent.id) ? t("browse.favoriteRemove") : t("browse.favoriteAdd")}
-                            title={favoriteIds.has(talent.id) ? t("browse.favoriteRemove") : t("browse.favoriteAdd")}
-                            onClick={(event) => toggleFavorite(talent.id, event)}
-                          >
-                            <Heart className={cn("h-4 w-4", favoriteIds.has(talent.id) && "fill-current")} />
-                          </Button>
-                        ) : null}
-                      </div>
-                      <div>
-                        <p className="font-bold text-sm mb-1.5 line-clamp-1">{talent.role}</p>
-                        <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2rem]">{talent.bio}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {talent.skills.slice(0, 3).map((s) => (
-                          <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
-                        ))}
-                        {talent.skills.length > 3 && <Badge variant="outline" className="text-[10px]">+{talent.skills.length - 3}</Badge>}
-                      </div>
-                      <Separator />
-                      <div className="flex items-center justify-between">
-                        <div>
-                          {talent.price !== null ? (
-                            <>
-                              <p className="text-[10px] text-muted-foreground">{t("home.from")}</p>
-                              <p className="text-lg font-black gold-text-gradient">{formatCurrency(talent.price)}<span className="text-[10px] font-medium text-muted-foreground ml-1">{language === "en" ? "/day" : "/jour"}</span></p>
-                            </>
-                          ) : (
-                            <p className="text-sm font-bold text-muted-foreground">{rateOnRequestLabel(language)}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                          <Briefcase className="h-3.5 w-3.5" /> {talent.completed} {t("home.projectsCompleted")}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )
-              })
-            )}
-          </div>
-        </motion.section>
-
-        <motion.section initial="hidden" animate="visible" variants={stagger}>
-          <div className="grid grid-cols-1">
-            <motion.div variants={fadeInUp} custom={0}>
-              <Card className="h-full overflow-hidden relative">
-                <div className="absolute top-0 left-0 right-0 h-1 gold-gradient" />
-                <CardHeader className="pb-3">
-                  <CardTitle>{t("dashboard.recentActivity")}</CardTitle>
-                  <CardDescription>{t("home.latestActions")}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {activity.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{t("dashboard.noActivity")}</p>
-                  ) : (
-                    activity.map((a) => {
-                      const { Icon, bg, color } = activityIcon(a.action)
-                      return (
-                        <div key={a.id} className="flex items-start gap-3">
-                          <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5", bg)}>
-                            <Icon className={cn("h-4 w-4", color)} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold truncate">
-                              {a.action}{a.entity_type ? ` · ${a.entity_type}` : ""}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground">{timeAgo(a.created_at, language)}</p>
-                          </div>
-                        </div>
-                      )
-                    })
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-        </motion.section>
-      </main>
+          </ListGroup>
+        )}
+      </section>
     </div>
   )
 }
