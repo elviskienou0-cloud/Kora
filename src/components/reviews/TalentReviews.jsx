@@ -35,6 +35,26 @@ export default function TalentReviews({ talentId }) {
   const [hoverRating, setHoverRating] = useState(0)
   const [comment, setComment] = useState("")
   const [saving, setSaving] = useState(false)
+  const [eligibility, setEligibility] = useState(null)
+
+  const loadEligibility = useCallback(async () => {
+    if (!talentId) return
+    if (!clientId) {
+      setEligibility("login")
+      return
+    }
+    const { data, error } = await supabase.rpc("can_review_talent", { p_talent_id: talentId })
+    if (error) {
+      console.warn("Éligibilité avis indisponible :", error.message)
+      setEligibility(null)
+      return
+    }
+    setEligibility(data || null)
+  }, [talentId, clientId])
+
+  useEffect(() => {
+    loadEligibility()
+  }, [loadEligibility])
 
   const loadReviews = useCallback(async () => {
     if (!talentId) return
@@ -100,6 +120,7 @@ export default function TalentReviews({ talentId }) {
       setRating(0)
       setShowForm(false)
       loadReviews()
+      setEligibility("already_reviewed")
     } catch (error) {
       console.error("Erreur création avis :", error)
       toast.error(error?.message || "Impossible d'enregistrer votre avis.")
@@ -121,11 +142,22 @@ export default function TalentReviews({ talentId }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {!showForm && (
-          <Button onClick={() => setShowForm(true)} className="gap-2 gold-gradient text-white">
+        {!showForm && eligibility === "ok" ? (
+          <Button onClick={() => setShowForm(true)} className="gap-2 gold-gradient text-[#17140f]">
             <Star className="h-4 w-4" /> Laisser un avis
           </Button>
-        )}
+        ) : null}
+
+        {!showForm && eligibility && eligibility !== "ok" && eligibility !== "not_client" ? (
+          <p className="flex items-start gap-2 rounded-2xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+            <Star className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
+            {eligibility === "login"
+              ? "Connectez-vous avec un compte client pour laisser un avis après un projet avec ce talent."
+              : eligibility === "already_reviewed"
+                ? "Vous avez déjà publié un avis pour ce talent. Merci !"
+                : "Vous pourrez laisser un avis une fois un projet terminé avec ce talent."}
+          </p>
+        ) : null}
 
         {showForm && (
           <form onSubmit={submit} className="space-y-4 rounded-2xl border border-gold/20 bg-gold/5 p-4">
