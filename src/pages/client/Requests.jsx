@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react"
-import { Eye, Loader2, RefreshCw } from "lucide-react"
-import { Link } from "react-router-dom"
+import { FileText, Loader2, RefreshCw } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { Chip, ChipRow, EmptyBlock, ListGroup, ListRow, Monogram, PageHead, StatusPill } from "@/components/kora/mobile.jsx"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
@@ -46,6 +45,8 @@ export default function ClientRequests() {
   const clientId = user?.authId || user?.id
 
   const [page, setPage] = useState(1)
+  const [statusFilter, setStatusFilter] = useState("all")
+  const navigate = useNavigate()
 
   const {
     data,
@@ -178,191 +179,83 @@ export default function ClientRequests() {
     })
   }
 
+  const filteredRequests = statusFilter === "all"
+    ? enrichedRequests
+    : enrichedRequests.filter((request) => String(request.status || "").toLowerCase() === statusFilter)
+  const filterOptions = ["all", "pending", "accepted", "completed", "rejected"].filter(
+    (key) => key === "all" || STATUS[key]
+  )
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/20 via-background to-background p-4 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-4">
+      <PageHead
+        eyebrow={t("notifications.clientArea")}
+        title={t("requests.title")}
+        subtitle={totalCount === 1 ? t("requests.countOne", undefined, { count: totalCount }) : t("requests.countMany", undefined, { count: totalCount })}
+        actions={
+          <button type="button" className="kx-iconbtn" onClick={refresh} disabled={isFetching} aria-label={t("common.refresh")}>
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+          </button>
+        }
+      />
 
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
-              {t("notifications.clientArea")}
-            </p>
+      <ChipRow label={t("requests.title")}>
+        {filterOptions.map((key) => (
+          <Chip key={key} active={statusFilter === key} onClick={() => setStatusFilter(key)}>
+            {key === "all" ? (language === "en" ? "All" : "Toutes") : t(STATUS[key].labelKey)}
+          </Chip>
+        ))}
+      </ChipRow>
 
-            <h1 className="text-2xl font-black md:text-3xl">
-              {t("requests.title")}
-            </h1>
+      {isError ? (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-600 dark:text-red-300">{t("errors.loading")}</div>
+      ) : null}
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              {totalCount === 1 ? t("requests.countOne", undefined, { count: totalCount }) : t("requests.countMany", undefined, { count: totalCount })}
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            onClick={refresh}
-            disabled={isFetching}
-          >
-            <RefreshCw
-              className={`mr-2 h-4 w-4 ${
-                isFetching ? "animate-spin" : ""
-              }`}
-            />
-
-            {t("common.refresh")}
-          </Button>
+      {isLoading ? (
+        <div className="flex min-h-[40vh] items-center justify-center">
+          <Loader2 className="h-7 w-7 animate-spin text-gold" />
         </div>
+      ) : isError ? null : filteredRequests.length === 0 ? (
+        <EmptyBlock
+          icon={FileText}
+          title={t("requests.noRequests")}
+          action={<Button asChild className="rounded-full"><Link to="/client/browse">{language === "en" ? "Find a talent" : "Trouver un talent"}</Link></Button>}
+        />
+      ) : (
+        <>
+          <ListGroup>
+            {filteredRequests.map((request) => {
+              const statusKey = String(request.status || "").toLowerCase()
+              const status = STATUS[statusKey]
+              const talentName = [request.talent?.first_name, request.talent?.last_name].filter(Boolean).join(" ") || t("talents.talent")
+              const date = request.created_at
+                ? new Date(request.created_at).toLocaleDateString(language === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short" })
+                : "—"
+              return (
+                <ListRow
+                  key={request.id}
+                  leading={<Monogram name={talentName} size={44} />}
+                  title={request.title || t("requests.invitation")}
+                  subtitle={`${talentName}${request.project?.title ? ` · ${request.project.title}` : ""}`}
+                  meta={date}
+                  trailing={<StatusPill status={statusKey}>{status?.labelKey ? t(status.labelKey) : status?.label || t("common.unknown")}</StatusPill>}
+                  onClick={() => navigate(`/talent/${request.talent_id}`)}
+                />
+              )
+            })}
+          </ListGroup>
 
-        {isError && (
-          <Card className="border-red-500/30 bg-red-500/5">
-            <CardContent className="p-4 text-sm text-red-600">
-              {t("errors.loading")}
-            </CardContent>
-          </Card>
-        )}
-
-        {isLoading ? (
-          <div className="flex min-h-[40vh] items-center justify-center">
-            <Loader2 className="h-7 w-7 animate-spin text-gold" />
-          </div>
-        ) : isError ? null : enrichedRequests.length === 0 ? (
-          <Card className="border-dashed border-gold/30">
-            <CardContent className="py-20 text-center text-sm text-muted-foreground">
-              {t("requests.noRequests")}
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {enrichedRequests.map((request) => {
-                const status =
-                  STATUS[
-                    String(request.status || "").toLowerCase()
-                  ] || {
-                    labelKey: null,
-                    className:
-                      "bg-muted text-muted-foreground",
-                  }
-
-                const talentName = [
-                  request.talent?.first_name,
-                  request.talent?.last_name,
-                ]
-                  .filter(Boolean)
-                  .join(" ") || t("talents.talent")
-
-                return (
-                  <Card
-                    key={request.id}
-                    className="border-gold/15"
-                  >
-                    <CardContent className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h2 className="line-clamp-2 font-bold">
-                            {request.title ||
-                              t("requests.invitation")}
-                          </h2>
-
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {request.created_at
-                              ? new Date(
-                                  request.created_at
-                                ).toLocaleDateString(
-                                  language === "en" ? "en-GB" : "fr-FR"
-                                )
-                              : "—"}
-                          </p>
-                        </div>
-
-                        <Badge
-                          variant="outline"
-                          className={status.className}
-                        >
-                          {status.labelKey ? t(status.labelKey) : t("common.unknown")}
-                        </Badge>
-                      </div>
-
-                      <div className="mt-4 space-y-2 text-sm">
-                        <p>
-                          <span className="text-muted-foreground">
-                            {t("requests.project")}:
-                          </span>{" "}
-                          <strong>
-                            {request.project?.title ||
-                              "—"}
-                          </strong>
-                        </p>
-
-                        <p>
-                          <span className="text-muted-foreground">
-                            {t("requests.talent")}:
-                          </span>{" "}
-                          <strong>{talentName}</strong>
-                        </p>
-                      </div>
-
-                      <div className="mt-5 flex justify-end">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          asChild
-                        >
-                          <Link
-                            to={`/talent/${request.talent_id}`}
-                          >
-                            <Eye className="mr-2 h-4 w-4" />
-                            {t("talents.viewProfile")}
-                          </Link>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )
-              })}
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t pt-5">
-                <span className="text-sm text-muted-foreground">
-                  {t("requests.pageOf", undefined, { page, total: totalPages })}
-                </span>
-
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    disabled={page <= 1 || isFetching}
-                    onClick={() =>
-                      setPage((value) =>
-                        Math.max(1, value - 1)
-                      )
-                    }
-                  >
-                    {t("common.previous")}
-                  </Button>
-
-                  <Button
-                    variant="outline"
-                    disabled={
-                      page >= totalPages ||
-                      isFetching
-                    }
-                    onClick={() =>
-                      setPage((value) =>
-                        Math.min(
-                          totalPages,
-                          value + 1
-                        )
-                      )
-                    }
-                  >
-                    {t("common.next")}
-                  </Button>
-                </div>
+          {totalPages > 1 ? (
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-muted-foreground">{t("requests.pageOf", undefined, { page, total: totalPages })}</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="rounded-full" disabled={page <= 1 || isFetching} onClick={() => setPage((value) => Math.max(1, value - 1))}>{t("common.previous")}</Button>
+                <Button variant="outline" size="sm" className="rounded-full" disabled={page >= totalPages || isFetching} onClick={() => setPage((value) => Math.min(totalPages, value + 1))}>{t("common.next")}</Button>
               </div>
-            )}
-          </>
-        )}
-      </div>
+            </div>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

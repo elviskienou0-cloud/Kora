@@ -197,7 +197,7 @@ export default function ManagerSettings() {
 
   return (
     <div className="space-y-6">
-      <div><h1 className="text-2xl font-black">{t("settings.title")}</h1><p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p></div><div className="mt-3"><Link to="/mes-donnees" className="text-sm font-semibold text-gold-dark hover:underline">{t("settings.title")}</Link></div>
+      <div><h1 className="text-2xl font-black">{t("settings.title")}</h1><p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p></div><div className="mt-3"><Link to="/mes-donnees" className="text-sm font-semibold text-gold-dark hover:underline">{t("settings.manageData")}</Link></div>
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <Card className="h-fit"><CardContent className="p-2">
           <div className="space-y-1">

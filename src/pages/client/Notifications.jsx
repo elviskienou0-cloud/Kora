@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import {
+  CheckCheck,
   Bell,
   Check,
   ChevronLeft,
@@ -19,6 +20,7 @@ import { queryClient } from "@/lib/queryClient"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { playNotificationSound } from "@/lib/notificationSound"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
+import { Chip, ChipRow, PageHead } from "@/components/kora/mobile.jsx"
 
 const PAGE_SIZE = 10
 
@@ -166,36 +168,29 @@ export default function ClientNotifications() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/20 via-background to-background p-4 md:p-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{t("notifications.clientArea")}</p>
-            <h1 className="text-2xl font-black tracking-tight md:text-3xl">{t("notifications.title")}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("notifications.description")}
-            </p>
-          </div>
+    <div>
+      <div className="mx-auto max-w-3xl space-y-4">
+        <PageHead
+          eyebrow={t("notifications.clientArea")}
+          title={t("notifications.title")}
+          actions={
+            <>
+              <button type="button" className="kx-iconbtn" onClick={markAllVisibleAsRead} disabled={unreadCountOnPage === 0} aria-label={t("notifications.readAllButton")} title={t("notifications.readAllButton")}>
+                <CheckCheck className="h-4 w-4" />
+              </button>
+              <button type="button" className="kx-iconbtn" onClick={refresh} disabled={refreshing || isFetching} aria-label={t("common.refresh")}>
+                <RefreshCw className={`h-4 w-4 ${refreshing || isFetching ? "animate-spin" : ""}`} />
+              </button>
+            </>
+          }
+        />
 
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant={unreadOnly ? "default" : "outline"}
-              onClick={() => {
-                setUnreadOnly((current) => !current)
-                setPage(1)
-              }}
-            >
-              {unreadOnly ? t("notifications.all") : t("notifications.unread")}
-            </Button>
-            <Button variant="outline" onClick={markAllVisibleAsRead} disabled={unreadCountOnPage === 0}>
-              <Check className="mr-2 h-4 w-4" /> {t("notifications.readAllButton")}
-            </Button>
-            <Button variant="outline" onClick={refresh} disabled={refreshing || isFetching}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${refreshing || isFetching ? "animate-spin" : ""}`} />
-              {t("common.refresh")}
-            </Button>
-          </div>
-        </div>
+        <ChipRow label={t("notifications.title")}>
+          <Chip active={!unreadOnly} onClick={() => { setUnreadOnly(false); setPage(1) }}>{t("notifications.all")}</Chip>
+          <Chip active={unreadOnly} onClick={() => { setUnreadOnly(true); setPage(1) }}>
+            {t("notifications.unread")}{unreadCountOnPage > 0 ? ` · ${unreadCountOnPage}` : ""}
+          </Chip>
+        </ChipRow>
 
         {error ? (
           <Card className="border-destructive/30">
@@ -220,7 +215,7 @@ export default function ClientNotifications() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {notifications.map((notification) => {
               const unread = !notification.is_read && !notification.read_at
 
@@ -229,13 +224,13 @@ export default function ClientNotifications() {
                   key={notification.id}
                   className={
                     unread
-                      ? "border-gold/30 bg-gold/5"
-                      : "border-border/60"
+                      ? "kx-notif is-unread"
+                      : "kx-notif"
                   }
                 >
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-4">
-                      <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="kx-row-icon mt-0.5 shrink-0">
                         <Bell className="h-5 w-5" />
                       </div>
 
@@ -250,23 +245,23 @@ export default function ClientNotifications() {
                           {unread && <Badge className="bg-gold text-primary-foreground">{t("notifications.newLabel")}</Badge>}
                         </div>
 
-                        <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                        <p className="mt-1.5 whitespace-pre-line text-[13.5px] leading-relaxed text-muted-foreground">
                           {notification.message || ""}
                         </p>
 
                         {unread && (
-                          <Button variant="ghost" size="sm" className="mt-3" onClick={() => markRead(notification)}>
-                            <Check className="mr-2 h-4 w-4" /> {t("notifications.markRead")}
+                          <Button variant="ghost" size="sm" className="mt-2 h-8 rounded-full px-3 text-xs" onClick={() => markRead(notification)}>
+                            <Check className="mr-1.5 h-3.5 w-3.5" /> {t("notifications.markRead")}
                           </Button>
                         )}
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="mt-3 text-destructive hover:text-destructive"
+                          className="mt-2 h-8 rounded-full px-3 text-xs text-destructive hover:text-destructive"
                           onClick={() => deleteNotification(notification)}
                           aria-label={language === "en" ? "Delete notification" : "Supprimer la notification"}
                         >
-                          <Trash2 className="mr-2 h-4 w-4" />
+                          <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                           {language === "en" ? "Delete" : "Supprimer"}
                         </Button>
                       </div>

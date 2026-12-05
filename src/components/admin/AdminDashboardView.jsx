@@ -75,7 +75,7 @@ export default function AdminDashboardView({ onNavigate }) {
       <div className="ml-auto flex flex-wrap items-center gap-2"><button type="button" onClick={refresh} disabled={isFetching||analyticsFetching} className="inline-flex h-10 items-center gap-2 rounded-xl border border-admin-border bg-admin-panel px-3 text-xs font-semibold text-admin-ink hover:bg-admin-track disabled:opacity-60"><RefreshCw className={"h-4 w-4 "+(isFetching||analyticsFetching?"animate-spin":"")}/>Actualiser</button><button type="button" onClick={()=>onNavigate?.("payments")} className="h-10 rounded-xl bg-[#D99B16] px-4 text-xs font-bold text-[#17130B] hover:bg-[#c88b0d]">Voir les paiements</button></div>
     </header>
     {(error||analyticsError)&&<div role="alert" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">{error?.message||analyticsError?.message||"Impossible de charger les statistiques."}</div>}
-    <section aria-label="Indicateurs principaux" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <section aria-label="Indicateurs principaux" className="kx-admin-metrics grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-5">
       <MetricCard icon={Users} label="Utilisateurs" value={isLoading?"…":number(totals.users)} note="Tous les comptes"/>
       <MetricCard icon={UserRound} label="Clients" value={isLoading?"…":number(totals.clients)} note="Comptes clients"/>
       <MetricCard icon={UserCog} label="Managers" value={isLoading?"…":number(totals.managers)} note="Comptes managers"/>

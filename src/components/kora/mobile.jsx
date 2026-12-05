@@ -131,7 +131,7 @@ export function Monogram({ name, src, size = 48, className }) {
 /**
  * Vignette portrait d'un talent (grille 2 colonnes sur téléphone).
  */
-export function TalentTile({ talent, onOpen, favorite, onToggleFavorite, favoriteLabel, priceLabel, perDayLabel, className }) {
+export function TalentTile({ talent, onOpen, favorite, onToggleFavorite, favoriteLabel, priceLabel, perDayLabel, footer, className }) {
   const location = [talent.city, talent.country].filter(Boolean).join(", ")
   return (
     <article
@@ -199,6 +199,11 @@ export function TalentTile({ talent, onOpen, favorite, onToggleFavorite, favorit
             <span className="kx-tile-onrequest">{priceLabel}</span>
           )}
         </p>
+        {footer ? (
+          <div className="kx-tile-footer" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+            {footer}
+          </div>
+        ) : null}
       </div>
     </article>
   )

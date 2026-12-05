@@ -25,16 +25,15 @@ import {
   UserRound,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/AuthContext"
 import { resolvePortfolioUrls } from "@/lib/talentPortfolio"
 import { resolveTalentProfileMedia } from "@/lib/talentMedia"
 import TalentRequestButton from "@/components/TalentRequestButton.jsx"
+import { EmptyBlock, ListGroup, ListRow, Monogram, SectionHead, StatStrip, StatusPill } from "@/components/kora/mobile.jsx"
 import ReportButton from "@/components/ReportButton.jsx"
 import TalentReviews from "@/components/reviews/TalentReviews.jsx"
 import { buildTalentShareUrl, copyTalentShareLink, getTalentShareTargets } from "@/lib/talentShare"
@@ -368,182 +367,189 @@ export default function TalentDetail() {
   const published = talent.status === "published" && talent.is_visible
   const initials = getInitials(talentName)
 
+  const hasRate = talent.show_daily_rate && talent.daily_rate !== null && talent.daily_rate !== undefined && talent.daily_rate !== ""
+  const rateText = hasRate ? formatCurrency(talent.daily_rate, talent.currency || "XOF") : "Sur demande"
+  const reviewsCount = Number(talent.reviews_count || 0)
+  const ratingText = reviewsCount > 0 ? Number(talent.rating || 0).toFixed(1) : "—"
+  const isOwnTalent = String(talent.managed_by || "") === String(authUserId || "")
+
+  const shareMenu = showShareMenu ? (
+    <div className="absolute right-0 top-12 z-30 w-64 rounded-2xl border bg-background p-3 shadow-xl space-y-1">
+      <p className="px-2 pb-2 text-xs font-semibold text-muted-foreground">Partager ce profil</p>
+      <button type="button" onClick={() => openShareTarget(shareTargets.whatsapp)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10">WhatsApp</button>
+      <button type="button" onClick={() => openShareTarget(shareTargets.facebook)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10">Facebook</button>
+      <button type="button" onClick={() => openShareTarget(shareTargets.x)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10">X</button>
+      <button type="button" onClick={handleCopyShare} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10">Copier le lien</button>
+      <Separator className="my-1" />
+      <button type="button" onClick={handleNativeShare} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10">Partager avec l'appareil</button>
+    </div>
+  ) : null
+
+  const bookingActions = canBook ? (
+    <>
+      <Button variant="outline" className="h-12 w-12 shrink-0 gap-2 rounded-2xl border-gold/40 p-0 lg:w-auto lg:flex-1 lg:px-4" onClick={handleContact} disabled={contacting} aria-label="Contacter">
+        {contacting ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
+        <span className="hidden lg:inline">{contacting ? "Ouverture…" : "Contacter"}</span>
+      </Button>
+      <div className="min-w-0 flex-1">
+        <TalentRequestButton
+          talentId={talent.id}
+          talentName={talentName}
+          variant="default"
+          label="Réserver"
+          className="h-12 w-full gap-2 rounded-2xl gold-gradient font-bold text-[#17140f]"
+        />
+      </div>
+    </>
+  ) : null
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/30 via-background to-background p-4 pt-24 md:p-8 md:pt-28">
+    <div className={cn("min-h-screen bg-background pt-16 md:pt-24", canBook ? "pb-36 lg:pb-12" : "pb-12")}>
       <LandingHeader />
 
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Talent Detail</p>
-            <h1 className="text-2xl font-black tracking-tight">Profil de {talentName}</h1>
-          </div>
-        </div>
-
-        {!published && (
-          <Card className="border-amber-500/20 bg-amber-500/5"><CardContent className="p-4 text-sm text-amber-700 dark:text-amber-300">Ce profil n’est pas encore publié publiquement. Seul le manager propriétaire ou un administrateur peut actuellement le consulter.</CardContent></Card>
-        )}
-
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="overflow-hidden border-border/60">
-              <div className="relative h-44 sm:h-56 lg:h-64 overflow-hidden bg-gradient-to-br from-gold/30 via-amber-400/20 to-violet-400/20">
-                {talent.cover_url ? (
-                  <img
-                    src={talent.cover_url}
-                    alt={`Couverture de ${talentName}`}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                ) : null}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+      <div className="mx-auto max-w-6xl md:px-6">
+        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative">
+          <div className="relative h-56 overflow-hidden sm:h-72 md:rounded-[28px] bg-[radial-gradient(70%_70%_at_20%_10%,rgb(245_197_66/.55),transparent_70%),linear-gradient(160deg,#2a2216,#0e0c08)]">
+            {talent.cover_url ? (
+              <img src={talent.cover_url} alt={`Couverture de ${talentName}`} className="absolute inset-0 h-full w-full object-cover" loading="eager" fetchPriority="high" decoding="async" />
+            ) : null}
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-black/30" />
+            <div className="absolute inset-x-3 top-3 flex items-center justify-between">
+              <button type="button" onClick={() => navigate(-1)} aria-label="Retour" className="kx-floatbtn"><ArrowLeft className="h-5 w-5" /></button>
+              <div className="relative flex gap-2">
+                <button type="button" onClick={toggleFavorite} aria-label="Ajouter aux favoris" className={cn("kx-floatbtn", liked && "is-on")}><Heart className="h-5 w-5" /></button>
+                <button type="button" onClick={() => setShowShareMenu((value) => !value)} aria-label="Partager" className="kx-floatbtn"><Share2 className="h-5 w-5" /></button>
+                {shareMenu}
               </div>
-              <CardContent className="p-6 pt-0 -mt-12 relative">
-                <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
-                  <Avatar className="h-24 w-24 border-4 border-background shadow-lg shrink-0">
-                    {talent.avatar_url ? (
-                      <img src={talent.avatar_url} alt={talentName} className="h-full w-full object-cover" loading="eager" decoding="async" />
-                    ) : null}
-                    <AvatarFallback className="gold-gradient text-white text-2xl font-black">{initials}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h2 className="text-2xl font-black tracking-tight">{talentName}</h2>
-                      {talent.verified && <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[10px] font-bold"><CheckCircle2 className="h-3 w-3" /> Vérifié KORA</Badge>}
-                    </div>
-                    <p className="text-base font-semibold text-gold-dark mb-2">{talent.title || "Professionnel"}</p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {location}</span>
-                      <span className="flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> {talent.categories?.name || "Catégorie non renseignée"}</span>
-                    </div>
-                  </div>
-                  <div className="flex gap-2 shrink-0 relative">
-                    <Button variant="outline" size="icon" className="rounded-xl" onClick={toggleFavorite} title="Ajouter aux favoris"><Heart className={cn("h-4.5 w-4.5", liked && "fill-red-500 stroke-red-500")} /></Button>
-                    <Button variant="outline" size="icon" className="rounded-xl" onClick={() => setShowShareMenu((value) => !value)} title="Partager"><Share2 className="h-4.5 w-4.5" /></Button>
-                    {String(talent.managed_by || "") !== String(authUserId || "") && (
-                      <ReportButton targetType="talent" targetId={talent.id} redirectPath={`/talent/${id}`} variant="outline" iconOnly className="rounded-xl" />
-                    )}
-                    {showShareMenu && (
-                      <div className="absolute right-0 top-12 z-30 w-64 rounded-2xl border bg-background shadow-xl p-3 space-y-1">
-                        <p className="px-2 pb-2 text-xs font-semibold text-muted-foreground">Partager ce profil</p>
-                        <button type="button" onClick={() => openShareTarget(shareTargets.whatsapp)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-emerald-50 transition-colors">WhatsApp</button>
-                        <button type="button" onClick={() => openShareTarget(shareTargets.facebook)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-blue-50 transition-colors">Facebook</button>
-                        <button type="button" onClick={() => openShareTarget(shareTargets.x)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors">X</button>
-                        <button type="button" onClick={handleCopyShare} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-gold/10 transition-colors">Copier le lien</button>
-                        <Separator className="my-1" />
-                        <button type="button" onClick={handleNativeShare} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors">Partager avec l'appareil</button>
-                      </div>
-                    )}
-                  </div>
+            </div>
+          </div>
+
+          <div className="relative -mt-16 px-4 md:px-8">
+            <div className="flex items-end gap-4">
+              <div className="kx-monogram h-28 w-28 text-3xl" style={{ borderRadius: 30 }}>
+                {talent.avatar_url ? <img src={talent.avatar_url} alt={talentName} loading="eager" decoding="async" /> : initials}
+              </div>
+              {talent.verified ? (
+                <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Vérifié KORA
+                </span>
+              ) : null}
+            </div>
+            <h1 className="mt-3 font-heading text-[30px] font-extrabold leading-tight tracking-tight">{talentName}</h1>
+            <p className="text-base font-bold text-gold-dark">{talent.title || "Professionnel"}</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+              <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {location}</span>
+              <span className="flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> {talent.categories?.name || "Catégorie non renseignée"}</span>
+            </div>
+          </div>
+        </motion.section>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 px-4 md:px-8 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {!published ? (
+              <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 text-sm text-amber-700 dark:text-amber-300">
+                Ce profil n’est pas encore publié publiquement. Seul le manager propriétaire ou un administrateur peut actuellement le consulter.
+              </div>
+            ) : null}
+
+            <StatStrip
+              items={[
+                { label: reviewsCount > 0 ? "Note" : "Aucun avis", value: ratingText, icon: Star },
+                { label: "Avis", value: reviewsCount },
+                { label: "Projets", value: Number(talent.completed_projects || 0) },
+              ]}
+            />
+
+            <section>
+              <SectionHead title="À propos" />
+              <p data-i18n-ignore className="whitespace-pre-line text-[14.5px] leading-relaxed text-muted-foreground">{talent.bio || "Aucune présentation renseignée."}</p>
+            </section>
+
+            <section>
+              <SectionHead title="Compétences" />
+              {skills.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill) => <span key={skill} className="kx-chip">{skill}</span>)}
                 </div>
+              ) : <p className="text-sm text-muted-foreground">Aucune compétence renseignée.</p>}
+            </section>
 
-                <Separator className="my-6" />
+            <ListGroup>
+              <ListRow
+                leading={<span className="kx-row-icon"><CalendarDays className="h-5 w-5" /></span>}
+                title={talent.available ? "Disponible" : "Indisponible"}
+                subtitle={talent.available ? "Accepte de nouvelles missions" : "N'accepte pas de missions pour le moment"}
+                trailing={<StatusPill status={talent.available ? "active" : "draft"}>{talent.available ? "Ouvert" : "Fermé"}</StatusPill>}
+              />
+              <ListRow
+                leading={<Monogram name={manager?.name || "KORA"} size={40} />}
+                title={manager?.name || "Manager KORA"}
+                subtitle={manager ? "Gestionnaire de ce talent" : "Informations du manager indisponibles"}
+                trailing={<UserRound className="h-4 w-4 text-muted-foreground" />}
+              />
+            </ListGroup>
 
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="font-black mb-2">À propos</h3>
-                    <p data-i18n-ignore className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{talent.bio || "Aucune présentation renseignée."}</p>
-                  </div>
-
-                  <div>
-                    <h3 className="font-black mb-3">Compétences</h3>
-                    {skills.length ? <div className="flex flex-wrap gap-2">{skills.map((skill) => <Badge key={skill} variant="secondary" className="px-3 py-1 text-xs font-semibold">{skill}</Badge>)}</div> : <p className="text-sm text-muted-foreground">Aucune compétence renseignée.</p>}
-                  </div>
-
-                  <div>
-                    <h3 className="font-black mb-3">Disponibilité</h3>
-                    <div className="rounded-2xl border border-border/60 p-4 flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-gold/10 flex items-center justify-center"><CalendarDays className="h-5 w-5 text-gold" /></div>
-                      <div>
-                        <p className="font-bold">{talent.available ? "Disponible" : "Indisponible"}</p>
-                        <p className="text-xs text-muted-foreground">{talent.available ? "Le talent accepte de nouvelles missions." : "Le talent n'accepte pas de nouvelles missions pour le moment."}</p>
-                      </div>
-                    </div>
-                  </div>
+            <section>
+              <SectionHead title="Portfolio" hint="Photos, vidéos et liens ajoutés par le manager" />
+              {portfolio.length === 0 ? (
+                <EmptyBlock icon={ImageIcon} title="Aucun élément pour le moment" />
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {portfolio.map((item) => (
+                    <a key={item.id} href={item.url || "#"} target="_blank" rel="noreferrer" className="group relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
+                      {isImage(item) && item.url ? (
+                        <img src={item.url} alt={item.title || talentName} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+                      ) : isVideo(item) && item.url ? (
+                        <video src={item.url} className="h-full w-full bg-black object-cover" controls preload="metadata" />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          {item.type === "link" ? <Link2 className="h-9 w-9 text-gold" /> : item.type === "document" ? <FileText className="h-9 w-9 text-gold" /> : <Video className="h-9 w-9 text-gold" />}
+                        </div>
+                      )}
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-xs font-bold text-white">{item.title || "Portfolio"}</span>
+                    </a>
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/60">
-              <CardHeader><CardTitle className="font-black flex items-center gap-2"><ImageIcon className="h-5 w-5 text-gold" /> Portfolio</CardTitle><CardDescription>Photos, vidéos et liens ajoutés par le Manager.</CardDescription></CardHeader>
-              <CardContent>
-                {portfolio.length === 0 ? (
-                  <div className="py-10 text-center text-sm text-muted-foreground">Aucun élément de portfolio pour le moment.</div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {portfolio.map((item) => (
-                      <a key={item.id} href={item.url || "#"} target="_blank" rel="noreferrer" className="group rounded-2xl border border-border/60 overflow-hidden hover:border-gold/40 transition-colors">
-                        {isImage(item) && item.url ? <img src={item.url} alt={item.title || talentName} className="w-full h-48 object-cover" loading="lazy" decoding="async" /> : isVideo(item) && item.url ? <video src={item.url} className="w-full h-48 object-cover bg-black" controls /> : <div className="h-48 bg-muted/40 flex items-center justify-center">{item.type === "link" ? <Link2 className="h-10 w-10 text-gold" /> : item.type === "document" ? <FileText className="h-10 w-10 text-gold" /> : <Video className="h-10 w-10 text-gold" />}</div>}
-                        <div className="p-4"><p className="font-bold truncate">{item.title || "Portfolio"}</p><p className="text-xs text-muted-foreground mt-1">{item.type === "link" ? "Lien externe" : isVideo(item) ? "Vidéo" : isImage(item) ? "Image" : "Document"}</p></div>
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              )}
+            </section>
 
             <TalentReviews talentId={talent.id} />
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border p-4 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-gold" /> Profil géré et vérifié via KORA.</span>
+              {!isOwnTalent ? <ReportButton targetType="talent" targetId={talent.id} redirectPath={`/talent/${id}`} variant="ghost" className="h-8 rounded-full text-xs" /> : null}
+            </div>
           </div>
 
-          <div className="space-y-6">
-            <Card className="sticky top-20 overflow-hidden border-gold/20 shadow-xl shadow-gold/5">
-              <div className="absolute top-0 left-0 right-0 h-1 gold-gradient" />
-              <CardContent className="p-6 space-y-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <div>
-                    {talent.show_daily_rate && talent.daily_rate !== null && talent.daily_rate !== undefined && talent.daily_rate !== "" ? (
-                      <>
-                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-0.5">Cachet</p>
-                        <p className="text-3xl font-black gold-text-gradient">
-                          {formatCurrency(talent.daily_rate, talent.currency || "XOF")}
-                        </p>
-                      </>
-                    ) : (
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-0.5">Cachet</p>
-                        <p className="text-sm font-semibold text-muted-foreground">Sur demande</p>
-                      </div>
-                    )}
-                  </div>
-                  <Badge className={talent.available ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : "bg-muted text-muted-foreground"}>{talent.available ? "Disponible" : "Indisponible"}</Badge>
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 space-y-4 rounded-[24px] border border-gold/25 bg-card p-5 shadow-xl shadow-gold/5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="kx-eyebrow">Cachet</p>
+                  <p className={cn("font-heading font-extrabold tracking-tight", hasRate ? "text-3xl gold-text-gradient" : "text-lg text-muted-foreground")}>{rateText}</p>
+                  {hasRate ? <p className="text-xs text-muted-foreground">par jour</p> : null}
                 </div>
-                <Separator />
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div><div className="flex items-center justify-center gap-1 mb-1"><Star className="h-4 w-4 text-gold fill-gold" /><span className="font-black">{Number(talent.reviews_count || 0) > 0 ? Number(talent.rating || 0).toFixed(1) : "—"}</span></div><p className="text-[11px] text-muted-foreground">{Number(talent.reviews_count || 0) > 0 ? "Note" : "Aucun avis"}</p></div>
-                  <div><p className="font-black">{Number(talent.reviews_count || 0)}</p><p className="text-[11px] text-muted-foreground">Avis</p></div>
-                  <div><p className="font-black">{Number(talent.completed_projects || 0)}</p><p className="text-[11px] text-muted-foreground">Projets</p></div>
-                </div>
-                {canBook ? (
-                  <div className="grid gap-2">
-                    <Button className="gap-2" onClick={handleContact} disabled={contacting}><MessageCircle className="h-4 w-4" /> {contacting ? "Ouverture…" : "Contacter"}</Button>
-                    <TalentRequestButton talentId={talent.id} talentName={talentName} />
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">Le contact et les demandes de réservation sont réservés aux comptes clients.</p>
-                )}
-              </CardContent>
-            </Card>
-
-
-            <Card className="border-border/60">
-              <CardHeader><CardTitle className="font-black flex items-center gap-2"><UserRound className="h-5 w-5 text-gold" /> Manager</CardTitle><CardDescription>Responsable de ce talent.</CardDescription></CardHeader>
-              <CardContent>
-                {manager ? (
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12"><AvatarFallback className="gold-gradient text-white font-black">{getInitials(manager.name)}</AvatarFallback></Avatar>
-                    <div className="min-w-0"><p className="font-bold truncate">{manager.name || "Manager KORA"}</p><p className="text-xs text-muted-foreground">Gestionnaire KORA</p></div>
-                  </div>
-                ) : <p className="text-sm text-muted-foreground">Informations du manager indisponibles.</p>}
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/60"><CardContent className="p-5 text-sm text-muted-foreground flex gap-3"><ShieldCheck className="h-5 w-5 text-gold shrink-0" /><span>Les informations affichées proviennent directement du profil Talent et de son portfolio enregistré dans Supabase.</span></CardContent></Card>
-          </div>
-        </motion.div>
+                <StatusPill status={talent.available ? "active" : "draft"}>{talent.available ? "Disponible" : "Indisponible"}</StatusPill>
+              </div>
+              {canBook ? <div className="flex flex-col gap-2">{bookingActions}</div> : (
+                <p className="text-xs text-muted-foreground">Le contact et les demandes de réservation sont réservés aux comptes clients.</p>
+              )}
+            </div>
+          </aside>
+        </div>
       </div>
+
+      {canBook ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/15 bg-background/90 px-4 pt-3 backdrop-blur-xl lg:hidden" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}>
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 shrink-0">
+              <p className="font-heading text-[16px] font-extrabold leading-tight">{rateText}</p>
+              <p className="text-[11px] font-semibold text-muted-foreground">{hasRate ? "par jour" : "Cachet"}</p>
+            </div>
+            <div className="flex min-w-0 flex-1 gap-2">{bookingActions}</div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
