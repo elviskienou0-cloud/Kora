@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Flag, Loader2 } from "lucide-react"
+import { Flag, FlagOff, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { supabase } from "@/lib/supabase"
@@ -56,12 +56,37 @@ export default function ReportButton({ targetType, targetId, redirectPath, class
   const [sending, setSending] = useState(false)
 
   const authUserId = user?.authId || user?.id
+  const [alreadyReported, setAlreadyReported] = useState(false)
+
+  useEffect(() => {
+    if (!authUserId || !targetId) {
+      setAlreadyReported(false)
+      return undefined
+    }
+    let mounted = true
+    supabase
+      .from("reports")
+      .select("id")
+      .eq("reporter_id", authUserId)
+      .eq("target_type", targetType)
+      .eq("target_id", targetId)
+      .in("status", ["open", "reviewing"])
+      .limit(1)
+      .then(({ data }) => {
+        if (mounted) setAlreadyReported(Boolean(data?.length))
+      })
+    return () => { mounted = false }
+  }, [authUserId, targetId, targetType])
 
   const openDialog = () => {
     if (!isAuthenticated || !authUserId) {
       if (redirectPath) setReturnTo(redirectPath)
       toast.info(en ? "Sign in to report this profile." : "Connectez-vous pour signaler ce profil.")
       navigate("/login")
+      return
+    }
+    if (alreadyReported) {
+      toast.info(en ? "You already reported this. The KORA team is reviewing it." : "Vous avez déjà signalé ce profil. L'équipe KORA l'examine.")
       return
     }
     setOpen(true)
@@ -89,11 +114,13 @@ export default function ReportButton({ targetType, targetId, redirectPath, class
     setSending(false)
 
     if (error) {
+      if (/déjà signalé/i.test(error.message || "")) setAlreadyReported(true)
       toast.error(error.message || (en ? "The report could not be sent." : "Le signalement n'a pas pu être envoyé."))
       return
     }
 
     toast.success(en ? "Thank you. The KORA team will review this report." : "Merci. L'équipe KORA va examiner ce signalement.")
+    setAlreadyReported(true)
     setOpen(false)
     setReason("")
     setDescription("")
@@ -107,11 +134,11 @@ export default function ReportButton({ targetType, targetId, redirectPath, class
         size={iconOnly ? "icon" : size}
         className={className}
         onClick={openDialog}
-        title={en ? "Report" : "Signaler"}
-        aria-label={en ? "Report this profile" : "Signaler ce profil"}
+        title={alreadyReported ? (en ? "Already reported" : "Déjà signalé") : (en ? "Report" : "Signaler")}
+        aria-label={alreadyReported ? (en ? "Already reported" : "Déjà signalé") : (en ? "Report this profile" : "Signaler ce profil")}
       >
-        <Flag className="h-4 w-4" />
-        {!iconOnly && <span>{en ? "Report" : "Signaler"}</span>}
+        {alreadyReported ? <FlagOff className="h-4 w-4 opacity-60" /> : <Flag className="h-4 w-4" />}
+        {!iconOnly && <span className={alreadyReported ? "opacity-70" : undefined}>{alreadyReported ? (en ? "Reported" : "Signalé") : (en ? "Report" : "Signaler")}</span>}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
