@@ -17,10 +17,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/lib/AuthContext"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { Chip, ChipRow, PageHead } from "@/components/kora/mobile.jsx"
+import NotificationSoundSettings from "@/components/NotificationSoundSettings.jsx"
 import { supabase } from "@/lib/supabase"
 import { queryClient } from "@/lib/queryClient"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
-import { playNotificationSound } from "@/lib/notificationSound"
 
 const PAGE_SIZE = 10
 
@@ -105,13 +105,7 @@ export default function ManagerNotifications() {
           table: "notifications",
           filter: `user_id=eq.${userId}`,
         },
-        (payload) => {
-          const createdAt = payload?.new?.created_at ? new Date(payload.new.created_at).getTime() : 0
-          const isRecent = createdAt > 0 && Date.now() - createdAt < 20_000
-
-          if (payload?.eventType === "INSERT" && payload?.new?.user_id === userId && isRecent) {
-            playNotificationSound()
-          }
+        (_payload) => {
 
           queryClient.invalidateQueries({ queryKey: ["notifications"] })
         }
@@ -226,6 +220,8 @@ export default function ManagerNotifications() {
             {t("notifications.unread")}{unreadCountOnPage > 0 ? ` · ${unreadCountOnPage}` : ""}
           </Chip>
         </ChipRow>
+
+        <NotificationSoundSettings />
 
         {error ? (
           <Card className="border-destructive/30">
