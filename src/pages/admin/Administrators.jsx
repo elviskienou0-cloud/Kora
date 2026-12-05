@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/platform"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import {
@@ -246,7 +247,7 @@ export default function AdminAdministrators() {
         access_expires_at: inviteForm.access_expires_at
           ? new Date(inviteForm.access_expires_at).toISOString()
           : null,
-        redirect_to: `${window.location.origin}/auth/callback`,
+        redirect_to: `${publicOrigin()}/auth/callback`,
       },
     })
 

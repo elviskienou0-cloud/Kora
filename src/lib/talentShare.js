@@ -1,9 +1,11 @@
+import { publicOrigin } from "@/lib/platform"
+
 export function buildTalentShareUrl(talentId) {
   if (!talentId) {
-    return window.location.origin
+    return publicOrigin()
   }
 
-  return `${window.location.origin}/talent/${talentId}`
+  return `${publicOrigin()}/talent/${talentId}`
 }
 
 export async function copyTalentShareLink(url) {

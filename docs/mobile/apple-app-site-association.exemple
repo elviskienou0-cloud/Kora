@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REMPLACER_PAR_TEAM_ID.online.koratalent.app"],
+        "components": [{ "/": "/talent/*" }, { "/": "/messages*" }, { "/": "/auth/*" }, { "/": "/reset-password*" }]
+      }
+    ]
+  }
+}

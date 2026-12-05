@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/platform"
 import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -30,7 +31,7 @@ export default function ForgotPassword() {
     setIsLoading(true)
 
     try {
-      const redirectTo = `${window.location.origin}/reset-password`
+      const redirectTo = `${publicOrigin()}/reset-password`
 
       const { error } = await supabase.auth.resetPasswordForEmail(
         cleanEmail,

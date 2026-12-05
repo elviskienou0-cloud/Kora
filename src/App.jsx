@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 
 import ScrollToTop from "@/components/ScrollToTop.jsx"
+import NativeBridge from "@/components/NativeBridge.jsx"
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
 // =========================
@@ -95,6 +96,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <NativeBridge />
       <MaintenanceGate>
         <CookieConsent />
         <SiteAnalyticsTracker />
