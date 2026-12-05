@@ -1,3 +1,4 @@
+import { countPasswordBreaches, PWNED_PASSWORD_MESSAGE } from "@/lib/pwnedPassword"
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -117,11 +118,12 @@ export default function ClientSettings({ initialTab = "profile" }) {
   const savePassword = async () => {
     const { current, next, confirm } = passwords
     if (!current || !next || !confirm) return toast.error(t("settings.errors.passwordFields"))
-    if (next.length < 8) return toast.error(t("settings.errors.passwordLength"))
+    if (next.length < 12) return toast.error(t("settings.errors.passwordLength"))
     if (next !== confirm) return toast.error(t("settings.errors.passwordMismatch"))
     if (!user?.email) return toast.error(t("settings.errors.emailMissing"))
     setSaving(true)
     try {
+      if ((await countPasswordBreaches(next)) > 0) throw new Error(PWNED_PASSWORD_MESSAGE[language === "en" ? "en" : "fr"])
       const { error: verifyError } = await supabase.auth.signInWithPassword({ email: user.email, password: current })
       if (verifyError) throw new Error(t("settings.errors.oldPassword"))
       const { error } = await supabase.auth.updateUser({ password: next })

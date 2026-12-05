@@ -35,6 +35,7 @@ import { useAuth } from "@/lib/AuthContext"
 import { resolvePortfolioUrls } from "@/lib/talentPortfolio"
 import { resolveTalentProfileMedia } from "@/lib/talentMedia"
 import TalentRequestButton from "@/components/TalentRequestButton.jsx"
+import ReportButton from "@/components/ReportButton.jsx"
 import TalentReviews from "@/components/reviews/TalentReviews.jsx"
 import { buildTalentShareUrl, copyTalentShareLink, getTalentShareTargets } from "@/lib/talentShare"
 
@@ -422,6 +423,9 @@ export default function TalentDetail() {
                   <div className="flex gap-2 shrink-0 relative">
                     <Button variant="outline" size="icon" className="rounded-xl" onClick={toggleFavorite} title="Ajouter aux favoris"><Heart className={cn("h-4.5 w-4.5", liked && "fill-red-500 stroke-red-500")} /></Button>
                     <Button variant="outline" size="icon" className="rounded-xl" onClick={() => setShowShareMenu((value) => !value)} title="Partager"><Share2 className="h-4.5 w-4.5" /></Button>
+                    {String(talent.managed_by || "") !== String(authUserId || "") && (
+                      <ReportButton targetType="talent" targetId={talent.id} redirectPath={`/talent/${id}`} variant="outline" iconOnly className="rounded-xl" />
+                    )}
                     {showShareMenu && (
                       <div className="absolute right-0 top-12 z-30 w-64 rounded-2xl border bg-background shadow-xl p-3 space-y-1">
                         <p className="px-2 pb-2 text-xs font-semibold text-muted-foreground">Partager ce profil</p>

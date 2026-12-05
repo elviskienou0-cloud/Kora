@@ -1,3 +1,4 @@
+import { countPasswordBreaches, PWNED_PASSWORD_MESSAGE } from "@/lib/pwnedPassword"
 import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -98,6 +99,12 @@ export default function ResetPassword() {
     }
 
     setIsLoading(true)
+
+    if ((await countPasswordBreaches(password)) > 0) {
+      setIsLoading(false)
+      toast.error(PWNED_PASSWORD_MESSAGE.fr)
+      return
+    }
 
     try {
       const { error } = await supabase.auth.updateUser({ password })

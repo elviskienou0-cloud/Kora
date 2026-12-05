@@ -38,6 +38,11 @@ export default function AdminMessages() {
         conversations: conversationsCount.count ?? 0,
       })
       setRecent(recentResult.data || [])
+      if ((recentResult.data || []).length > 0) {
+        // Journal d'audit : chaque consultation des messages privés est tracée.
+        const { error: logError } = await supabase.rpc("admin_log_messages_access", { p_message_count: recentResult.data.length })
+        if (logError) console.warn("Journalisation de la consultation impossible :", logError.message)
+      }
     } catch (err) {
       setError(err?.message || "Impossible de charger les messages administratifs.")
     } finally {
