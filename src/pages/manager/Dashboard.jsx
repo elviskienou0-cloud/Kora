@@ -1,3 +1,4 @@
+import { resolveTalentProfileMediaBatch } from "@/lib/talentMedia"
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
@@ -157,7 +158,7 @@ async function loadDashboard() {
 
     if (cancelled) return
 
-    setTalents(talentsResult.data || [])
+    setTalents(await resolveTalentProfileMediaBatch(talentsResult.data || []))
     setRequests(requestsResult.data || [])
     setNotifications(notificationsResult.data || [])
 
