@@ -1,0 +1,434 @@
+/* =====================================================================
+   KORA — système visuel « Nuit dorée » (décembre 2026)
+   Encre chaude, or vif, ivoire. Sombre par défaut, clair en option.
+   Chargé en dernier : il redéfinit les jetons partagés par toutes les
+   pages (client, manager, admin, pages publiques et légales).
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+  /* Ivoire — mode clair */
+  --background: 43 56% 97%;          /* #fbf8f1 */
+  --foreground: 38 21% 7%;           /* #17140f */
+  --card: 0 0% 100%;
+  --card-foreground: 38 21% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 38 21% 7%;
+  --primary: 45 90% 61%;             /* #f5c542 */
+  --primary-foreground: 38 21% 7%;
+  --secondary: 42 40% 92%;
+  --secondary-foreground: 38 21% 12%;
+  --muted: 42 38% 93%;               /* #f3ede0 */
+  --muted-foreground: 37 14% 32%;    /* #5e5647 */
+  --accent: 44 80% 91%;
+  --accent-foreground: 38 21% 9%;
+  --destructive: 0 70% 48%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 41 40% 85%;              /* #e8dfcb */
+  --input: 41 34% 80%;
+  --ring: 43 76% 51%;
+  --gold: 45 90% 61%;
+  --gold-light: 45 100% 77%;         /* #ffe08a */
+  --gold-dark: 43 81% 30%;           /* #8a670f */
+  --sidebar-background: 38 30% 5%;
+  --sidebar-foreground: 42 40% 92%;
+  --sidebar-primary: 45 90% 61%;
+  --sidebar-primary-foreground: 38 21% 7%;
+  --sidebar-accent: 38 18% 12%;
+  --sidebar-accent-foreground: 42 40% 94%;
+  --sidebar-border: 38 18% 14%;
+  --sidebar-ring: 45 90% 61%;
+  --radius: 0.9rem;
+
+  --nd-ink: #0e0c08;
+  --nd-ink-2: #17140f;
+  --nd-ink-3: #221d14;
+  --nd-gold: #f5c542;
+  --nd-gold-2: #e0a526;
+  --nd-gold-soft: #f1d783;
+  --nd-ease: cubic-bezier(.22, 1, .36, 1);
+  --nd-surface-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 18px 40px -28px rgb(60 44 10 / .35);
+  --nd-tabbar-h: 64px;
+
+  --font-heading: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Nuit — mode sombre (par défaut) */
+  --background: 40 27% 4.5%;         /* #0e0c08 */
+  --foreground: 43 40% 92%;          /* #f4efe3 */
+  --card: 38 21% 7.5%;               /* #17140f */
+  --card-foreground: 43 40% 92%;
+  --popover: 38 23% 9%;
+  --popover-foreground: 43 40% 92%;
+  --primary: 45 90% 61%;
+  --primary-foreground: 38 30% 6%;
+  --secondary: 38 19% 11%;           /* #221d14 */
+  --secondary-foreground: 43 40% 90%;
+  --muted: 38 19% 11%;
+  --muted-foreground: 39 15% 65%;    /* #b4aa96 */
+  --accent: 43 45% 14%;
+  --accent-foreground: 45 85% 80%;
+  --destructive: 0 65% 52%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 39 24% 14%;              /* #2b251a */
+  --input: 39 22% 18%;
+  --ring: 45 90% 61%;
+  --gold: 45 90% 61%;
+  --gold-light: 45 100% 77%;
+  --gold-dark: 45 78% 72%;           /* or clair lisible sur encre */
+  --sidebar-background: 40 30% 3.5%;
+  --sidebar-foreground: 43 40% 90%;
+  --sidebar-primary: 45 90% 61%;
+  --sidebar-primary-foreground: 38 30% 6%;
+  --sidebar-accent: 38 20% 10%;
+  --sidebar-accent-foreground: 43 40% 94%;
+  --sidebar-border: 39 24% 11%;
+  --sidebar-ring: 45 90% 61%;
+  --nd-surface-shadow: 0 1px 0 rgb(255 236 180 / .04) inset, 0 24px 50px -30px rgb(0 0 0 / .9);
+}
+
+/* ---------- Base ---------- */
+html, body { background: hsl(var(--background)); }
+body {
+  font-family: var(--font-body);
+  font-feature-settings: "ss01" 1, "cv11" 1;
+  letter-spacing: -.005em;
+}
+h1, h2, h3, h4, .font-display, .font-heading { font-family: var(--font-heading); letter-spacing: -.025em; }
+::selection { background: hsl(var(--gold) / .35); color: hsl(var(--foreground)); }
+
+.gold-gradient {
+  background: linear-gradient(120deg, #ffe08a 0%, #f5c542 45%, #e0a526 100%) !important;
+}
+.gold-text-gradient {
+  background: linear-gradient(100deg, #fff1bf, #f5c542 40%, #e0a526 70%, #f5c542) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* ---------- Espace connecté : fond ---------- */
+.kora-workspace {
+  font-family: var(--font-body);
+  background:
+    radial-gradient(60rem 30rem at 100% -10%, hsl(var(--gold) / .07), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 110%, hsl(var(--gold) / .045), transparent 60%),
+    hsl(var(--background)) !important;
+}
+.dark .kora-workspace {
+  background:
+    radial-gradient(60rem 32rem at 105% -12%, rgb(245 197 66 / .10), transparent 60%),
+    radial-gradient(42rem 28rem at -12% 110%, rgb(184 134 11 / .08), transparent 62%),
+    hsl(var(--background)) !important;
+}
+
+/* ---------- Cartes ---------- */
+.kora-workspace main [data-slot="card"],
+.kora-workspace main .rounded-2xl.border.bg-card,
+.kora-workspace main .bg-card.border {
+  border-radius: 20px;
+  border-color: hsl(var(--border));
+  box-shadow: var(--nd-surface-shadow);
+}
+.dark .kora-workspace main .bg-card.border,
+.dark .kora-workspace main .rounded-2xl.border.bg-card {
+  background-image: linear-gradient(180deg, rgb(255 236 180 / .025), transparent 40%);
+}
+.kora-workspace main .bg-card.border:hover { border-color: hsl(var(--gold) / .22); }
+
+/* ---------- Titres de page ---------- */
+.kora-workspace main h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+.kora-workspace main h2, .kora-workspace main h3 { font-family: var(--font-heading); font-weight: 750; letter-spacing: -.025em; }
+
+/* ---------- Champs ---------- */
+.kora-workspace main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.kora-workspace main select,
+.kora-workspace main textarea,
+.kora-auth input:not([type="checkbox"]):not([type="radio"]), .kora-auth-page input:not([type="checkbox"]):not([type="radio"]),
+.kora-auth textarea, .kora-auth select {
+  border-radius: 14px;
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+.dark .kora-workspace main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark .kora-workspace main select,
+.dark .kora-workspace main textarea,
+.dark .kora-auth input:not([type="checkbox"]):not([type="radio"]),
+.dark .kora-auth textarea, .dark .kora-auth select {
+  background-color: rgb(255 255 255 / .025);
+}
+.kora-workspace main input:focus, .kora-workspace main textarea:focus, .kora-workspace main select:focus,
+.kora-auth input:focus, .kora-auth textarea:focus {
+  border-color: hsl(var(--gold) / .7) !important;
+  box-shadow: 0 0 0 4px hsl(var(--gold) / .14) !important;
+  outline: none;
+}
+
+/* ---------- Onglets ---------- */
+.kora-workspace main [role="tablist"] {
+  border-radius: 999px;
+  background: hsl(var(--muted) / .7);
+  border-color: hsl(var(--border));
+}
+.kora-workspace main [role="tab"] { border-radius: 999px; }
+.kora-workspace main [role="tab"][aria-selected="true"] {
+  background: linear-gradient(120deg, #ffe08a, #f5c542 50%, #e0a526) !important;
+  color: #17140f !important;
+  box-shadow: 0 8px 20px -10px rgb(245 197 66 / .7) !important;
+}
+
+/* ---------- Tableaux ---------- */
+.kora-workspace main thead th {
+  background: hsl(var(--muted) / .55);
+  color: hsl(var(--muted-foreground));
+  letter-spacing: .08em;
+}
+.kora-workspace main tbody tr:hover { background: hsl(var(--gold) / .05); }
+
+/* ---------- Menus / dialogues ---------- */
+[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper] [role="menu"], [data-radix-popper-content-wrapper] [role="listbox"] {
+  border-radius: 22px;
+}
+.dark [role="dialog"], .dark [role="alertdialog"] {
+  background-image: linear-gradient(180deg, rgb(255 236 180 / .03), transparent 30%);
+  border-color: hsl(var(--border));
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+
+/* Barre latérale (ordinateur) : encre, halo or, élément actif en pilule */
+.kora-workspace-sidebar {
+  position: sticky; top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: 26px !important;
+  border: 1px solid rgb(245 197 66 / .12) !important;
+  background:
+    radial-gradient(22rem 16rem at 0% 0%, rgb(245 197 66 / .14), transparent 65%),
+    linear-gradient(180deg, #120f0a, #0b0906) !important;
+  color: #efe7d4 !important;
+  box-shadow: 0 30px 60px -40px rgb(0 0 0 / .9) !important;
+  overflow: hidden;
+  backdrop-filter: none !important;
+}
+.kora-workspace-sidebar-content { color: #efe7d4; }
+.kora-workspace-sidebar-content > div:first-child { border-color: rgb(245 197 66 / .1) !important; }
+.kora-workspace-sidebar-content a > span:not(.sr-only), .kora-workspace-sidebar-content .text-foreground { color: #f4efe3 !important; }
+.kora-workspace-sidebar-content .text-muted-foreground { color: rgb(244 239 227 / .55) !important; }
+.kora-workspace-sidebar-content nav a,
+.kora-workspace-sidebar-content nav button {
+  color: rgb(244 239 227 / .72) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.kora-workspace-sidebar-content nav a:hover,
+.kora-workspace-sidebar-content nav button:hover {
+  color: #fff7df !important;
+  background: rgb(245 197 66 / .08) !important;
+}
+.kora-workspace-sidebar-content nav a[aria-current="page"],
+.kora-workspace-sidebar-content nav a.kora-superadmin-active-nav {
+  color: #17140f !important;
+  background: linear-gradient(120deg, #ffe08a, #f5c542 50%, #e0a526) !important;
+  border-color: transparent !important;
+  box-shadow: 0 12px 26px -12px rgb(245 197 66 / .8) !important;
+  font-weight: 800;
+}
+.kora-workspace-sidebar-content nav a[aria-current="page"] svg { color: #17140f !important; }
+.kora-workspace-sidebar-content p, .kora-workspace-sidebar-content h4 { color: inherit; }
+.kora-workspace-sidebar-content [class*="uppercase"] { color: rgb(245 197 66 / .6) !important; letter-spacing: .16em; }
+
+/* Barre supérieure */
+.kora-workspace-topbar {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 22px !important;
+  margin: 12px 16px 0 !important;
+  background: hsl(var(--card) / .72) !important;
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  box-shadow: 0 16px 40px -30px rgb(0 0 0 / .6) !important;
+}
+.dark .kora-workspace-topbar { background: rgb(23 20 15 / .72) !important; border-color: rgb(245 197 66 / .1) !important; }
+
+/* Tiroir mobile */
+.kora-workspace-mobile-drawer {
+  border-radius: 0 28px 28px 0 !important;
+  border: 1px solid rgb(245 197 66 / .12) !important;
+  background:
+    radial-gradient(20rem 14rem at 0% 0%, rgb(245 197 66 / .14), transparent 65%),
+    linear-gradient(180deg, #120f0a, #0b0906) !important;
+  color: #efe7d4;
+}
+.kora-workspace-mobile-drawer > button[aria-label] { color: #f4efe3; }
+
+/* Barre d'onglets en bas (téléphone) */
+.kora-tabbar {
+  position: fixed; z-index: 35;
+  left: 10px; right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  height: var(--nd-tabbar-h);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  align-items: center;
+  padding: 6px;
+  border-radius: 24px;
+  border: 1px solid rgb(245 197 66 / .14);
+  background: rgb(14 12 8 / .86);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 20px 44px -18px rgb(0 0 0 / .75), 0 1px 0 rgb(255 236 180 / .06) inset;
+}
+html:not(.dark) .kora-tabbar { background: rgb(23 20 15 / .92); }
+.kora-tabbar a, .kora-tabbar button {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 100%;
+  border: 0; background: transparent;
+  border-radius: 18px;
+  color: rgb(244 239 227 / .62);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .01em;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color .25s var(--nd-ease), background .25s var(--nd-ease);
+}
+.kora-tabbar svg { width: 21px; height: 21px; transition: transform .3s var(--nd-ease); }
+.kora-tabbar [aria-current="page"] {
+  color: #17140f;
+  background: linear-gradient(120deg, #ffe08a, #f5c542 50%, #e0a526);
+  box-shadow: 0 10px 22px -10px rgb(245 197 66 / .85);
+}
+.kora-tabbar [aria-current="page"] svg { transform: translateY(-1px); }
+.kora-tabbar .kora-tabbar-badge {
+  position: absolute; top: 6px; right: calc(50% - 18px);
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444; color: #fff;
+  font-size: 9.5px; line-height: 16px; font-weight: 800; text-align: center;
+  box-shadow: 0 0 0 2px #0e0c08;
+}
+@media (max-width: 767px) {
+  .kora-workspace main { padding-bottom: calc(var(--nd-tabbar-h) + 28px + env(safe-area-inset-bottom, 0px)) !important; }
+  .kora-workspace-topbar { margin: 8px 8px 0 !important; border-radius: 20px !important; top: 8px !important; }
+  .kora-workspace main h1 { font-size: clamp(24px, 7vw, 30px); }
+}
+@media (min-width: 768px) { .kora-tabbar { display: none; } }
+
+/* =====================================================================
+   PAGES PUBLIQUES ET D'AUTHENTIFICATION
+   ===================================================================== */
+.kora-auth, .kora-auth-page {
+  min-height: 100svh;
+  background:
+    radial-gradient(50rem 30rem at 85% -10%, rgb(245 197 66 / .16), transparent 60%),
+    radial-gradient(36rem 26rem at -10% 110%, rgb(184 134 11 / .12), transparent 60%),
+    hsl(var(--background)) !important;
+}
+
+/* Boutons dorés : pilule, dégradé de la page d'accueil */
+.kora-workspace main button.bg-gradient-to-r.from-gold-light,
+.kora-auth button.bg-gradient-to-r.from-gold-light,
+.kora-workspace main a.bg-gradient-to-r.from-gold-light {
+  background-image: linear-gradient(120deg, #ffe08a, #f5c542 45%, #e0a526) !important;
+  color: #17140f !important;
+  border-radius: 999px;
+  box-shadow: 0 14px 30px -16px rgb(245 197 66 / .8) !important;
+}
+
+/* Statuts : contrastes lisibles sur encre */
+.dark .text-gold-dark { color: hsl(45 78% 72%) !important; }
+.dark .bg-gold\/10 { background-color: rgb(245 197 66 / .10); }
+.dark .bg-emerald-50, .dark .bg-green-50 { background-color: rgb(16 185 129 / .12) !important; }
+.dark .text-emerald-700, .dark .text-green-700 { color: #6ee7b7 !important; }
+.dark .bg-red-50, .dark .bg-rose-50 { background-color: rgb(239 68 68 / .12) !important; }
+.dark .text-red-700, .dark .text-rose-700, .dark .text-red-600 { color: #fda4af !important; }
+.dark .bg-blue-50, .dark .bg-sky-50 { background-color: rgb(59 130 246 / .12) !important; }
+.dark .text-blue-700, .dark .text-sky-700 { color: #93c5fd !important; }
+.dark .bg-amber-50, .dark .bg-yellow-50 { background-color: rgb(245 197 66 / .10) !important; }
+.dark .text-amber-700, .dark .text-amber-800, .dark .text-yellow-700 { color: #f5d978 !important; }
+.dark .bg-white:not([class*="bg-white/"]) { background-color: hsl(var(--card)) !important; }
+.dark .text-gray-900, .dark .text-slate-900, .dark .text-neutral-900 { color: hsl(var(--foreground)) !important; }
+.dark .text-gray-500, .dark .text-gray-600, .dark .text-gray-700, .dark .text-slate-600, .dark .text-slate-700 { color: hsl(var(--muted-foreground)) !important; }
+.dark .bg-gray-50, .dark .bg-gray-100, .dark .bg-slate-50, .dark .bg-slate-100 { background-color: hsl(var(--muted)) !important; }
+
+/* Barres de défilement */
+* { scrollbar-color: hsl(var(--gold) / .3) transparent; scrollbar-width: thin; }
+
+/* Mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  .kora-tabbar a, .kora-tabbar svg { transition: none !important; }
+}
+
+/* ---------- Correctifs de lisibilité ---------- */
+.kora-workspace-sidebar-content nav a[aria-current="page"] span,
+.kora-workspace-sidebar-content nav a[aria-current="page"] p,
+.kora-workspace-sidebar-content nav a.kora-superadmin-active-nav span { color: #17140f !important; }
+.kora-workspace main [role="tablist"].flex-wrap { border-radius: 22px; }
+@media (max-width: 639px) { .kora-workspace main [role="tablist"].flex-nowrap { border-radius: 999px; } }
+
+/* Catégories : vignettes or et encre au lieu du bleu nuit */
+.kora-category-card-fallback, .kora-landing-category-fallback {
+  background:
+    radial-gradient(10rem 6rem at 80% 0%, rgb(245 197 66 / .22), transparent 70%),
+    linear-gradient(145deg, #f6eed9, #efe3c3) !important;
+  color: #8a670f !important;
+}
+.dark .kora-category-card-fallback, .dark .kora-landing-category-fallback,
+.dark .kora-public-shell .kora-category-card-fallback {
+  background:
+    radial-gradient(10rem 6rem at 80% 0%, rgb(245 197 66 / .20), transparent 70%),
+    linear-gradient(145deg, #1f1a12, #120f0a) !important;
+  color: #f5c542 !important;
+}
+.kora-category-card-media { background: #120f0a !important; }
+html:not(.dark) .kora-category-card-media { background: #f3ede0 !important; }
+.kora-workspace main button[class*="bg-[#D99B16]"] {
+  background: linear-gradient(120deg, #ffe08a, #f5c542 50%, #e0a526) !important;
+  color: #17140f !important;
+  border-radius: 999px !important;
+}
+
+/* Pages de connexion / inscription */
+.kora-auth-page { position: relative; isolation: isolate; }
+.kora-auth-page::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / .5) 1px, transparent 1px);
+  background-size: 3px 3px; opacity: .04;
+}
+.kora-auth-page [class*="rounded-2xl"][class*="border"][class*="bg-card"],
+.kora-auth-page form { border-radius: 26px; }
+.dark .kora-auth-page [class*="rounded-2xl"][class*="border"][class*="bg-card"] {
+  background: rgb(23 20 15 / .78) !important;
+  border-color: rgb(245 197 66 / .16) !important;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / .9), 0 1px 0 rgb(255 236 180 / .05) inset !important;
+}
+.kora-auth-page button[type="submit"] {
+  border-radius: 999px !important;
+  background-image: linear-gradient(120deg, #ffe08a, #f5c542 45%, #e0a526) !important;
+  color: #17140f !important;
+  font-weight: 800;
+  box-shadow: 0 16px 34px -16px rgb(245 197 66 / .85) !important;
+}
+.kora-auth-page input:focus { border-color: rgb(245 197 66 / .7) !important; box-shadow: 0 0 0 4px rgb(245 197 66 / .14) !important; }
+.kora-workspace main [role="tablist"].flex-wrap { background: transparent !important; border: 0 !important; padding: 0 !important; }
+
+/* Logo de l'espace administration */
+.kora-workspace[data-kora-role] .kora-workspace-sidebar-content > div:first-child { border-color: rgb(245 197 66 / .1) !important; }
+.kora-workspace[data-kora-role] .kora-workspace-sidebar-content > div:first-child span { color: #f5c542 !important; }
+.kora-workspace[data-kora-role] .kora-workspace-sidebar-content > div:first-child span span:last-child { color: rgb(244 239 227 / .6) !important; }
+.kora-workspace[data-kora-role="client"] .kora-workspace-sidebar-content > div:first-child span,
+.kora-workspace[data-kora-role="manager"] .kora-workspace-sidebar-content > div:first-child span { color: #f4efe3 !important; }

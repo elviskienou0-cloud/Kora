@@ -12,6 +12,7 @@ import { queryClient } from "@/lib/queryClient.js"
 import { showConsoleSecurityWarning } from "@/lib/consoleSecurityWarning.js"
 import "./index.css"
 import "./styles/workspace-theme.css"
+import "./styles/nuit-doree.css"
 
 showConsoleSecurityWarning()
 

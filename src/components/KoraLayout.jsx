@@ -35,6 +35,7 @@ import {
   WalletCards,
   Megaphone,
   BarChart3,
+  LayoutGrid,
 } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
@@ -44,6 +45,50 @@ import AnnouncementTicker from "@/components/AnnouncementTicker.jsx"
 import ThemeToggle from "@/components/ThemeToggle.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 import "@/styles/superadmin-glass.css"
+
+function getTabItems(role, language, managerPlanAccess) {
+  const en = language === "en"
+  const L = (fr, eng) => (en ? eng : fr)
+  if (role === "client") {
+    return [
+      { label: L("Accueil", "Home"), href: "/home", icon: Home },
+      { label: L("Découvrir", "Discover"), href: "/client/browse", icon: Search },
+      { label: L("Demandes", "Requests"), href: "/client/requests", icon: FileText },
+      { label: L("Messages", "Messages"), href: "/messages", icon: MessageCircle },
+    ]
+  }
+  if (role === "manager") {
+    return [
+      { label: L("Tableau", "Overview"), href: "/manager/dashboard", icon: LayoutDashboard },
+      { label: L("Talents", "Talents"), href: "/manager/talents", icon: Users },
+      managerPlanAccess?.can_manage_requests === false
+        ? { label: L("Formule", "Plan"), href: "/manager/subscription", icon: CreditCard }
+        : { label: L("Demandes", "Requests"), href: "/manager/requests", icon: FileText },
+      { label: L("Messages", "Messages"), href: "/messages", icon: MessageCircle },
+    ]
+  }
+  if (role === "admin" || role === "superadmin") {
+    return [
+      { label: L("Accueil", "Home"), href: role === "superadmin" ? "/superadmin" : "/admin", icon: LayoutDashboard },
+      { label: L("Comptes", "Users"), href: "/admin?view=users", icon: Users },
+      { label: L("Talents", "Talents"), href: "/admin?view=talents", icon: ContactRound },
+      { label: L("Paiements", "Payments"), href: "/admin?view=payments", icon: WalletCards },
+    ]
+  }
+  return []
+}
+
+function isTabActive(href, location) {
+  const [path, query] = href.split("?")
+  if (query) {
+    const view = new URLSearchParams(query).get("view")
+    return location.pathname === path && new URLSearchParams(location.search).get("view") === view
+  }
+  if (path === "/admin" || path === "/superadmin") {
+    return location.pathname === path && !new URLSearchParams(location.search).get("view")
+  }
+  return location.pathname === path || location.pathname.startsWith(`${path}/`)
+}
 
 function getMenuItems(t) {
   return {
@@ -410,7 +455,7 @@ export default function KoraLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const isMobile = useIsMobile()
-  const { t } = useI18n()
+  const { t, language } = useI18n()
 
   const menuItems = getMenuItems(t)
   const roleLabels = getRoleLabels(t)
@@ -574,6 +619,7 @@ export default function KoraLayout() {
     settings: "settings.read",
   }
 
+  const tabItems = getTabItems(role, language, managerPlanAccess)
   const rawMenu = menuItems[role] || menuItems.client
   const roleMenu = role === "manager"
     ? rawMenu.filter((item) => !item.feature || managerPlanAccess?.[item.feature] === true)
@@ -717,9 +763,9 @@ export default function KoraLayout() {
         )}
       </nav>
 
-      {role !== "admin" && role !== "superadmin" && (
+      {role === "manager" && managerPlanAccess?.plan_id !== "BUSINESS" && (
         <div className="p-3 border-t border-sidebar-border">
-          <div className="rounded-xl bg-sidebar-accent/50 p-3 mb-3">
+          <div className="mb-3 rounded-2xl border border-gold/20 bg-[radial-gradient(12rem_8rem_at_100%_0%,rgba(245,197,66,.18),transparent_70%)] p-3">
             <div className="flex items-center gap-2 mb-1">
               <Crown className="h-4 w-4 text-gold" />
 
@@ -732,9 +778,9 @@ export default function KoraLayout() {
               {t("premium.description")}
             </p>
 
-            <button className="w-full py-1.5 rounded-lg gold-gradient text-white text-xs font-medium hover:opacity-90 transition-opacity">
+            <Link to="/manager/subscription" onClick={() => isMobile && setSidebarOpen(false)} className="block w-full rounded-full gold-gradient py-2 text-center text-xs font-extrabold text-[#17140f] transition-opacity hover:opacity-90">
               {t("premium.button")}
-            </button>
+            </Link>
           </div>
         </div>
       )}
@@ -957,11 +1003,6 @@ export default function KoraLayout() {
           {role === "admin" || role === "superadmin" ? (
             <div className="kora-workspace-topbar-inner kora-admin-topbar-inner">
               <div className="kora-admin-breadcrumb">
-                {isMobile && (
-                  <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-2 hover:bg-black/5" aria-label="Ouvrir le menu">
-                    <span className="text-lg">☰</span>
-                  </button>
-                )}
                 <Link to={homeHref} aria-label="Administration, accueil" className="rounded-lg p-2 text-[#17191f] hover:bg-black/5">
                   <Home className="h-[18px] w-[18px]" />
                 </Link>
@@ -1010,12 +1051,11 @@ export default function KoraLayout() {
           ) : (
             <div className="kora-workspace-topbar-inner h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                {isMobile && (
-                  <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Ouvrir le menu">
-                    <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-                  </button>
-                )}
-                <div className="hidden sm:block text-sm font-medium text-muted-foreground shrink-0">KORA</div>
+                <Link to={homeHref} className="flex shrink-0 items-center gap-2 md:hidden" aria-label="KORA, accueil">
+                  <img src={koraLogo} alt="" className="h-8 w-8 rounded-[10px] object-cover ring-1 ring-gold/30" />
+                  <span className="font-display text-[17px] font-extrabold tracking-tight">KORA</span>
+                </Link>
+                <div className="hidden md:block text-xs font-extrabold uppercase tracking-[0.18em] text-gold-dark shrink-0">KORA</div>
                 <AnnouncementTicker />
               </div>
               <div className="flex items-center gap-2">
@@ -1031,10 +1071,29 @@ export default function KoraLayout() {
           )}
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-3 pt-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
+
+      {isMobile && tabItems.length > 0 && (
+        <nav className="kora-tabbar" aria-label="Navigation principale">
+          {tabItems.map((item) => {
+            const Icon = item.icon
+            const active = isTabActive(item.href, location)
+            return (
+              <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined}>
+                <Icon aria-hidden="true" />
+                <span className="max-w-full truncate px-1">{item.label}</span>
+              </Link>
+            )
+          })}
+          <button type="button" onClick={() => setSidebarOpen(true)} aria-expanded={sidebarOpen} aria-label="Plus de pages">
+            <LayoutGrid aria-hidden="true" />
+            <span>{language === "en" ? "More" : "Plus"}</span>
+          </button>
+        </nav>
+      )}
     </div>
   )
 }

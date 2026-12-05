@@ -961,8 +961,8 @@ export default function Messages() {
                             data-i18n-ignore
                             className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm ${
                               mine
-                                ? "rounded-br-md bg-foreground text-background"
-                                : "rounded-bl-md bg-muted text-foreground"
+                                ? "rounded-br-md bg-gradient-to-br from-[#ffe08a] via-[#f5c542] to-[#e0a526] text-[#17140f] shadow-[0_10px_24px_-14px_rgba(245,197,66,.8)]"
+                                : "rounded-bl-md border border-border bg-card text-foreground"
                             }`}
                           >
                             {

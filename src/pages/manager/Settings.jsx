@@ -18,7 +18,7 @@ import { uploadProfileImage } from "@/lib/profileMedia"
 
 const DEFAULT_PREFERENCES = {
   language: "fr",
-theme: "light",
+theme: "dark",
   notifications: { email: true, push: true, marketing: false },
 }
 
@@ -27,7 +27,7 @@ function mergePreferences(value) {
   const n = source.notifications && typeof source.notifications === "object" ? source.notifications : {}
   return {
     language: source.language === "en" ? "en" : "fr",
-theme: ["light", "dark", "auto"].includes(source.theme) ? source.theme : "light",
+theme: ["light", "dark", "auto"].includes(source.theme) ? source.theme : "dark",
     notifications: {
       email: typeof n.email === "boolean" ? n.email : true,
       push: typeof n.push === "boolean" ? n.push : true,
@@ -88,7 +88,8 @@ export default function ManagerSettings() {
         setPreferences(p)
         setPlanAccess(accessData || null)
         setLanguage(p.language)
-        setTheme(p.theme)
+        // Le thème suit le choix fait sur cet appareil (Nuit dorée par défaut) :
+        // on ne réapplique pas un ancien thème enregistré dans le profil.
       } catch (error) {
         if (mounted) toast.error(error?.message || "Impossible de charger votre profil.")
       } finally {
