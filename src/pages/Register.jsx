@@ -1,3 +1,4 @@
+import { countPasswordBreaches, PWNED_PASSWORD_MESSAGE } from "@/lib/pwnedPassword"
 import LandingHeader from "@/components/landing/LandingHeader.jsx"
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
@@ -67,6 +68,12 @@ export default function Register() {
     }
 
     setLoading(true)
+
+    if ((await countPasswordBreaches(form.password)) > 0) {
+      setLoading(false)
+      setError(PWNED_PASSWORD_MESSAGE.fr)
+      return
+    }
 
     try {
       if (pendingPlan) sessionStorage.setItem("kora_pending_subscription_plan", pendingPlan)
