@@ -16,13 +16,13 @@ import {
   Share2,
   CheckCircle2,
   ShieldCheck,
-  Link2,
   Video,
   Image as ImageIcon,
   FileText,
   CalendarDays,
   Loader2,
   UserRound,
+  ExternalLink,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -37,6 +37,39 @@ import { EmptyBlock, ListGroup, ListRow, Monogram, SectionHead, StatStrip, Statu
 import ReportButton from "@/components/ReportButton.jsx"
 import TalentReviews from "@/components/reviews/TalentReviews.jsx"
 import { buildTalentShareUrl, copyTalentShareLink, getTalentShareTargets } from "@/lib/talentShare"
+
+const LINK_APPS = [
+  { test: /youtu\.?be/, name: "YouTube", short: "YT", color: "#ff0033" },
+  { test: /instagram\./, name: "Instagram", short: "IG", color: "#d62976" },
+  { test: /tiktok\./, name: "TikTok", short: "TT", color: "#111111" },
+  { test: /facebook\.|fb\.watch|fb\.com/, name: "Facebook", short: "f", color: "#1877f2" },
+  { test: /spotify\./, name: "Spotify", short: "SP", color: "#1db954" },
+  { test: /soundcloud\./, name: "SoundCloud", short: "SC", color: "#ff5500" },
+  { test: /deezer\./, name: "Deezer", short: "DZ", color: "#a238ff" },
+  { test: /music\.apple|itunes\./, name: "Apple Music", short: "AM", color: "#fa243c" },
+  { test: /boomplay\./, name: "Boomplay", short: "BP", color: "#0a84ff" },
+  { test: /audiomack\./, name: "Audiomack", short: "AU", color: "#ffa200" },
+  { test: /(^|\.)x\.com|twitter\./, name: "X", short: "X", color: "#000000" },
+  { test: /linkedin\./, name: "LinkedIn", short: "in", color: "#0a66c2" },
+  { test: /snapchat\./, name: "Snapchat", short: "SN", color: "#e6c800" },
+  { test: /wa\.me|whatsapp\./, name: "WhatsApp", short: "WA", color: "#25d366" },
+  { test: /behance\./, name: "Behance", short: "Be", color: "#1769ff" },
+  { test: /vimeo\./, name: "Vimeo", short: "V", color: "#1ab7ea" },
+]
+
+function getLinkApp(url) {
+  let host = ""
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "")
+  } catch {
+    host = String(url || "")
+  }
+  const app = LINK_APPS.find((entry) => entry.test.test(host))
+  if (app) return app
+  const label = host.split(".")[0] || "Lien"
+  return { name: label.charAt(0).toUpperCase() + label.slice(1), short: label.slice(0, 2).toUpperCase(), color: "#b8860b" }
+}
+
 
 function formatCurrency(value, currency = "XOF") {
   if (value === null || value === undefined) return "—"
@@ -367,6 +400,8 @@ export default function TalentDetail() {
   const published = talent.status === "published" && talent.is_visible
   const initials = getInitials(talentName)
 
+  const portfolioLinks = portfolio.filter((item) => item.type === "link" && item.url)
+  const portfolioMedia = portfolio.filter((item) => !(item.type === "link" && item.url))
   const hasRate = talent.show_daily_rate && talent.daily_rate !== null && talent.daily_rate !== undefined && talent.daily_rate !== ""
   const rateText = hasRate ? formatCurrency(talent.daily_rate, talent.currency || "XOF") : "Sur demande"
   const reviewsCount = Number(talent.reviews_count || 0)
@@ -494,21 +529,47 @@ export default function TalentDetail() {
               {portfolio.length === 0 ? (
                 <EmptyBlock icon={ImageIcon} title="Aucun élément pour le moment" />
               ) : (
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {portfolio.map((item) => (
-                    <a key={item.id} href={item.url || "#"} target="_blank" rel="noreferrer" className="group relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
-                      {isImage(item) && item.url ? (
-                        <img src={item.url} alt={item.title || talentName} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
-                      ) : isVideo(item) && item.url ? (
-                        <video src={item.url} className="h-full w-full bg-black object-cover" controls preload="metadata" />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          {item.type === "link" ? <Link2 className="h-9 w-9 text-gold" /> : item.type === "document" ? <FileText className="h-9 w-9 text-gold" /> : <Video className="h-9 w-9 text-gold" />}
-                        </div>
-                      )}
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-xs font-bold text-white">{item.title || "Portfolio"}</span>
-                    </a>
-                  ))}
+                <div className="space-y-3">
+                  {portfolioLinks.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {portfolioLinks.map((item) => {
+                        const app = getLinkApp(item.url)
+                        return (
+                          <a
+                            key={item.id}
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-3 text-xs font-bold transition-colors hover:border-gold/50"
+                          >
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white ring-1 ring-white/15" style={{ background: app.color }}>
+                              {app.short}
+                            </span>
+                            <span className="truncate">{item.title && item.title !== "Portfolio" ? item.title : app.name}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                          </a>
+                        )
+                      })}
+                    </div>
+                  ) : null}
+                  {portfolioMedia.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                      {portfolioMedia.map((item) => (
+                        <a key={item.id} href={item.url || "#"} target="_blank" rel="noreferrer" className="group relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
+                          {isImage(item) && item.url ? (
+                            <img src={item.url} alt={item.title || talentName} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+                          ) : isVideo(item) && item.url ? (
+                            <video src={item.url} className="h-full w-full bg-black object-cover" controls preload="metadata" />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              {item.type === "document" ? <FileText className="h-9 w-9 text-gold" /> : <Video className="h-9 w-9 text-gold" />}
+                            </div>
+                          )}
+                          <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-xs font-bold text-white">{item.title || "Portfolio"}</span>
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               )}
             </section>
