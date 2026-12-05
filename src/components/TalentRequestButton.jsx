@@ -25,9 +25,15 @@ const PROJECT_TYPES = [
   { value: "other", key: "other" },
 ]
 
+function localTodayIso() {
+  const now = new Date()
+  const offset = now.getTimezoneOffset() * 60_000
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10)
+}
+
 export default function TalentRequestButton({ talentId, talentName = "ce talent" }) {
   const { user } = useAuth()
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const authUserId = user?.authId || user?.id
   const navigate = useNavigate()
   const location = useLocation()
@@ -80,6 +86,15 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
 
     if (!form.description.trim()) {
       toast.error(t("requestForm.descriptionRequired"))
+      return
+    }
+
+    const today = localTodayIso()
+    if (
+      (form.projectDateStart && form.projectDateStart < today) ||
+      (form.projectDateEnd && form.projectDateEnd < today)
+    ) {
+      toast.error(language === "en" ? "Dates cannot be in the past." : "Les dates ne peuvent pas être dans le passé.")
       return
     }
 
@@ -234,7 +249,7 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
                       <Label htmlFor="request-date-start">{t("requestForm.dateStart")}</Label>
                       <div className="relative">
                         <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input id="request-date-start" type="date" value={form.projectDateStart} onChange={setField("projectDateStart")} className="pl-10" disabled={loading} />
+                        <Input id="request-date-start" type="date" min={localTodayIso()} value={form.projectDateStart} onChange={setField("projectDateStart")} className="pl-10" disabled={loading} />
                       </div>
                     </div>
 
@@ -242,7 +257,7 @@ export default function TalentRequestButton({ talentId, talentName = "ce talent"
                       <Label htmlFor="request-date-end">{t("requestForm.dateEnd")}</Label>
                       <div className="relative">
                         <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input id="request-date-end" type="date" value={form.projectDateEnd} onChange={setField("projectDateEnd")} className="pl-10" disabled={loading} />
+                        <Input id="request-date-end" type="date" min={form.projectDateStart || localTodayIso()} value={form.projectDateEnd} onChange={setField("projectDateEnd")} className="pl-10" disabled={loading} />
                       </div>
                     </div>
 

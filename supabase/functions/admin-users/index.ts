@@ -114,6 +114,7 @@ async function removeUserStorage(adminClient, userId, talentIds = []) {
   removed += await removePrefix(adminClient.storage, "avatars", `${userId}/`)
   removed += await removePrefix(adminClient.storage, "profile-media", `${userId}/`)
   removed += await removePrefix(adminClient.storage, "talent-profile-media", `${userId}/`)
+  removed += await removePrefix(adminClient.storage, "payment-proofs", `${userId}/`)
   for (const talentId of talentIds) {
     removed += await removePrefix(adminClient.storage, "talent-portfolio", `${talentId}/`)
   }
