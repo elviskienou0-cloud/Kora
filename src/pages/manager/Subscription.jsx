@@ -427,7 +427,7 @@ export default function ManagerSubscription() {
               ? t("manager.activePlan")
               : isExpiredFree
                 ? t("manager.trialEnded")
-                : t("manager.useFree")
+                : (language === "en" ? "Included at sign-up only" : "Offert à l'inscription uniquement")
             : isCurrent
               ? (language === "en" ? `Renew ${plan.name}` : `Renouveler ${plan.name}`)
               : isExpired
@@ -471,7 +471,7 @@ export default function ManagerSubscription() {
 
                 <Button
                   className="w-full gap-2"
-                  disabled={(id === "FREE" && (isCurrent || isExpiredFree)) || (id !== "FREE" && !acceptedCgv) || loadingPlan === plan.id}
+                  disabled={id === "FREE" || !acceptedCgv || loadingPlan === plan.id}
                   onClick={() => requestPayment(plan)}
                 >
                   {loadingPlan === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
