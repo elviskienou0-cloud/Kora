@@ -1,14 +1,14 @@
-
-package com.kora.app;
+package online.koratalent.app;
 
 import android.os.Bundle;
-import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WebView.setWebContentsDebuggingEnabled(true);
+        EdgeToEdge.enable(this);
     }
 }

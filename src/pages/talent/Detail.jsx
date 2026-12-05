@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/platform"
 import LandingHeader from "@/components/landing/LandingHeader.jsx"
 // @ts-nocheck
 
@@ -121,8 +122,8 @@ export default function TalentDetail() {
     const fullName = `${talent.first_name || ""} ${talent.last_name || ""}`.trim() || "Talent KORA"
     const title = `${fullName} — Talent KORA`
     const description = (talent.bio || `${talent.title || "Professionnel"} disponible sur KORA.`).replace(/\s+/g, " ").trim().slice(0, 160)
-    const url = `${window.location.origin}/talent/${talent.id}`
-    const image = talent.avatar_url || `${window.location.origin}/favicon.svg`
+    const url = `${publicOrigin()}/talent/${talent.id}`
+    const image = talent.avatar_url || `${publicOrigin()}/favicon.svg`
 
     document.title = title
 
@@ -294,7 +295,7 @@ export default function TalentDetail() {
     }
   }
 
-  const shareUrl = id ? buildTalentShareUrl(id) : window.location.origin
+  const shareUrl = id ? buildTalentShareUrl(id) : publicOrigin()
   const shareTitle = `${talentName} — Talent KORA`
   const shareText = `Découvrez le profil de ${talentName} sur KORA`
   const shareTargets = getTalentShareTargets({ url: shareUrl, title: shareTitle, text: shareText })

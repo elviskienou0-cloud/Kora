@@ -357,3 +357,13 @@
   .kora-superadmin-dashboard .sa-metric-value { font-size: 22px !important; }
   .kora-superadmin-dashboard .sa-metric-note { display: none; }
 }
+
+/* ---------- Applications Android / iOS (Capacitor) ---------- */
+.kora-native body { padding-top: env(safe-area-inset-top, 0px); -webkit-user-select: none; user-select: none; }
+.kora-native input, .kora-native textarea, .kora-native [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+.kora-native body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top, 0px);
+  background: hsl(var(--background)); z-index: 2147483000; pointer-events: none;
+}
+.kora-native .fixed.top-0, .kora-native .sticky.top-0 { top: env(safe-area-inset-top, 0px); }
+.kora-native * { -webkit-tap-highlight-color: transparent; }
