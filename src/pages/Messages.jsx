@@ -1,3 +1,4 @@
+import { useIsUserOnline } from "@/lib/presence"
 import {
   useEffect,
   useMemo,
@@ -14,7 +15,6 @@ import {
   RefreshCw,
   Send,
   User,
-  Wifi,
   WifiOff,
 } from "lucide-react"
 import {
@@ -165,7 +165,7 @@ export default function Messages() {
         : navigator.onLine
     )
 
-  const [realtimeStatus, setRealtimeStatus] =
+  const [_realtimeStatus, setRealtimeStatus] =
     useState("CONNECTING")
 
   const {
@@ -706,6 +706,7 @@ export default function Messages() {
                         }}
                         className="kx-row is-interactive"
                       >
+                        <span className="relative shrink-0">
                         <div className="kx-monogram h-12 w-12 text-base">
                           {conversation.avatar ? (
                             <img
@@ -721,6 +722,8 @@ export default function Messages() {
                             )
                           )}
                         </div>
+                          <PresenceDot userId={conversation.participantId} />
+                        </span>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-3">
@@ -861,27 +864,7 @@ export default function Messages() {
                 {conversationTitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {online ? (
-                  <>
-                    <Wifi className="h-3.5 w-3.5 text-emerald-600" />
-                    {t("clientUi.messaging.online")}
-                  </>
-                ) : (
-                  <>
-                    <WifiOff className="h-3.5 w-3.5 text-amber-600" />
-                    {t("clientUi.messaging.offlineStatus")}
-                  </>
-                )}
-
-                {realtimeStatus ===
-                  "SUBSCRIBED" && (
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {t("clientUi.messaging.realtime")}
-                  </span>
-                )}
-              </div>
+              <PresenceLabel userId={currentConversation?.participantId} />
             </div>
 
             <button
@@ -1110,4 +1093,20 @@ export default function Messages() {
       </div>
     </div>
   )
+}
+
+function PresenceLabel({ userId }) {
+  const isOnline = useIsUserOnline(userId)
+  return (
+    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,.18)]" : "bg-muted-foreground/40"}`} />
+      {isOnline ? "En ligne" : "Hors ligne"}
+    </p>
+  )
+}
+
+function PresenceDot({ userId }) {
+  const isOnline = useIsUserOnline(userId)
+  if (!isOnline) return null
+  return <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" aria-label="En ligne" />
 }

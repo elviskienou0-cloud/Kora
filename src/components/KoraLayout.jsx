@@ -1,3 +1,4 @@
+import { usePresenceTracker } from "@/lib/presence"
 import { useGlobalNotificationAlerts } from "@/hooks/useGlobalNotificationAlerts"
 import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
 import { useEffect, useRef, useState } from "react"
@@ -454,6 +455,7 @@ function getRoleLabels(t) {
 export default function KoraLayout() {
   const { user, logout } = useAuth()
   useGlobalNotificationAlerts(user?.authId)
+  usePresenceTracker(user?.authId)
   const navigate = useNavigate()
   const location = useLocation()
   const isMobile = useIsMobile()
