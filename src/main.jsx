@@ -13,6 +13,7 @@ import { showConsoleSecurityWarning } from "@/lib/consoleSecurityWarning.js"
 import "./index.css"
 import "./styles/workspace-theme.css"
 import "./styles/nuit-doree.css"
+import "./styles/kora-mobile.css"
 
 showConsoleSecurityWarning()
 
