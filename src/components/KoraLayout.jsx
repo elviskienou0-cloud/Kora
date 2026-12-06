@@ -38,6 +38,7 @@ import {
   Megaphone,
   BarChart3,
   LayoutGrid,
+  KeyRound,
 } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
@@ -393,6 +394,13 @@ function getMenuItems(t) {
         section: "Administration",
         superAdminOnly: true,
       },
+      {
+        label: "Sécurité du compte",
+        href: "/admin/securite",
+        icon: KeyRound,
+        view: "securite",
+        section: "Administration",
+      },
     ],
   }
 }
@@ -421,6 +429,7 @@ const SUPERADMIN_NAV_GROUPS = [
     { label: "Administrateurs", href: "/admin?view=administrators", icon: UserCog, view: "administrators" },
     { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
     { label: "Paramètres globaux", href: "/admin?view=settings", icon: Settings, view: "settings" },
+    { label: "Sécurité du compte", href: "/admin/securite", icon: KeyRound, view: "securite" },
   ]},
   { label: "Système", icon: ScrollText, items: [
     { label: "Journaux et audit", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
@@ -707,7 +716,9 @@ export default function KoraLayout() {
                 <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{group.label}</p>
                 {group.items.map((item) => {
                   const ItemIcon = item.icon
-                  const active = item.view === "dashboard"
+                  const active = item.view === "securite"
+                    ? location.pathname === "/admin/securite"
+                    : item.view === "dashboard"
                     ? location.pathname === "/superadmin" || (location.pathname === "/admin" && !location.search)
                     : location.pathname === "/admin" && new URLSearchParams(location.search).get("view") === item.view
                   return (
@@ -737,7 +748,9 @@ export default function KoraLayout() {
               return <section key={section} className="space-y-1">
                 <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{section}</p>
                 {sectionItems.map((item) => {
-                  const active = (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
+                  const active = item.view === "securite"
+                    ? location.pathname === "/admin/securite"
+                    : location.pathname === "/admin" && (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
                   return <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setSidebarOpen(false)} className={cn(
                     "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active ? "kora-admin-active-nav" : "text-white/85 hover:bg-white/10 hover:text-white"
