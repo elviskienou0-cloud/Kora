@@ -165,7 +165,7 @@ export default function AdminAssociateDashboard() {
                     messages: "messages",
                     moderation: "moderation",
                   }
-                  if (map[view]) navigate(`/admin?view=${map[view]}`)
+                  if (map[view]) navigate(`/lesid-01?view=${map[view]}`)
                 }}
                 className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4 text-left transition hover:border-gold/40 hover:bg-accent"
               >

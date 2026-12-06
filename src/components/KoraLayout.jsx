@@ -72,10 +72,10 @@ function getTabItems(role, language, managerPlanAccess) {
   }
   if (role === "admin" || role === "superadmin") {
     return [
-      { label: L("Accueil", "Home"), href: role === "superadmin" ? "/superadmin" : "/admin", icon: LayoutDashboard },
-      { label: L("Comptes", "Users"), href: "/admin?view=users", icon: Users },
-      { label: L("Talents", "Talents"), href: "/admin?view=talents", icon: ContactRound },
-      { label: L("Paiements", "Payments"), href: "/admin?view=payments", icon: WalletCards },
+      { label: L("Accueil", "Home"), href: role === "superadmin" ? "/lesid-01/ceo" : "/lesid-01", icon: LayoutDashboard },
+      { label: L("Comptes", "Users"), href: "/lesid-01?view=users", icon: Users },
+      { label: L("Talents", "Talents"), href: "/lesid-01?view=talents", icon: ContactRound },
+      { label: L("Paiements", "Payments"), href: "/lesid-01?view=payments", icon: WalletCards },
     ]
   }
   return []
@@ -87,7 +87,7 @@ function isTabActive(href, location) {
     const view = new URLSearchParams(query).get("view")
     return location.pathname === path && new URLSearchParams(location.search).get("view") === view
   }
-  if (path === "/admin" || path === "/superadmin") {
+  if (path === "/lesid-01" || path === "/lesid-01/ceo") {
     return location.pathname === path && !new URLSearchParams(location.search).get("view")
   }
   return location.pathname === path || location.pathname.startsWith(`${path}/`)
@@ -205,77 +205,77 @@ function getMenuItems(t) {
     superadmin: [
       {
         label: "Dashboard CEO",
-        href: "/superadmin",
+        href: "/lesid-01/ceo",
         icon: Crown,
       },
       {
         label: "Administrateurs",
-        href: "/admin?view=administrators",
+        href: "/lesid-01?view=administrators",
         icon: UserCog,
       },
       {
         label: "Utilisateurs",
-        href: "/admin?view=users",
+        href: "/lesid-01?view=users",
         icon: Users,
       },
       {
         label: "Managers",
-        href: "/admin?view=managers",
+        href: "/lesid-01?view=managers",
         icon: UserCheck,
       },
       {
         label: "Clients",
-        href: "/admin?view=clients",
+        href: "/lesid-01?view=clients",
         icon: Users,
       },
       {
         label: "Talents",
-        href: "/admin?view=talents",
+        href: "/lesid-01?view=talents",
         icon: ContactRound,
       },
       {
         label: "Demandes",
-        href: "/admin?view=requests",
+        href: "/lesid-01?view=requests",
         icon: ClipboardList,
       },
       {
         label: "Messages",
-        href: "/admin?view=messages",
+        href: "/lesid-01?view=messages",
         icon: MessageCircle,
       },
       {
         label: "Projets",
-        href: "/admin?view=projects",
+        href: "/lesid-01?view=projects",
         icon: BriefcaseBusiness,
       },
       {
         label: "Paiements",
-        href: "/admin?view=payments",
+        href: "/lesid-01?view=payments",
         icon: WalletCards,
       },
       {
         label: "Abonnements",
-        href: "/admin?view=subscriptions",
+        href: "/lesid-01?view=subscriptions",
         icon: CreditCard,
       },
       {
         label: "Annonces",
-        href: "/admin?view=announcements",
+        href: "/lesid-01?view=announcements",
         icon: Megaphone,
       },
       {
         label: "Modération",
-        href: "/admin?view=moderation",
+        href: "/lesid-01?view=moderation",
         icon: ShieldCheck,
       },
       {
         label: "Logs",
-        href: "/admin?view=logs",
+        href: "/lesid-01?view=logs",
         icon: ScrollText,
       },
       {
         label: "Paramètres",
-        href: "/admin?view=settings",
+        href: "/lesid-01?view=settings",
         icon: Settings,
       },
     ],
@@ -283,112 +283,112 @@ function getMenuItems(t) {
     admin: [
       {
         label: "Vue d’ensemble",
-        href: "/admin",
+        href: "/lesid-01",
         icon: LayoutDashboard,
         view: "dashboard",
         section: "Pilotage",
       },
       {
         label: "Audience",
-        href: "/admin?view=audience",
+        href: "/lesid-01?view=audience",
         icon: BarChart3,
         view: "audience",
         section: "Pilotage",
       },
       {
         label: "Utilisateurs",
-        href: "/admin?view=users",
+        href: "/lesid-01?view=users",
         icon: Users,
         view: "users",
         section: "Gestion",
       },
       {
         label: "Managers",
-        href: "/admin?view=managers",
+        href: "/lesid-01?view=managers",
         icon: UserCog,
         view: "managers",
         section: "Gestion",
       },
       {
         label: "Clients",
-        href: "/admin?view=clients",
+        href: "/lesid-01?view=clients",
         icon: UserCheck,
         view: "clients",
         section: "Gestion",
       },
       {
         label: "Talents",
-        href: "/admin?view=talents",
+        href: "/lesid-01?view=talents",
         icon: ContactRound,
         view: "talents",
         section: "Gestion",
       },
       {
         label: "Projets",
-        href: "/admin?view=projects",
+        href: "/lesid-01?view=projects",
         icon: BriefcaseBusiness,
         view: "projects",
         section: "Gestion",
       },
       {
         label: "Demandes",
-        href: "/admin?view=requests",
+        href: "/lesid-01?view=requests",
         icon: ClipboardList,
         view: "requests",
         section: "Gestion",
       },
       {
         label: "Messages",
-        href: "/admin?view=messages",
+        href: "/lesid-01?view=messages",
         icon: MessageCircle,
         view: "messages",
         section: "Gestion",
       },
       {
         label: "Paiements",
-        href: "/admin?view=payments",
+        href: "/lesid-01?view=payments",
         icon: WalletCards,
         view: "payments",
         section: "Finances",
       },
       {
         label: "Abonnements",
-        href: "/admin?view=subscriptions",
+        href: "/lesid-01?view=subscriptions",
         icon: CreditCard,
         view: "subscriptions",
         section: "Finances",
       },
       {
         label: "Modération",
-        href: "/admin?view=moderation",
+        href: "/lesid-01?view=moderation",
         icon: ShieldCheck,
         view: "moderation",
         section: "Administration",
       },
       {
         label: "Annonces",
-        href: "/admin?view=announcements",
+        href: "/lesid-01?view=announcements",
         icon: Megaphone,
         view: "announcements",
         section: "Administration",
       },
       {
         label: "Journaux",
-        href: "/admin?view=logs",
+        href: "/lesid-01?view=logs",
         icon: ScrollText,
         view: "logs",
         section: "Administration",
       },
       {
         label: "Paramètres",
-        href: "/admin?view=settings",
+        href: "/lesid-01?view=settings",
         icon: Settings,
         view: "settings",
         section: "Administration",
       },
       {
         label: "Administrateurs",
-        href: "/admin?view=administrators",
+        href: "/lesid-01?view=administrators",
         icon: UserCog,
         view: "administrators",
         section: "Administration",
@@ -396,7 +396,7 @@ function getMenuItems(t) {
       },
       {
         label: "Sécurité du compte",
-        href: "/admin/securite",
+        href: "/lesid-01/securite",
         icon: KeyRound,
         view: "securite",
         section: "Administration",
@@ -408,31 +408,31 @@ function getMenuItems(t) {
 
 const SUPERADMIN_NAV_GROUPS = [
   { label: "Pilotage", icon: LayoutDashboard, items: [
-    { label: "Vue d’ensemble", href: "/superadmin", icon: LayoutDashboard, view: "dashboard" },
-    { label: "Analytics et audience", href: "/admin?view=audience", icon: BarChart3, view: "audience" },
+    { label: "Vue d’ensemble", href: "/lesid-01/ceo", icon: LayoutDashboard, view: "dashboard" },
+    { label: "Analytics et audience", href: "/lesid-01?view=audience", icon: BarChart3, view: "audience" },
   ]},
   { label: "Gestion", icon: Users, items: [
-    { label: "Utilisateurs", href: "/admin?view=users", icon: Users, view: "users" },
-    { label: "Talents", href: "/admin?view=talents", icon: ContactRound, view: "talents" },
-    { label: "Projets", href: "/admin?view=projects", icon: BriefcaseBusiness, view: "projects" },
-    { label: "Demandes", href: "/admin?view=requests", icon: ClipboardList, view: "requests" },
+    { label: "Utilisateurs", href: "/lesid-01?view=users", icon: Users, view: "users" },
+    { label: "Talents", href: "/lesid-01?view=talents", icon: ContactRound, view: "talents" },
+    { label: "Projets", href: "/lesid-01?view=projects", icon: BriefcaseBusiness, view: "projects" },
+    { label: "Demandes", href: "/lesid-01?view=requests", icon: ClipboardList, view: "requests" },
   ]},
   { label: "Support et modération", icon: ShieldCheck, items: [
-    { label: "Messages", href: "/admin?view=messages", icon: MessageCircle, view: "messages" },
-    { label: "Signalements", href: "/admin?view=moderation", icon: ShieldCheck, view: "moderation" },
+    { label: "Messages", href: "/lesid-01?view=messages", icon: MessageCircle, view: "messages" },
+    { label: "Signalements", href: "/lesid-01?view=moderation", icon: ShieldCheck, view: "moderation" },
   ]},
   { label: "Finances", icon: WalletCards, items: [
-    { label: "Paiements", href: "/admin?view=payments", icon: WalletCards, view: "payments" },
-    { label: "Abonnements", href: "/admin?view=subscriptions", icon: CreditCard, view: "subscriptions" },
+    { label: "Paiements", href: "/lesid-01?view=payments", icon: WalletCards, view: "payments" },
+    { label: "Abonnements", href: "/lesid-01?view=subscriptions", icon: CreditCard, view: "subscriptions" },
   ]},
   { label: "Administration", icon: UserCog, items: [
-    { label: "Administrateurs", href: "/admin?view=administrators", icon: UserCog, view: "administrators" },
-    { label: "Annonces", href: "/admin?view=announcements", icon: Megaphone, view: "announcements" },
-    { label: "Paramètres globaux", href: "/admin?view=settings", icon: Settings, view: "settings" },
-    { label: "Sécurité du compte", href: "/admin/securite", icon: KeyRound, view: "securite" },
+    { label: "Administrateurs", href: "/lesid-01?view=administrators", icon: UserCog, view: "administrators" },
+    { label: "Annonces", href: "/lesid-01?view=announcements", icon: Megaphone, view: "announcements" },
+    { label: "Paramètres globaux", href: "/lesid-01?view=settings", icon: Settings, view: "settings" },
+    { label: "Sécurité du compte", href: "/lesid-01/securite", icon: KeyRound, view: "securite" },
   ]},
   { label: "Système", icon: ScrollText, items: [
-    { label: "Journaux et audit", href: "/admin?view=logs", icon: ScrollText, view: "logs" },
+    { label: "Journaux et audit", href: "/lesid-01?view=logs", icon: ScrollText, view: "logs" },
   ]},
 ]
 
@@ -662,9 +662,9 @@ export default function KoraLayout() {
 
   const homeHref =
     role === "superadmin"
-      ? "/superadmin"
+      ? "/lesid-01/ceo"
       : role === "admin"
-        ? "/admin"
+        ? "/lesid-01"
         : role === "manager"
           ? "/manager/dashboard"
           : "/home"
@@ -717,10 +717,10 @@ export default function KoraLayout() {
                 {group.items.map((item) => {
                   const ItemIcon = item.icon
                   const active = item.view === "securite"
-                    ? location.pathname === "/admin/securite"
+                    ? location.pathname === "/lesid-01/securite"
                     : item.view === "dashboard"
-                    ? location.pathname === "/superadmin" || (location.pathname === "/admin" && !location.search)
-                    : location.pathname === "/admin" && new URLSearchParams(location.search).get("view") === item.view
+                    ? location.pathname === "/lesid-01/ceo" || (location.pathname === "/lesid-01" && !location.search)
+                    : location.pathname === "/lesid-01" && new URLSearchParams(location.search).get("view") === item.view
                   return (
                     <Link
                       key={item.view}
@@ -749,8 +749,8 @@ export default function KoraLayout() {
                 <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{section}</p>
                 {sectionItems.map((item) => {
                   const active = item.view === "securite"
-                    ? location.pathname === "/admin/securite"
-                    : location.pathname === "/admin" && (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
+                    ? location.pathname === "/lesid-01/securite"
+                    : location.pathname === "/lesid-01" && (new URLSearchParams(location.search).get("view") || "dashboard") === item.view
                   return <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setSidebarOpen(false)} className={cn(
                     "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active ? "kora-admin-active-nav" : "text-white/85 hover:bg-white/10 hover:text-white"
@@ -812,7 +812,7 @@ export default function KoraLayout() {
                 ? "Actuellement activé"
                 : "Actuellement désactivé"}
           </div>
-          <button type="button" onClick={() => navigate("/admin?view=settings")}>
+          <button type="button" onClick={() => navigate("/lesid-01?view=settings")}>
             Configurer
           </button>
         </div>
@@ -891,7 +891,7 @@ export default function KoraLayout() {
                       role === "admin" ||
                       role === "superadmin"
                     ) {
-                      navigate("/admin?view=settings")
+                      navigate("/lesid-01?view=settings")
                     } else {
                       navigate("/home")
                     }
@@ -920,7 +920,7 @@ export default function KoraLayout() {
                       role === "admin" ||
                       role === "superadmin"
                     ) {
-                      navigate("/admin?view=settings")
+                      navigate("/lesid-01?view=settings")
                     } else {
                       navigate("/home")
                     }
@@ -1035,7 +1035,7 @@ export default function KoraLayout() {
               <form className="kora-admin-search" onSubmit={(event) => {
                 event.preventDefault()
                 const query = new FormData(event.currentTarget).get("q")?.toString().trim() || ""
-                navigate(`/admin?view=users${query ? `&q=${encodeURIComponent(query)}` : ""}`)
+                navigate(`/lesid-01?view=users${query ? `&q=${encodeURIComponent(query)}` : ""}`)
               }}>
                 <Search className="h-[18px] w-[18px] shrink-0 text-[#172b75]" />
                 <input name="q" type="search" placeholder="Rechercher..." aria-label="Rechercher dans l’administration" />
@@ -1043,7 +1043,7 @@ export default function KoraLayout() {
               <div className="kora-admin-topbar-actions">
                 <ThemeToggle />
                 <LanguageSwitcher compact />
-                <button type="button" onClick={() => navigate("/admin?view=announcements")} className="kora-admin-notification" aria-label="Ouvrir les annonces et notifications">
+                <button type="button" onClick={() => navigate("/lesid-01?view=announcements")} className="kora-admin-notification" aria-label="Ouvrir les annonces et notifications">
                   <Bell className="h-5 w-5" />
                 </button>
                 <div className="relative">
@@ -1054,7 +1054,7 @@ export default function KoraLayout() {
                   </button>
                   {adminTopbarMenuOpen && (
                     <div className="kora-admin-account-menu">
-                      <button type="button" onClick={() => { setAdminTopbarMenuOpen(false); navigate("/admin?view=settings") }}>
+                      <button type="button" onClick={() => { setAdminTopbarMenuOpen(false); navigate("/lesid-01?view=settings") }}>
                         <User className="h-4 w-4" /> Profil administrateur
                       </button>
                       <button type="button" onClick={() => { setAdminTopbarMenuOpen(false); handleLogout() }}>
