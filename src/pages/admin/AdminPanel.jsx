@@ -78,7 +78,7 @@ export default function AdminPanel() {
   const goTo = useCallback(
     (nextView) => {
       const query = nextView === "dashboard" ? "" : `?view=${nextView}`
-      navigate(`/admin${query}`)
+      navigate(`/lesid-01${query}`)
     },
     [navigate]
   )

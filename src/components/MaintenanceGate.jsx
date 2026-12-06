@@ -75,7 +75,7 @@ export default function MaintenanceGate({ children }) {
 
   if (isAdmin) {
     if (location.pathname === "/maintenance") {
-      return <Navigate to={role === "superadmin" ? "/superadmin" : "/admin"} replace />
+      return <Navigate to={role === "superadmin" ? "/lesid-01/ceo" : "/lesid-01"} replace />
     }
     return children
   }

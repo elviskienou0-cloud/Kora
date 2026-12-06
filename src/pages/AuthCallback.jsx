@@ -8,8 +8,8 @@ import { getReturnTo } from "@/lib/authReturnTo.js"
 const ROLE_DASHBOARDS = {
   client: "/home",
   manager: "/manager/dashboard",
-  admin: "/admin",
-  superadmin: "/superadmin",
+  admin: "/lesid-01",
+  superadmin: "/lesid-01/ceo",
 }
 
 export default function AuthCallback() {

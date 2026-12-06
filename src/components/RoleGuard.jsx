@@ -3,13 +3,26 @@ import { useAuth } from "@/lib/AuthContext.jsx"
 import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils.js"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
+import { lazy, Suspense } from "react"
+
+const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
+
+function Hidden() {
+  return (
+    <Suspense fallback={null}>
+      <PageNotFound />
+    </Suspense>
+  )
+}
 
 const VALID_ROLES = ["client", "manager", "admin", "superadmin"]
 
 // Garde de rôle uniquement. Les droits liés à l'abonnement d'un manager
 // (lecture seule après expiration, fonctionnalités par formule) sont appliqués
 // par la base (RLS, triggers, RPC) et par ManagerFeatureGate.
-export default function RoleGuard({ allowedRoles = [], children }) {
+// hideWhenDenied : pour l'administration, un visiteur non autorisé voit « Page introuvable »
+// au lieu d'être redirigé (on ne révèle pas que l'espace existe).
+export default function RoleGuard({ allowedRoles = [], hideWhenDenied = false, children }) {
   const { user, session, isLoading } = useAuth()
   const { language } = useI18n()
 
@@ -30,7 +43,7 @@ export default function RoleGuard({ allowedRoles = [], children }) {
   }
 
   if (!user || !session) {
-    return <Navigate to="/login" replace />
+    return hideWhenDenied ? <Hidden /> : <Navigate to="/login" replace />
   }
 
   const safeAllowedRoles = allowedRoles
@@ -40,12 +53,13 @@ export default function RoleGuard({ allowedRoles = [], children }) {
   const currentRole = String(user.role || "").trim().toLowerCase()
 
   if (!VALID_ROLES.includes(currentRole)) {
-    return <Navigate to="/home" replace />
+    return hideWhenDenied ? <Hidden /> : <Navigate to="/home" replace />
   }
 
   if (!safeAllowedRoles.includes(currentRole)) {
-    if (currentRole === "superadmin") return <Navigate to="/superadmin" replace />
-    if (currentRole === "admin") return <Navigate to="/admin" replace />
+    if (hideWhenDenied && !["admin", "superadmin"].includes(currentRole)) return <Hidden />
+    if (currentRole === "superadmin") return <Navigate to="/lesid-01/ceo" replace />
+    if (currentRole === "admin") return <Navigate to="/lesid-01" replace />
     if (currentRole === "manager") return <Navigate to="/manager/dashboard" replace />
     return <Navigate to="/home" replace />
   }

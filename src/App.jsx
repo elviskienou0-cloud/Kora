@@ -481,14 +481,25 @@ export default function App() {
             />
 
 
+          </Route>
+
+          {/* Administration : adresse non publique. Tout visiteur non admin
+              (même non connecté) voit « Page introuvable ». */}
+          <Route
+            element={
+              <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
+                <KoraLayout />
+              </RoleGuard>
+            }
+          >
             {/* =====================
                 ADMIN
             ====================== */}
 
             <Route
-              path="/admin"
+              path="/lesid-01"
               element={
-                <RoleGuard allowedRoles={["admin", "superadmin"]}>
+                <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
                   <AdminMfaGate>
                     <AdminPanel />
                   </AdminMfaGate>
@@ -502,9 +513,9 @@ export default function App() {
             ====================== */}
 
             <Route
-              path="/superadmin"
+              path="/lesid-01/ceo"
               element={
-                <RoleGuard allowedRoles={["superadmin"]}>
+                <RoleGuard allowedRoles={["superadmin"]} hideWhenDenied>
                   <AdminMfaGate>
                     <SuperAdminPanel />
                   </AdminMfaGate>
@@ -513,9 +524,9 @@ export default function App() {
             />
 
             <Route
-              path="/admin/securite"
+              path="/lesid-01/securite"
               element={
-                <RoleGuard allowedRoles={["admin", "superadmin"]}>
+                <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
                   <AdminMfaGate>
                     <AdminSecurity />
                   </AdminMfaGate>
