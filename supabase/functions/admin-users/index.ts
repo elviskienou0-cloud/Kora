@@ -303,6 +303,28 @@ Deno.serve(async (req) => {
         403, req)
     }
 
+    // Code à 6 chiffres : quand le verrou est activé, une session
+    // « mot de passe seul » (aal1) ne peut rien faire ici non plus.
+    const { data: mfaOk, error: mfaError } =
+      await callerClient.rpc("admin_mfa_ok")
+
+    if (mfaError && mfaError.code !== "PGRST202") {
+      console.error("admin-users: vérification MFA impossible", mfaError)
+      return jsonResponse({
+          error:
+            "Vérification de sécurité impossible.",
+        },
+        503, req)
+    }
+
+    if (!mfaError && mfaOk !== true) {
+      return jsonResponse({
+          error:
+            "Code à 6 chiffres requis pour cette action.",
+        },
+        403, req)
+    }
+
     let payload: JsonRecord
 
     try {

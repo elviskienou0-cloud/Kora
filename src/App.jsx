@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import NativeBridge from "@/components/NativeBridge.jsx"
+import AdminMfaGate from "@/components/admin/AdminMfaGate.jsx"
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
 // =========================
@@ -90,6 +91,7 @@ const ManagerTeam = lazy(() => import("@/pages/manager/Team.jsx"))
 
 const AdminPanel = lazy(() => import("@/pages/admin/AdminPanel.jsx"))
 const SuperAdminPanel = lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
+const AdminSecurity = lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
 
 
 export default function App() {
@@ -487,7 +489,9 @@ export default function App() {
               path="/admin"
               element={
                 <RoleGuard allowedRoles={["admin", "superadmin"]}>
-                  <AdminPanel />
+                  <AdminMfaGate>
+                    <AdminPanel />
+                  </AdminMfaGate>
                 </RoleGuard>
               }
             />
@@ -501,7 +505,20 @@ export default function App() {
               path="/superadmin"
               element={
                 <RoleGuard allowedRoles={["superadmin"]}>
-                  <SuperAdminPanel />
+                  <AdminMfaGate>
+                    <SuperAdminPanel />
+                  </AdminMfaGate>
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path="/admin/securite"
+              element={
+                <RoleGuard allowedRoles={["admin", "superadmin"]}>
+                  <AdminMfaGate>
+                    <AdminSecurity />
+                  </AdminMfaGate>
                 </RoleGuard>
               }
             />
