@@ -20,6 +20,7 @@ import { useGlobalNotificationAlerts } from "@/hooks/useGlobalNotificationAlerts
 import { Loading, OfflineBanner, TabBar } from "./ui"
 import { useAppRealtime, useBadges } from "./lib/data"
 import Doc from "./screens/common/Doc"
+import AdminNotice from "./screens/common/AdminNotice"
 import { useAppTheme, useSyncSiteTheme } from "./theme"
 
 const Start = lazy(() => import("./screens/entry/Start"))
@@ -114,17 +115,6 @@ function Plain() {
   useGlobalNotificationAlerts(user?.authId)
   usePresenceTracker(user?.authId)
   return <Outlet />
-}
-
-function AdminNotice() {
-  const { logout } = useAuth()
-  return (
-    <main className="ka-screen" style={{ justifyContent: "center", textAlign: "center", gap: 16 }}>
-      <span className="ka-logo">KORA</span>
-      <p className="ka-sub">L'administration se fait uniquement depuis le site web, sur un ordinateur.</p>
-      <button type="button" className="ka-btn ghost" onClick={() => logout()}>Se déconnecter</button>
-    </main>
-  )
 }
 
 function HomeRedirect() {

@@ -296,3 +296,13 @@
 .ka-doc a { color: var(--ka-gold-text) !important; }
 .ka-doc ul { padding-left: 18px; list-style: disc; }
 .ka-doc [class*="border"] { border-color: var(--ka-line) !important; }
+
+/* Écran « compte administrateur » */
+.ka-admin-hero { position: relative; width: 180px; height: 180px; margin: 40px auto 28px; display: flex; align-items: center; justify-content: center; }
+.ka-admin-core { position: relative; z-index: 1; width: 104px; height: 104px; border-radius: 32px; background: var(--ka-gold); color: var(--ka-on-gold); display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 50px -12px var(--ka-gold); animation: ka-float 3.2s ease-in-out infinite; }
+.ka-admin-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ka-gold-line); animation: ka-ring 2.8s ease-out infinite; }
+.ka-admin-ring.two { animation-delay: 1.4s; }
+.ka-admin-step { animation: ka-up .45s ease both; }
+.ka-admin-step + .ka-admin-step { animation-delay: .12s; }
+@keyframes ka-float { 50% { transform: translateY(-8px) rotate(-3deg); } }
+@keyframes ka-ring { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
