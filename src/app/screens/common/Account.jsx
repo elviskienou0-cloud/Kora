@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { Camera, Shield } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Camera, Trash2 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
 import { uploadProfileImage } from "@/lib/profileMedia"
 import { countPasswordBreaches, PWNED_PASSWORD_MESSAGE } from "@/lib/pwnedPassword"
 import { useTx } from "../../tx"
-import { Avatar, Field, Loading, Screen, Switch, TopBar } from "../../ui"
+import { Avatar, Field, Loading, Screen, Sheet, Switch, TopBar } from "../../ui"
 import { PasswordInput } from "../entry/Login"
 
 const EMPTY = { name: "", phone: "", city: "", company: "", bio: "", avatar: "", cover_url: "" }
@@ -17,7 +17,10 @@ const EMPTY = { name: "", phone: "", city: "", company: "", bio: "", avatar: "",
 export default function Account() {
   const { tx, language } = useTx()
   const queryClient = useQueryClient()
-  const { user, refreshProfile } = useAuth()
+  const { user, refreshProfile, logout } = useAuth()
+  const navigate = useNavigate()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const userId = user?.authId
   const isManager = user?.role === "manager"
   const [tab, setTab] = useState("profile")
@@ -125,6 +128,22 @@ export default function Account() {
     }
   }
 
+  const deleteAccount = async () => {
+    setDeleting(true)
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-account", { body: {} })
+      if (error) throw error
+      if (!data?.ok) throw new Error(data?.error || tx("La suppression a échoué.", "Deletion failed."))
+      await supabase.auth.signOut({ scope: "local" })
+      await logout?.()
+      navigate("/", { replace: true })
+    } catch (err) {
+      toast.error(err?.message || tx("Suppression impossible", "Could not delete the account"))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   const TABS = [["profile", tx("Profil", "Profile")], ["prefs", tx("Préférences", "Preferences")], ["security", tx("Sécurité", "Security")]]
 
   return (
@@ -180,12 +199,18 @@ export default function Account() {
           <Field id="new" label={tx("Nouveau mot de passe", "New password")}><PasswordInput id="new" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} autoComplete="new-password" /></Field>
           <Field id="conf" label={tx("Confirmer", "Confirm")}><PasswordInput id="conf" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} autoComplete="new-password" /></Field>
           <button type="button" className="ka-btn block" onClick={savePassword} disabled={saving}>{saving ? tx("Modification…", "Updating…") : tx("Changer le mot de passe", "Change password")}</button>
-          <Link to="/mes-donnees" className="ka-card tap ka-row" style={{ marginTop: 8 }}>
-            <Shield size={20} className="ka-ic-gold" />
-            <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}><span style={{ fontWeight: 600 }}>{tx("Mes données", "My data")}</span><span className="ka-small">{tx("Télécharger ou supprimer mon compte", "Download or delete my account")}</span></span>
-          </Link>
+          <button type="button" className="ka-row ka-danger-link" onClick={() => setConfirmDelete(true)}>
+            <Trash2 size={18} />{tx("Supprimer mon compte", "Delete my account")}
+          </button>
         </div>
       )}
+      <Sheet open={confirmDelete} onClose={() => !deleting && setConfirmDelete(false)} title={tx("Supprimer ton compte ?", "Delete your account?")}>
+        <p className="ka-sub" style={{ marginBottom: 16 }}>{tx("C'est définitif. Tes données et médias seront supprimés, sauf ce que la loi oblige à conserver ou anonymiser.", "This is permanent. Your data and media will be deleted, except what the law requires us to keep or anonymise.")}</p>
+        <div className="ka-actions">
+          <button type="button" className="ka-btn ghost" onClick={() => setConfirmDelete(false)} disabled={deleting}>{tx("Annuler", "Cancel")}</button>
+          <button type="button" className="ka-btn main" style={{ background: "var(--ka-red)", color: "#fff" }} onClick={deleteAccount} disabled={deleting}>{deleting ? "…" : tx("Supprimer", "Delete")}</button>
+        </div>
+      </Sheet>
     </Screen>
   )
 }

@@ -393,3 +393,4 @@
 .ka-intro-stats b { color: var(--ka-text); }
 .ka-intro-verified { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ka-gold-text); background: var(--ka-gold-bg); border: 1px solid var(--ka-gold-line-soft); }
 .ka-intro-review { background: var(--ka-surface-2); border: 1px solid var(--ka-gold-line-soft); border-radius: 16px; padding: 12px 14px; animation: ka-rise .5s ease-out backwards .15s; }
+.ka-danger-link { margin-top: 20px; align-self: center; gap: 8px; background: none; border: 0; color: var(--ka-red); font: inherit; font-size: 14px; font-weight: 600; padding: 10px; cursor: pointer; }

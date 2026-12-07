@@ -49,7 +49,6 @@ const Notifications = lazy(() => import("./screens/common/Notifications"))
 
 const Reset = lazy(() => import("./screens/entry/Reset"))
 const Account = lazy(() => import("./screens/common/Account"))
-const MyData = lazy(() => import("./screens/common/MyData"))
 const Help = { Faq: lazy(() => import("./screens/common/Help").then((m) => ({ default: m.FaqScreen }))), Contact: lazy(() => import("./screens/common/Help").then((m) => ({ default: m.ContactScreen }))) }
 const P = {
   List: lazy(() => import("./screens/common/Projects").then((m) => ({ default: m.ProjectsList }))),
@@ -159,7 +158,7 @@ export default function NativeApp() {
               <Route element={<Plain />}>
                 <Route path="/talent/:id" element={<TalentScreen />} />
                 <Route path="/notifications" element={<Notifications />} />
-                <Route path="/mes-donnees" element={<MyData />} />
+                <Route path="/mes-donnees" element={<Navigate to="/compte" replace />} />
                 <Route path="/compte" element={<Account />} />
               </Route>
 
