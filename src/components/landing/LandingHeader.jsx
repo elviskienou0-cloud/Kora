@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Menu, X } from "lucide-react"
+import { ArrowLeft, Menu, X } from "lucide-react"
+import { isNativeApp } from "@/lib/platform"
 import useIsMobile from "@/hooks/use-mobile.jsx"
 import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
@@ -13,7 +14,34 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact", en: "Contact", type: "route" },
 ]
 
+/** Barre du haut dans l'application Android / iOS : retour + logo, sans menu de site. */
+function NativeAppBar() {
+  const navigate = useNavigate()
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1
+  return (
+    <div className="kora-native-appbar fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/95 backdrop-blur-xl" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <div className="mx-auto flex h-14 max-w-xl items-center gap-2 px-2">
+        {canGoBack ? (
+          <button type="button" onClick={() => navigate(-1)} aria-label="Retour" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        ) : <span className="w-11" />}
+        <Link to="/" aria-label="KORA" className="flex flex-1 items-center justify-center gap-2">
+          <img src={koraLogo} alt="" width="26" height="26" className="h-[26px] w-[26px] rounded-lg" />
+          <span className="text-sm font-extrabold tracking-[0.2em]">KORA</span>
+        </Link>
+        <ThemeToggle />
+      </div>
+    </div>
+  )
+}
+
 export default function LandingHeader() {
+  if (isNativeApp()) return <NativeAppBar />
+  return <WebLandingHeader />
+}
+
+function WebLandingHeader() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const isMobile = useIsMobile()
   const navigate = useNavigate()

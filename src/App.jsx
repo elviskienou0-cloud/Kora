@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import NativeBridge from "@/components/NativeBridge.jsx"
+import { isNativeApp } from "@/lib/platform"
 import AdminMfaGate from "@/components/admin/AdminMfaGate.jsx"
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
@@ -12,6 +13,7 @@ const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 // =========================
 
 const Landing = lazy(() => import("@/pages/Landing.jsx"))
+const AppWelcome = lazy(() => import("@/pages/AppWelcome.jsx"))
 const Categories = lazy(() => import("@/pages/Categories.jsx"))
 const TalentDetail = lazy(() => import("@/pages/talent/Detail.jsx"))
 
@@ -100,7 +102,7 @@ export default function App() {
       <ScrollToTop />
       <NativeBridge />
       <MaintenanceGate>
-        <CookieConsent />
+        {isNativeApp() ? null : <CookieConsent />}
         <SiteAnalyticsTracker />
 
         <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-r-transparent" /></div>}>
@@ -112,7 +114,7 @@ export default function App() {
 
           <Route
             path="/"
-            element={<Landing />}
+            element={isNativeApp() ? <AppWelcome /> : <Landing />}
           />
 
           <Route

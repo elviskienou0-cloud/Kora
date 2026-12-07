@@ -1,9 +1,15 @@
+import { isNativeApp } from "@/lib/platform"
 import { Link } from "react-router-dom"
 import { Mail, MapPin, Phone, Heart } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 
 export default function LandingFooter() {
+  if (isNativeApp()) return null
+  return <WebLandingFooter />
+}
+
+function WebLandingFooter() {
   const { t, language } = useI18n()
   const en = language === "en"
   const sections = [
