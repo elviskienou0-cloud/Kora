@@ -46,6 +46,7 @@ export default function Home() {
         </div>
 
         <div className="ka-welcome">
+          <span className="ka-aurora" aria-hidden="true" />
           <span className="ka-deco" aria-hidden="true" />
           <span className="ka-small">{greeting(tx)}{firstName ? ` ${firstName}` : ""}</span>
           <h1 className="ka-h1" style={{ fontSize: 24, maxWidth: "85%" }}>{tx("Quel talent cherches-tu aujourd'hui ?", "Which talent are you looking for today?")}</h1>

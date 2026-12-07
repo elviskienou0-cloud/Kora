@@ -11,7 +11,7 @@ import { useAppTheme } from "../../theme"
 export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
   const content = (
     <>
-      <Icon size={20} className="ka-ic-gold" aria-hidden="true" />
+      <span className="ka-mi-icon" aria-hidden="true"><Icon size={18} /></span>
       <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 1 }}>
         <span style={{ fontSize: 15 }}>{label}</span>
         {sub && <span className="ka-small">{sub}</span>}
@@ -27,9 +27,10 @@ export function ProfileHeader({ subtitle, stats = [] }) {
   const { user } = useAuth()
   return (
     <div className="ka-welcome" style={{ gap: 16 }}>
+      <span className="ka-aurora" aria-hidden="true" />
       <span className="ka-deco" aria-hidden="true" />
     <div className="ka-row" style={{ gap: 14, position: "relative" }}>
-      <Avatar src={user?.avatar} name={user?.name} size={64} square />
+      <span className="ka-halo"><Avatar src={user?.avatar} name={user?.name} size={64} square /></span>
       <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
         <span style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, fontWeight: 700 }} className="ka-ellipsis">{user?.name || "KORA"}</span>
         <span className="ka-small ka-ellipsis">{subtitle || user?.email}</span>
@@ -78,7 +79,7 @@ export function CommonSettings({ notificationsBadge = 0 }) {
   return (
     <>
       <div className="ka-list">
-        <MenuItem icon={Lock} label={tx("Compte", "Account")} sub={tx("Profil, mot de passe, mes données", "Profile, password, my data")} to="/compte" />
+        <MenuItem icon={Lock} label={tx("Compte", "Account")} sub={tx("Profil, mot de passe", "Profile, password")} to="/compte" />
         <MenuItem icon={Bell} label={tx("Notifications", "Notifications")} badge={notificationsBadge} onClick={() => setSheet("notif")} />
         <MenuItem icon={Moon} label={tx("Affichage", "Display")} sub={`${themeLabel[choice]} · ${language === "en" ? "English" : "Français"}`} onClick={() => setSheet("display")} />
         <MenuItem icon={HelpCircle} label={tx("Aide", "Help")} onClick={() => setSheet("help")} />

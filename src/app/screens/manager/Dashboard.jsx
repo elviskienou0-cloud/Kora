@@ -69,13 +69,24 @@ export default function ManagerDashboard() {
     <Screen tabs>
       <div className="ka-stack ka-stagger" style={{ gap: 18 }}>
         <div className="ka-between">
-          <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span className="ka-small">{tx("Bonjour,", "Hello,")}</span>
-            <h1 className="ka-h1 ka-ellipsis" style={{ fontSize: 22 }}>{user?.name || "KORA"}</h1>
-          </div>
-          <Link to="/notifications" className="ka-icon-btn" aria-label={tx("Notifications", "Notifications")}>
+          <span className="ka-logo">KORA</span>
+          <Link to="/notifications" className="ka-icon-btn ka-press" aria-label={tx("Notifications", "Notifications")}>
             <Bell size={20} />
             {badges?.notifications > 0 && <span className="ka-dot" />}
+          </Link>
+        </div>
+
+        <div className="ka-welcome">
+          <span className="ka-aurora" aria-hidden="true" />
+          <span className="ka-deco" aria-hidden="true" />
+          <span className="ka-small">{new Date().getHours() < 18 ? tx("Bonjour", "Hello") : tx("Bonsoir", "Good evening")}{user?.name ? ` ${String(user.name).split(" ")[0]}` : ""}</span>
+          <h1 className="ka-h1" style={{ fontSize: 23, maxWidth: "85%" }}>
+            {pending.length > 0
+              ? tx(`${pending.length} demande${pending.length > 1 ? "s" : ""} t'attend${pending.length > 1 ? "ent" : ""}`, `${pending.length} request${pending.length > 1 ? "s" : ""} waiting for you`)
+              : tx("Prêt à booker tes talents ?", "Ready to book your talent?")}
+          </h1>
+          <Link to={pending.length > 0 ? "/manager/requests" : "/manager/talents/nouveau"} className="ka-btn sm ka-press" style={{ alignSelf: "flex-start", marginTop: 6, position: "relative" }}>
+            {pending.length > 0 ? tx("Voir les demandes", "See requests") : <><Plus size={16} />{tx("Ajouter un talent", "Add a talent")}</>}
           </Link>
         </div>
 

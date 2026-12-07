@@ -34,11 +34,18 @@ export function TopBar({ title, back = true, close = false, onBack, right = null
   )
 }
 
+/** Teinte stable (0 à 5) tirée d'un texte, pour colorer avatars et pastilles. */
+export function toneOf(text = "") {
+  let h = 0
+  for (const c of String(text)) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h % 6
+}
+
 export function Avatar({ src, name = "", size = 40, ring = false, online = false, square = false }) {
   const initials = String(name || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "K"
   return (
     <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
-      <span className={`ka-avatar${ring ? " ring" : ""}`} style={{ width: size, height: size, borderRadius: square ? Math.round(size * 0.28) : "50%", fontSize: Math.max(12, size * 0.34) }}>
+      <span data-tone={src ? undefined : toneOf(name)} className={`ka-avatar${ring ? " ring" : ""}`} style={{ width: size, height: size, borderRadius: square ? Math.round(size * 0.28) : "50%", fontSize: Math.max(12, size * 0.34) }}>
         {src ? <img src={src} alt="" loading="lazy" /> : initials}
       </span>
       {online && <span className="ka-online" aria-hidden="true" />}

@@ -3,7 +3,11 @@ import { BadgeCheck, Briefcase, Clapperboard, Code2, Footprints, Landmark, Laugh
 
 import { getVisibleDailyRate } from "@/lib/talentRate"
 import { formatMoney, talentName, useTx } from "./tx"
-import { Avatar } from "./ui"
+import { Avatar, toneOf } from "./ui"
+
+function initialsOf(t) {
+  return talentName(t).split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")
+}
 
 export function talentMeta(t) {
   return [t?.categories?.name || t?.title, t?.city].filter(Boolean).join(" · ")
@@ -14,8 +18,8 @@ export function TalentFeature({ talent }) {
   const rate = getVisibleDailyRate(talent)
   const img = talent.cover_url || talent.avatar_url
   return (
-    <Link to={`/talent/${talent.id}`} className="ka-feature">
-      {img && <img src={img} alt="" loading="lazy" />}
+    <Link to={`/talent/${talent.id}`} className="ka-feature" data-tone={img ? undefined : toneOf(talentName(talent))}>
+      {img ? <img src={img} alt="" loading="lazy" /> : <span className="ka-ph-initials" aria-hidden="true">{initialsOf(talent)}</span>}
       {talent.verified && <span className="ka-pill new">{tx("Vérifié", "Verified")}</span>}
       <span style={{ fontWeight: 600, fontSize: 16 }} className="ka-ellipsis">{talentName(talent)}</span>
       <span className="ka-ellipsis" style={{ fontSize: 13, color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
@@ -28,8 +32,8 @@ export function TalentTile({ talent }) {
   const img = talent.avatar_url || talent.cover_url
   const rating = Number(talent.rating || 0)
   return (
-    <Link to={`/talent/${talent.id}`} className="ka-tile">
-      {img && <img src={img} alt="" loading="lazy" />}
+    <Link to={`/talent/${talent.id}`} className="ka-tile" data-tone={img ? undefined : toneOf(talentName(talent))}>
+      {img ? <img src={img} alt="" loading="lazy" /> : <span className="ka-ph-initials" aria-hidden="true">{initialsOf(talent)}</span>}
       <span className="ka-row" style={{ gap: 4 }}>
         <span style={{ fontWeight: 600, fontSize: 14 }} className="ka-ellipsis">{talentName(talent)}</span>
         {talent.verified && <BadgeCheck size={14} className="ka-ic-gold" style={{ flexShrink: 0 }} />}

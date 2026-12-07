@@ -31,13 +31,23 @@ android {
             keyAlias 'kora'
             keyPassword 'android'
         }
+        // Clé définitive : fournie uniquement par les secrets GitHub, jamais dans le dépôt.
+        if (System.getenv("KORA_RELEASE_KEYSTORE")) {
+            release {
+                storeFile file(System.getenv("KORA_RELEASE_KEYSTORE"))
+                storePassword System.getenv("KORA_RELEASE_PASSWORD")
+                keyAlias System.getenv("KORA_RELEASE_ALIAS")
+                keyPassword System.getenv("KORA_RELEASE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.preview
         }
         release {
-            minifyEnabled true
+            if (System.getenv("KORA_RELEASE_KEYSTORE")) signingConfig signingConfigs.release
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
