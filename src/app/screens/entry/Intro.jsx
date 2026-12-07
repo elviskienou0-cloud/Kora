@@ -8,34 +8,54 @@ import { ROLE_KEY } from "./Start"
 
 function Visual({ kind }) {
   const { tx } = useTx()
-  const tile = (bg, h) => <div style={{ height: h, borderRadius: 16, background: bg }} />
   if (kind === "talents") {
     return (
-      <div className="ka-hero" style={{ justifyContent: "flex-end" }}>
-        <div style={{ position: "absolute", top: 24, left: 24, right: 24, display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 8 }}>
-          {tile("var(--ka-ph)", 150)}{tile("var(--ka-ph-3)", 190)}{tile("var(--ka-ph-2)", 130)}
-        </div>
-        <div className="ka-row" style={{ position: "relative", background: "var(--ka-glass)", border: "1px solid var(--ka-gold-line-soft)", borderRadius: 16, padding: "12px 14px" }}>
-          <span className="ka-avatar ring" style={{ width: 40, height: 40 }} />
-          <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span style={{ fontWeight: 600 }}>{tx("Talents vérifiés", "Verified talent")}</span>
-            <span className="ka-small">{tx("Musique, danse, mode, humour…", "Music, dance, fashion, comedy…")}</span>
+      <div className="ka-hero ka-intro-hero" style={{ justifyContent: "center", alignItems: "center" }}>
+        <span className="ka-intro-tag">{tx("Exemple", "Example")}</span>
+        <div className="ka-intro-ghost" style={{ transform: "translateX(-34px) rotate(-7deg)" }} />
+        <div className="ka-intro-ghost" style={{ transform: "translateX(34px) rotate(7deg)" }} />
+        <div className="ka-intro-card">
+          <div className="ka-intro-cover" />
+          <span className="ka-intro-avatar">AK</span>
+          <span className="ka-row" style={{ gap: 6, justifyContent: "center", marginTop: 8 }}>
+            <b style={{ fontSize: 17 }}>Aïcha K.</b>
+            <BadgeCheck size={18} className="ka-ic-gold" />
           </span>
-          <BadgeCheck size={22} className="ka-ic-gold" />
+          <span className="ka-small" style={{ textAlign: "center" }}>{tx("Chanteuse · Ouagadougou", "Singer · Ouagadougou")}</span>
+          <div className="ka-intro-stats">
+            <span><b>4,9</b> <Star size={12} className="ka-ic-gold" fill="currentColor" /></span>
+            <span><b>32</b> {tx("prestations", "bookings")}</span>
+          </div>
+          <span className="ka-intro-verified"><BadgeCheck size={14} /> {tx("Talent vérifié par KORA", "Verified by KORA")}</span>
         </div>
       </div>
     )
   }
   if (kind === "portfolio") {
     return (
-      <div className="ka-hero">
-        <div className="ka-row"><span className="ka-avatar ring" style={{ width: 56, height: 56 }} /><div className="ka-stats ka-grow" style={{ gap: 6 }}>
-          {[["24", tx("Projets", "Projects")], ["4,9", tx("Note", "Rating")], ["18", tx("Avis", "Reviews")]].map(([v, l]) => <div key={l} style={{ textAlign: "center" }}><b style={{ display: "block" }}>{v}</b><span className="ka-small">{l}</span></div>)}
-        </div></div>
-        <div className="ka-grid3" style={{ borderRadius: 14, overflow: "hidden", flex: 1 }}>
-          {["var(--ka-ph)", "var(--ka-ph-2)", "var(--ka-ph-2)", "var(--ka-ph-3)", "var(--ka-ph-3)", "var(--ka-ph)"].map((c, i) => <div key={i} style={{ background: c, display: "flex", alignItems: "center", justifyContent: "center" }}>{i === 1 ? <Image size={18} className="ka-ic-dim" /> : null}</div>)}
+      <div className="ka-hero ka-intro-hero">
+        <span className="ka-intro-tag">{tx("Exemple", "Example")}</span>
+        <div className="ka-row">
+          <span className="ka-intro-avatar sm">AK</span>
+          <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span className="ka-row" style={{ gap: 4 }}><b>Aïcha K.</b><BadgeCheck size={15} className="ka-ic-gold" /></span>
+            <span className="ka-small">{tx("24 projets · 18 avis", "24 projects · 18 reviews")}</span>
+          </span>
         </div>
-        <div className="ka-row"><Star size={16} className="ka-ic-gold" fill="currentColor" /><span className="ka-small">{tx("Avis laissés après chaque prestation", "Reviews left after every booking")}</span></div>
+        <div className="ka-grid3" style={{ borderRadius: 14, overflow: "hidden", flex: 1, minHeight: 0 }}>
+          {["var(--ka-ph)", "var(--ka-ph-2)", "var(--ka-ph-3)", "var(--ka-ph-3)", "var(--ka-ph)", "var(--ka-ph-2)"].map((c, i) => <div key={i} style={{ background: c, display: "flex", alignItems: "center", justifyContent: "center" }}>{i === 1 || i === 4 ? <Image size={18} className="ka-ic-dim" /> : null}</div>)}
+        </div>
+        <div className="ka-intro-review">
+          <div className="ka-row" style={{ gap: 10 }}>
+            <span className="ka-intro-avatar xs">MS</span>
+            <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <b style={{ fontSize: 14 }}>Moussa S.</b>
+              <span className="ka-row ka-ic-gold" style={{ gap: 2 }}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} fill="currentColor" />)}</span>
+            </span>
+            <span className="ka-small">{tx("il y a 2 j", "2 d ago")}</span>
+          </div>
+          <p className="ka-small" style={{ margin: "8px 0 0", color: "var(--ka-text)" }}>{tx("Très professionnelle, le public a adoré. Je la reprends pour notre prochain événement.", "Very professional, the crowd loved it. Booking her again for our next event.")}</p>
+        </div>
       </div>
     )
   }

@@ -379,3 +379,17 @@
 .ka-app .ka-tabs .ka-badge { top: 6px; }
 .ka-screen.has-tabs { padding-bottom: calc(var(--ka-bottom) + 108px); }
 @keyframes ka-dock { from { transform: translateY(120%); opacity: 0; } }
+
+/* Écrans de présentation : profils d'exemple */
+.ka-intro-tag { position: absolute; top: 14px; right: 14px; z-index: 3; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ka-muted); background: var(--ka-surface-2); border: 1px solid var(--ka-line); padding: 3px 8px; border-radius: 999px; }
+.ka-intro-ghost { position: absolute; width: 200px; height: 270px; border-radius: 22px; background: var(--ka-surface-2); border: 1px solid var(--ka-line); opacity: .7; }
+.ka-intro-card { position: relative; z-index: 2; width: 220px; border-radius: 22px; background: var(--ka-surface); border: 1px solid var(--ka-gold-line); box-shadow: 0 18px 40px rgba(0,0,0,.35); padding: 0 16px 16px; display: flex; flex-direction: column; align-items: center; overflow: hidden; animation: ka-rise .5s ease-out backwards .1s; }
+.ka-intro-cover { align-self: stretch; margin: 0 -16px; height: 84px; background: linear-gradient(135deg, var(--ka-ph-3), var(--ka-gold) 160%); }
+.ka-intro-avatar { width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; color: var(--ka-on-gold); background: linear-gradient(135deg, var(--ka-gold), #8a6a2c); border: 3px solid var(--ka-surface); box-shadow: 0 0 0 2px var(--ka-gold); flex: none; }
+.ka-intro-avatar.sm { width: 46px; height: 46px; margin-top: 0; font-size: 15px; border-width: 2px; }
+.ka-intro-avatar.xs { width: 36px; height: 36px; margin-top: 0; font-size: 13px; border-width: 2px; box-shadow: none; background: linear-gradient(135deg, #5b6b8a, #2d3548); color: #fff; }
+.ka-intro-stats { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--ka-muted); }
+.ka-intro-stats span { display: inline-flex; align-items: center; gap: 4px; }
+.ka-intro-stats b { color: var(--ka-text); }
+.ka-intro-verified { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ka-gold-text); background: var(--ka-gold-bg); border: 1px solid var(--ka-gold-line-soft); }
+.ka-intro-review { background: var(--ka-surface-2); border: 1px solid var(--ka-gold-line-soft); border-radius: 16px; padding: 12px 14px; animation: ka-rise .5s ease-out backwards .15s; }
