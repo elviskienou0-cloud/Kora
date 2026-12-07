@@ -1,0 +1,63 @@
+import { Link } from "react-router-dom"
+import { BadgeCheck, Star } from "lucide-react"
+
+import { getVisibleDailyRate } from "@/lib/talentRate"
+import { formatMoney, talentName, useTx } from "./tx"
+import { Avatar } from "./ui"
+
+export function talentMeta(t) {
+  return [t?.categories?.name || t?.title, t?.city].filter(Boolean).join(" · ")
+}
+
+export function TalentFeature({ talent }) {
+  const { tx, language } = useTx()
+  const rate = getVisibleDailyRate(talent)
+  const img = talent.cover_url || talent.avatar_url
+  return (
+    <Link to={`/talent/${talent.id}`} className="ka-feature">
+      {img && <img src={img} alt="" loading="lazy" />}
+      {talent.verified && <span className="ka-pill new">{tx("Vérifié", "Verified")}</span>}
+      <span style={{ fontWeight: 600, fontSize: 16 }} className="ka-ellipsis">{talentName(talent)}</span>
+      <span className="ka-ellipsis" style={{ fontSize: 13, color: "#c9c3b6" }}>{talentMeta(talent)}</span>
+      {rate != null && <span style={{ fontSize: 13, color: "var(--ka-gold)", fontWeight: 600, marginTop: 4 }}>{tx("À partir de", "From")} {formatMoney(rate, talent.currency, language)}</span>}
+    </Link>
+  )
+}
+
+export function TalentTile({ talent }) {
+  const img = talent.avatar_url || talent.cover_url
+  const rating = Number(talent.rating || 0)
+  return (
+    <Link to={`/talent/${talent.id}`} className="ka-tile">
+      {img && <img src={img} alt="" loading="lazy" />}
+      <span className="ka-row" style={{ gap: 4 }}>
+        <span style={{ fontWeight: 600, fontSize: 14 }} className="ka-ellipsis">{talentName(talent)}</span>
+        {talent.verified && <BadgeCheck size={14} color="#d6a84e" style={{ flexShrink: 0 }} />}
+      </span>
+      <span className="ka-ellipsis" style={{ fontSize: 12, color: "#c9c3b6" }}>{talentMeta(talent)}</span>
+      {rating > 0 && <span className="ka-row" style={{ gap: 4, fontSize: 12, color: "var(--ka-gold)" }}><Star size={12} fill="#d6a84e" />{rating.toFixed(1).replace(".", ",")}</span>}
+    </Link>
+  )
+}
+
+export function TalentStory({ talent }) {
+  return (
+    <Link to={`/talent/${talent.id}`} className="ka-story">
+      <Avatar src={talent.avatar_url} name={talentName(talent)} size={64} ring />
+      <span className="ka-ellipsis">{talent.first_name || talentName(talent)}</span>
+    </Link>
+  )
+}
+
+export function TalentRow({ talent, right = null, to }) {
+  return (
+    <Link to={to || `/talent/${talent.id}`} className="ka-card tap ka-row">
+      <Avatar src={talent.avatar_url} name={talentName(talent)} size={52} ring />
+      <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <span style={{ fontWeight: 600 }} className="ka-ellipsis">{talentName(talent)}</span>
+        <span className="ka-small ka-ellipsis">{talentMeta(talent)}</span>
+      </span>
+      {right}
+    </Link>
+  )
+}

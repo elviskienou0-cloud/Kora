@@ -1,0 +1,78 @@
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { Bell, ChevronRight, FileText, Globe, HelpCircle, LifeBuoy, Lock, LogOut, Mail, Shield, Volume2 } from "lucide-react"
+
+import { useAuth } from "@/lib/AuthContext"
+import NotificationSoundSettings from "@/components/NotificationSoundSettings.jsx"
+import { useTx } from "../../tx"
+import { Avatar, Sheet } from "../../ui"
+
+export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
+  const content = (
+    <>
+      <Icon size={20} color="#d6a84e" aria-hidden="true" />
+      <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+        <span style={{ fontSize: 15 }}>{label}</span>
+        {sub && <span className="ka-small">{sub}</span>}
+      </span>
+      {badge > 0 && <span className="ka-badge">{badge}</span>}
+      <ChevronRight size={16} color="#5a5650" aria-hidden="true" />
+    </>
+  )
+  return to ? <Link to={to}>{content}</Link> : <button type="button" onClick={onClick}>{content}</button>
+}
+
+export function ProfileHeader({ subtitle }) {
+  const { user } = useAuth()
+  return (
+    <div className="ka-row" style={{ gap: 14 }}>
+      <Avatar src={user?.avatar} name={user?.name} size={64} square />
+      <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+        <span style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, fontWeight: 700 }} className="ka-ellipsis">{user?.name || "KORA"}</span>
+        <span className="ka-small ka-ellipsis">{subtitle || user?.email}</span>
+      </span>
+    </div>
+  )
+}
+
+/** Réglages communs aux clients et aux managers : langue, son, sécurité, aide, déconnexion. */
+export function CommonSettings({ settingsPath, notificationsBadge = 0 }) {
+  const { tx, language, setLanguage } = useTx()
+  const { logout } = useAuth()
+  const [sheet, setSheet] = useState(null)
+  return (
+    <>
+      <div className="ka-list">
+        <MenuItem icon={Bell} label={tx("Notifications", "Notifications")} to="/notifications" badge={notificationsBadge} />
+        <MenuItem icon={Volume2} label={tx("Son et alertes", "Sound and alerts")} onClick={() => setSheet("sound")} />
+        <MenuItem icon={Globe} label={tx("Langue", "Language")} sub={language === "en" ? "English" : "Français"} onClick={() => setSheet("lang")} />
+        <MenuItem icon={Lock} label={tx("Compte et sécurité", "Account and security")} sub={tx("Nom, mot de passe", "Name, password")} to={settingsPath} />
+        <MenuItem icon={Shield} label={tx("Mes données", "My data")} to="/mes-donnees" />
+      </div>
+      <div className="ka-list">
+        <MenuItem icon={HelpCircle} label={tx("Questions fréquentes", "FAQ")} to="/faq" />
+        <MenuItem icon={Mail} label={tx("Contacter KORA", "Contact KORA")} to="/contact" />
+        <MenuItem icon={LifeBuoy} label={tx("Signaler un problème", "Report a problem")} to="/signaler-un-probleme" />
+        <MenuItem icon={FileText} label={tx("Conditions et confidentialité", "Terms and privacy")} to="/conditions" />
+      </div>
+      <button type="button" className="ka-btn danger block" onClick={() => setSheet("logout")}><LogOut size={18} />{tx("Se déconnecter", "Sign out")}</button>
+
+      <Sheet open={sheet === "lang"} onClose={() => setSheet(null)} title={tx("Langue", "Language")}>
+        <div className="ka-stack">
+          {[["fr", "Français"], ["en", "English"]].map(([code, label]) => (
+            <button key={code} type="button" className={`ka-role${language === code ? " on" : ""}`} style={{ padding: 16 }} onClick={() => { setLanguage(code); setSheet(null) }}>{label}</button>
+          ))}
+        </div>
+      </Sheet>
+      <Sheet open={sheet === "sound"} onClose={() => setSheet(null)} title={tx("Son et alertes", "Sound and alerts")}>
+        <NotificationSoundSettings />
+      </Sheet>
+      <Sheet open={sheet === "logout"} onClose={() => setSheet(null)} title={tx("Se déconnecter ?", "Sign out?")}>
+        <div className="ka-actions">
+          <button type="button" className="ka-btn ghost" onClick={() => setSheet(null)}>{tx("Annuler", "Cancel")}</button>
+          <button type="button" className="ka-btn main" onClick={() => logout()}>{tx("Se déconnecter", "Sign out")}</button>
+        </div>
+      </Sheet>
+    </>
+  )
+}
