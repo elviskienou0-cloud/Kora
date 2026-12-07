@@ -19,6 +19,19 @@ export function validatePortfolioFile(file) {
   return null
 }
 
+// N'autorise que les liens web (http/https). Bloque javascript:, data:, vbscript:…
+// qui seraient exécutés au clic sur la fiche publique du talent (XSS stocké).
+export function safeExternalUrl(value) {
+  const raw = String(value ?? "").trim()
+  if (!raw) return null
+  try {
+    const parsed = new URL(raw)
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null
+  } catch {
+    return null
+  }
+}
+
 export function getPortfolioTypeFromMime(mime = "") {
   if (mime.startsWith("image/")) return "image"
   if (mime.startsWith("video/")) return "video"
@@ -120,7 +133,7 @@ export async function addTalentPortfolioLinks(talentId, links = []) {
       title:
         String(item.title || "Lien portfolio").trim() ||
         "Lien portfolio",
-      url: String(item.url || "").trim(),
+      url: safeExternalUrl(item.url),
     }))
     .filter((item) => item.url)
 
@@ -196,8 +209,10 @@ export async function deleteTalentPortfolioItems(talentId) {
 
 export async function resolvePortfolioUrls(items = []) {
   const rows = Array.isArray(items) ? items : []
+  const sanitizeLinks = (list) =>
+    list.map((item) => (item?.storage_path ? item : { ...item, url: safeExternalUrl(item?.url) }))
   const paths = [...new Set(rows.map((item) => item?.storage_path).filter(Boolean))]
-  if (paths.length === 0) return rows
+  if (paths.length === 0) return sanitizeLinks(rows)
 
   const { data, error } = await supabase.storage
     .from(TALENT_PORTFOLIO_BUCKET)
@@ -205,7 +220,7 @@ export async function resolvePortfolioUrls(items = []) {
 
   if (error) {
     console.warn("Impossible de générer les URL du portfolio :", error)
-    return rows
+    return sanitizeLinks(rows)
   }
 
   const signedUrls = new Map(
@@ -217,7 +232,7 @@ export async function resolvePortfolioUrls(items = []) {
   return rows.map((item) => ({
     ...item,
     url: item?.storage_path
-      ? signedUrls.get(item.storage_path) || item.url || null
-      : item.url || null,
+      ? safeExternalUrl(signedUrls.get(item.storage_path))
+      : safeExternalUrl(item.url),
   }))
 }
