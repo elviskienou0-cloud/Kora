@@ -21,7 +21,7 @@ export async function initNativeApp(navigate) {
       const dark = document.documentElement.classList.contains("dark")
       await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
       if (nativePlatform() === "android") {
-        await StatusBar.setBackgroundColor({ color: dark ? "#0e0c08" : "#faf7f0" })
+        await StatusBar.setBackgroundColor({ color: dark ? "#000000" : "#ffffff" })
       }
     } catch {
       // plugin indisponible
