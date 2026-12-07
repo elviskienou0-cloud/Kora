@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "online.koratalent.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode (System.getenv("KORA_VERSION_CODE") ?: "1").toInteger()
+        versionName System.getenv("KORA_VERSION_NAME") ?: "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,7 +22,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Clé fixe des versions de test (APK construit par GitHub) : une nouvelle
+    // version s'installe par-dessus l'ancienne. Ce n'est PAS la clé du Play Store.
+    signingConfigs {
+        preview {
+            storeFile file('kora-preview.keystore')
+            storePassword 'android'
+            keyAlias 'kora'
+            keyPassword 'android'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.preview
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
