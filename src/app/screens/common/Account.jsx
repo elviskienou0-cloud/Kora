@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { Camera } from "lucide-react"
+import { Camera, Shield } from "lucide-react"
+import { Link } from "react-router-dom"
 
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
@@ -179,6 +180,10 @@ export default function Account() {
           <Field id="new" label={tx("Nouveau mot de passe", "New password")}><PasswordInput id="new" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} autoComplete="new-password" /></Field>
           <Field id="conf" label={tx("Confirmer", "Confirm")}><PasswordInput id="conf" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} autoComplete="new-password" /></Field>
           <button type="button" className="ka-btn block" onClick={savePassword} disabled={saving}>{saving ? tx("Modification…", "Updating…") : tx("Changer le mot de passe", "Change password")}</button>
+          <Link to="/mes-donnees" className="ka-card tap ka-row" style={{ marginTop: 8 }}>
+            <Shield size={20} className="ka-ic-gold" />
+            <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}><span style={{ fontWeight: 600 }}>{tx("Mes données", "My data")}</span><span className="ka-small">{tx("Télécharger ou supprimer mon compte", "Download or delete my account")}</span></span>
+          </Link>
         </div>
       )}
     </Screen>

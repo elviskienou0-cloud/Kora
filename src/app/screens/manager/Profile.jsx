@@ -1,4 +1,4 @@
-import { BarChart3, Briefcase, Building2, CreditCard, Users } from "lucide-react"
+import { BarChart3, Briefcase, Users } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
 import { useTx } from "../../tx"
@@ -25,11 +25,9 @@ export default function ManagerProfile() {
         <ProfileHeader subtitle={`${tx("Manager", "Manager")} · ${user?.email || ""}`} stats={[[tx("Talents", "Talents"), mine.length], [tx("Demandes", "Requests"), (requests.data?.data || []).length], [tx("Note moy.", "Avg rating"), avg, (n) => (n ? n.toFixed(1).replace(".", ",") : "—")]]} />
         {!subscription.isLoading && <SubscriptionCard subscription={subscription.data} talentCount={(talents.data || []).length} compact />}
         <div className="ka-list">
-          <MenuItem icon={BarChart3} label={tx("Statistiques", "Statistics")} sub={tx("Vues, demandes, taux d'acceptation", "Views, requests, acceptance rate")} to="/manager/analytics" />
-          <MenuItem icon={CreditCard} label={tx("Abonnement et paiements", "Subscription and payments")} to="/manager/subscription" />
+          <MenuItem icon={BarChart3} label={tx("Statistiques", "Statistics")} to="/manager/analytics" />
           <MenuItem icon={Briefcase} label={tx("Projets", "Projects")} to="/manager/projects" />
           <MenuItem icon={Users} label={tx("Équipe", "Team")} to="/manager/team" />
-          <MenuItem icon={Building2} label={tx("Profil de l'agence", "Agency profile")} sub={tx("Nom, bio, ville, couverture", "Name, bio, city, cover")} to="/compte" />
         </div>
         <CommonSettings notificationsBadge={badges?.notifications || 0} />
       </div>

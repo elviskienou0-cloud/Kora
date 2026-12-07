@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Bell, ChevronRight, FileText, Globe, HelpCircle, LifeBuoy, Lock, LogOut, Mail, Moon, Shield, Volume2 } from "lucide-react"
+import { Bell, ChevronRight, FileText, HelpCircle, LifeBuoy, Lock, LogOut, Mail, Moon } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
 import { isNotificationSoundEnabled, setNotificationSoundEnabled, testNotificationSound } from "@/lib/notificationSound"
@@ -78,37 +78,38 @@ export function CommonSettings({ notificationsBadge = 0 }) {
   return (
     <>
       <div className="ka-list">
-        <MenuItem icon={Bell} label={tx("Notifications", "Notifications")} to="/notifications" badge={notificationsBadge} />
-        <MenuItem icon={Volume2} label={tx("Son et alertes", "Sound and alerts")} onClick={() => setSheet("sound")} />
-        <MenuItem icon={Moon} label={tx("Apparence", "Appearance")} sub={themeLabel[choice]} onClick={() => setSheet("theme")} />
-        <MenuItem icon={Globe} label={tx("Langue", "Language")} sub={language === "en" ? "English" : "Français"} onClick={() => setSheet("lang")} />
-        <MenuItem icon={Lock} label={tx("Compte et sécurité", "Account and security")} sub={tx("Profil, préférences, mot de passe", "Profile, preferences, password")} to="/compte" />
-        <MenuItem icon={Shield} label={tx("Mes données", "My data")} to="/mes-donnees" />
+        <MenuItem icon={Lock} label={tx("Compte", "Account")} sub={tx("Profil, mot de passe, mes données", "Profile, password, my data")} to="/compte" />
+        <MenuItem icon={Bell} label={tx("Notifications", "Notifications")} badge={notificationsBadge} onClick={() => setSheet("notif")} />
+        <MenuItem icon={Moon} label={tx("Affichage", "Display")} sub={`${themeLabel[choice]} · ${language === "en" ? "English" : "Français"}`} onClick={() => setSheet("display")} />
+        <MenuItem icon={HelpCircle} label={tx("Aide", "Help")} onClick={() => setSheet("help")} />
       </div>
-      <div className="ka-list">
-        <MenuItem icon={HelpCircle} label={tx("Questions fréquentes", "FAQ")} to="/faq" />
-        <MenuItem icon={Mail} label={tx("Contacter KORA", "Contact KORA")} to="/contact" />
-        <MenuItem icon={LifeBuoy} label={tx("Signaler un problème", "Report a problem")} to="/signaler-un-probleme" />
-        <MenuItem icon={FileText} label={tx("Conditions et confidentialité", "Terms and privacy")} to="/conditions" />
-      </div>
-      <button type="button" className="ka-btn danger block" onClick={() => setSheet("logout")}><LogOut size={18} />{tx("Se déconnecter", "Sign out")}</button>
+      <button type="button" className="ka-link" style={{ alignSelf: "center", color: "var(--ka-red)", padding: 12, display: "inline-flex", gap: 8, alignItems: "center" }} onClick={() => setSheet("logout")}><LogOut size={18} />{tx("Se déconnecter", "Sign out")}</button>
 
-      <Sheet open={sheet === "lang"} onClose={() => setSheet(null)} title={tx("Langue", "Language")}>
+      <Sheet open={sheet === "display"} onClose={() => setSheet(null)} title={tx("Affichage", "Display")}>
         <div className="ka-stack">
-          {[["fr", "Français"], ["en", "English"]].map(([code, label]) => (
-            <button key={code} type="button" className={`ka-role${language === code ? " on" : ""}`} style={{ padding: 16 }} onClick={() => { setLanguage(code); setSheet(null) }}>{label}</button>
-          ))}
+          <span className="ka-label">{tx("Apparence", "Appearance")}</span>
+          <div className="ka-chips">
+            {["dark", "light", "system"].map((v) => <button key={v} type="button" className={`ka-chip${choice === v ? " on" : ""}`} onClick={() => setChoice(v)}>{themeLabel[v]}</button>)}
+          </div>
+          <span className="ka-label">{tx("Langue", "Language")}</span>
+          <div className="ka-chips">
+            {[["fr", "Français"], ["en", "English"]].map(([code, label]) => <button key={code} type="button" className={`ka-chip${language === code ? " on" : ""}`} onClick={() => setLanguage(code)}>{label}</button>)}
+          </div>
         </div>
       </Sheet>
-      <Sheet open={sheet === "theme"} onClose={() => setSheet(null)} title={tx("Apparence", "Appearance")}>
+      <Sheet open={sheet === "notif"} onClose={() => setSheet(null)} title={tx("Notifications", "Notifications")}>
         <div className="ka-stack">
-          {["dark", "light", "system"].map((v) => (
-            <button key={v} type="button" className={`ka-role${choice === v ? " on" : ""}`} style={{ padding: 16 }} onClick={() => { setChoice(v); setSheet(null) }}>{themeLabel[v]}</button>
-          ))}
+          <SoundSettings />
+          <Link to="/notifications" className="ka-btn block">{tx("Voir mes notifications", "See my notifications")}{notificationsBadge > 0 ? ` (${notificationsBadge})` : ""}</Link>
         </div>
       </Sheet>
-      <Sheet open={sheet === "sound"} onClose={() => setSheet(null)} title={tx("Son et alertes", "Sound and alerts")}>
-        <SoundSettings />
+      <Sheet open={sheet === "help"} onClose={() => setSheet(null)} title={tx("Aide", "Help")}>
+        <div className="ka-list">
+          <MenuItem icon={HelpCircle} label={tx("Questions fréquentes", "FAQ")} to="/faq" />
+          <MenuItem icon={Mail} label={tx("Contacter KORA", "Contact KORA")} to="/contact" />
+          <MenuItem icon={LifeBuoy} label={tx("Signaler un problème", "Report a problem")} to="/signaler-un-probleme" />
+          <MenuItem icon={FileText} label={tx("Conditions et confidentialité", "Terms and privacy")} to="/conditions" />
+        </div>
       </Sheet>
       <Sheet open={sheet === "logout"} onClose={() => setSheet(null)} title={tx("Se déconnecter ?", "Sign out?")}>
         <div className="ka-actions">
