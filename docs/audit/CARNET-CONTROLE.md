@@ -15,7 +15,8 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   talent-profile-media, talent-portfolio, payment-proofs
 - Tables découvertes le 06/12 à surveiller aussi : skills (catalogue PARTAGÉ), talent_profile_skills,
   admin_login_events (MFA, PR #134), kora_transactions, kora_payouts, saspay_webhook_events,
-  site_analytics_events/sessions, manager_team_members/invitations (0 politique = accès via RPC seulement)
+  site_analytics_events/sessions, manager_team_members/invitations (0 politique = accès via RPC seulement),
+  portfolio_items (liens et fichiers du portfolio, colonne url affichée en href sur la fiche publique)
 - Edge Functions : admin-users, create-payment, delete-account, payment-webhook (tombstone 410),
   saspay-webhook (HMAC + horodatage 300 s), subscription-notifications (en-tête x-kora-cron-secret)
 
@@ -45,10 +46,23 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   (rôle, suspension), protect_talent_profile_fields (verified, rating, managed_by, statuts modération),
   enforce_project_workflow (client/manager), prepare_user_report (statut forcé à open, 10/24 h),
   protect_payment_validation_fields, handle_new_user (rôle limité à client/manager).
+- query_logs : la colonne texte s'appelle `event_message` (pas `body`) ; `select *` est refusé. Requête efficace pour
+  les erreurs HTTP : `select log_attributes['response.status_code'] code, count(*) … where source='edge_logs' group by code`.
+  postgres_logs est dominé par le cron `expire_due_subscriptions` (1/min) : filtrer `ilike '%does not exist%' or '%error%'`.
+- Storage : les buckets PUBLICS servent les fichiers sans RLS (/object/public/…) ; une politique SELECT ouverte n'y sert
+  qu'à LISTER le bucket. Test rapide en lecture seule (sans confirmation) : bloc DO avec `set local role anon` puis
+  `count(*) from storage.objects where bucket_id=…` et `raise exception` du résultat.
+- Les blocs DO en lecture seule (set role + select + raise exception) passent SANS confirmation ; seuls ceux qui
+  contiennent INSERT/UPDATE/DELETE déclenchent la question (vérifié encore le 07/12 : expiration à 180 s).
+- `new URL("javascript:…")` est valide : toute validation de lien doit vérifier `protocol` http/https (React 18 ne bloque
+  pas les href javascript:). Chercher `href={` avec des données utilisateur à chaque contrôle front.
 - `npm audit fix --omit=dev` (sans --force) ne touche que package-lock.json et passe lint/tests/build.
 
 ## Points à surveiller
 
+- PR #139 (07/12) en attente : contrainte `portfolio_items_url_safe` + `safeExternalUrl` (XSS via lien javascript:) et
+  fermeture du listing de profile-media/avatars. Test d'écriture XSS à rejouer (dans la PR) : avant insert=1, après refus.
+- 7 fichiers orphelins (comptes supprimés en sept.) dans profile-media : suppression manuelle proposée à Elvis.
 - PR #136 (06/12) en attente : politiques skills UPDATE/DELETE réservées aux admins + retrait GRANT anon
   sur admin_login_events + npm audit fix. Le test d'écriture prouvant la faille skills n'a PAS pu tourner :
   le rejouer (requête dans la PR) — avant correctif attendu maj=1 suppr=1, après correctif 0/0.
@@ -56,17 +70,23 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - Supabase Auth : « Leaked password protection » désactivée (réglage du tableau de bord, action manuelle d'Elvis).
 - projects_update : un client peut encore modifier titre/budget/description de son projet après acceptation
   (statut et manager protégés par trigger). À évaluer côté métier, pas une faille prouvée.
-- Signalement « talent / harcèlement » ouvert depuis le 05/12 : vérifier qu'il est traité.
+- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 07/12, 1,8 j) : vérifier qu'il est traité.
 
 ## Rotation des domaines approfondis
 
 | Date | Domaine approfondi |
 |---|---|
 | 2026-12-06 | (b) fonctions SECURITY DEFINER + (a) inventaire RLS par lecture de pg_policies |
+| 2026-12-07 | (c) Storage (5 buckets) + contrôle front des href (portfolio) |
 
-Prochains : (c) Storage, (f) logique métier, (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests d'écriture.
+Prochains : (f) logique métier, (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests d'écriture.
 
 ## Améliorations proposées du contrôle
+
+- (07/12) Deux jours de suite, AUCUN test d'écriture n'a pu être prouvé (confirmation requise). Priorité : la fonction
+  `audit_rls_probe()` (service_role, lève une exception avec les résultats) ou l'autorisation préalable d'execute_sql.
+  Tant que ce n'est pas fait, la règle « ne retenir que ce qui est prouvé » écarte à tort des failles lisibles dans le schéma.
+- Ajouter au contrôle front un `grep "href={"` / `src={"` sur des données venant de la base (trouvé l'XSS du 07/12).
 
 - Autoriser à l'avance (ou en lecture seule) l'outil `execute_sql` pour les blocs DO annulés, sinon aucun test
   d'écriture RLS ne peut être PROUVÉ en exécution non surveillée. Alternative : créer une fonction
@@ -81,3 +101,4 @@ Prochains : (c) Storage, (f) logique métier, (d) Edge Functions, (e) Front, (g)
 | Date | Résumé | PR ouverte |
 |---|---|---|
 | 2026-12-06 | Prod saine (0 erreur 24 h), 1 signalement ouvert ; skills modifiables par tout manager (corrigé, test d'écriture à rejouer) ; npm audit 8 → 3 | #136 |
+| 2026-12-07 | Prod saine ; Storage : profile-media listable par anon (prouvé) ; XSS possible via lien portfolio javascript: (schéma + code, test à rejouer) | #139 |
