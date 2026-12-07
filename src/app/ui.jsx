@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import {
   ChevronLeft, X, Home, Compass, CalendarDays, MessageCircle, User,
@@ -131,7 +132,9 @@ export function Sheet({ open, onClose, title, children }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [open, onClose])
   if (!open) return null
-  return (
+  // Rendue à la racine de l'app : au-dessus de la barre flottante, jamais coincée dans l'écran animé.
+  const host = typeof document !== "undefined" ? document.querySelector(".ka-app") || document.body : null
+  const sheet = (
     <div className="ka-sheet-back" onClick={onClose}>
       <div className="ka-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="ka-sheet-grip" />
@@ -140,6 +143,7 @@ export function Sheet({ open, onClose, title, children }) {
       </div>
     </div>
   )
+  return host ? createPortal(sheet, host) : sheet
 }
 
 export function SectionHead({ title, to, label }) {

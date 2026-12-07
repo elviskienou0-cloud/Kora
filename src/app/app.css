@@ -263,7 +263,7 @@
 @keyframes ka-shimmer { to { background-position: -200% 0; } }
 
 /* Feuille du bas */
-.ka-sheet-back { position: fixed; inset: 0; z-index: 70; background: var(--ka-backdrop); display: flex; align-items: flex-end; animation: ka-fade .15s ease; }
+.ka-sheet-back { position: fixed; inset: 0; z-index: 90; background: var(--ka-backdrop); display: flex; align-items: flex-end; animation: ka-fade .15s ease; }
 .ka-sheet { width: 100%; max-height: 88svh; overflow-y: auto; background: var(--ka-sheet); border-top: 1px solid var(--ka-line); border-radius: 24px 24px 0 0; padding: 10px 20px calc(var(--ka-bottom) + 20px); animation: ka-up .2s ease; }
 .ka-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--ka-dim); margin: 0 auto 14px; }
 @keyframes ka-fade { from { opacity: 0; } }
@@ -308,7 +308,7 @@
 @keyframes ka-ring { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
 
 /* ===== Mouvement ===== */
-.ka-screen { animation: ka-page .32s cubic-bezier(.2,.7,.2,1) both; }
+.ka-screen { animation: ka-page .32s cubic-bezier(.2,.7,.2,1) backwards; }
 @keyframes ka-page { from { opacity: 0; transform: translateY(10px); } }
 .ka-stagger > * { animation: ka-rise .42s cubic-bezier(.2,.7,.2,1) both; }
 .ka-stagger > *:nth-child(2) { animation-delay: .05s; } .ka-stagger > *:nth-child(3) { animation-delay: .1s; }
