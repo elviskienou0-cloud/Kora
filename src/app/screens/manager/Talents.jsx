@@ -42,7 +42,7 @@ export default function ManagerTalents() {
       <div className="ka-stack">
         <div className="ka-between">
           <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Mes talents", "My talents")}</h1>
-          {sub.canCreate && <Link to="/manager/talents/nouveau" className="ka-icon-btn" style={{ background: "var(--ka-gold)", color: "#0a0a0b", border: 0 }} aria-label={tx("Ajouter un talent", "Add a talent")}><Plus size={22} strokeWidth={2.4} /></Link>}
+          {sub.canCreate && <Link to="/manager/talents/nouveau" className="ka-icon-btn" style={{ background: "var(--ka-gold)", color: "var(--ka-on-gold)", border: 0 }} aria-label={tx("Ajouter un talent", "Add a talent")}><Plus size={22} strokeWidth={2.4} /></Link>}
         </div>
         {!subscription.isLoading && (
           <div className="ka-card ka-row" style={{ padding: "10px 12px", fontSize: 13 }}>
@@ -77,7 +77,7 @@ export default function ManagerTalents() {
                       <span className="ka-small ka-ellipsis">{[t.categories?.name, t.city].filter(Boolean).join(" · ")}</span>
                       <span className="ka-row" style={{ gap: 8 }}>
                         <StatusPill status={t.status} label={t.status === "pending" ? tx("En attente", "Pending") : undefined} />
-                        {rating > 0 && <span className="ka-small ka-row" style={{ gap: 3 }}><Star size={12} fill="#d6a84e" color="#d6a84e" />{rating.toFixed(1).replace(".", ",")} · {Number(t.completed_projects || 0)} {tx("projets", "projects")}</span>}
+                        {rating > 0 && <span className="ka-small ka-row" style={{ gap: 3 }}><Star size={12} fill="currentColor" className="ka-ic-gold" />{rating.toFixed(1).replace(".", ",")} · {Number(t.completed_projects || 0)} {tx("projets", "projects")}</span>}
                       </span>
                     </span>
                   </Link>

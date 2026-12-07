@@ -21,12 +21,12 @@ export default function ManagerProfile() {
         {!subscription.isLoading && <SubscriptionCard subscription={subscription.data} talentCount={(talents.data || []).length} compact />}
         <div className="ka-list">
           <MenuItem icon={BarChart3} label={tx("Statistiques", "Statistics")} sub={tx("Vues, demandes, taux d'acceptation", "Views, requests, acceptance rate")} to="/manager/analytics" />
-          <MenuItem icon={CreditCard} label={tx("Suivi des paiements", "Payments")} to="/manager/payment-tracking" />
+          <MenuItem icon={CreditCard} label={tx("Abonnement et paiements", "Subscription and payments")} to="/manager/subscription" />
           <MenuItem icon={Briefcase} label={tx("Projets", "Projects")} to="/manager/projects" />
           <MenuItem icon={Users} label={tx("Équipe", "Team")} to="/manager/team" />
-          <MenuItem icon={Building2} label={tx("Profil de l'agence", "Agency profile")} sub={tx("Nom, bio, ville, couverture", "Name, bio, city, cover")} to="/manager/settings" />
+          <MenuItem icon={Building2} label={tx("Profil de l'agence", "Agency profile")} sub={tx("Nom, bio, ville, couverture", "Name, bio, city, cover")} to="/compte" />
         </div>
-        <CommonSettings settingsPath="/manager/settings" notificationsBadge={badges?.notifications || 0} />
+        <CommonSettings notificationsBadge={badges?.notifications || 0} />
       </div>
     </Screen>
   )

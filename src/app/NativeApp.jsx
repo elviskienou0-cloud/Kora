@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense } from "react"
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
 
@@ -12,15 +12,15 @@ import "./app.css"
 import NativeBridge from "@/components/NativeBridge.jsx"
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import MaintenanceGate from "@/components/MaintenanceGate.jsx"
-import ManagerFeatureGate from "@/components/ManagerFeatureGate.jsx"
+import FeatureGate from "./FeatureGate"
 import { useAuth } from "@/lib/AuthContext"
-import { useTheme } from "@/lib/ThemeContext"
 import { setReturnTo } from "@/lib/authReturnTo"
 import { usePresenceTracker } from "@/lib/presence"
 import { useGlobalNotificationAlerts } from "@/hooks/useGlobalNotificationAlerts"
 import { Loading, OfflineBanner, TabBar } from "./ui"
 import { useAppRealtime, useBadges } from "./lib/data"
-import Legacy from "./screens/common/Legacy"
+import Doc from "./screens/common/Doc"
+import { useAppTheme, useSyncSiteTheme } from "./theme"
 
 const Start = lazy(() => import("./screens/entry/Start"))
 const Intro = lazy(() => import("./screens/entry/Intro"))
@@ -46,39 +46,31 @@ const ManagerProfile = lazy(() => import("./screens/manager/Profile"))
 const Messages = lazy(() => import("./screens/common/Messages"))
 const Notifications = lazy(() => import("./screens/common/Notifications"))
 
-// Pages du site reprises telles quelles dans l'app (moins utilisées au quotidien).
-const page = (loader) => lazy(loader)
-const L = {
-  ResetPassword: page(() => import("@/pages/ResetPassword.jsx")),
-  AuthCallback: page(() => import("@/pages/AuthCallback.jsx")),
-  Conditions: page(() => import("@/pages/Conditions.jsx")),
-  Confidentialite: page(() => import("@/pages/Confidentialite.jsx")),
-  Cookies: page(() => import("@/pages/Cookies.jsx")),
-  Cgv: page(() => import("@/pages/Cgv.jsx")),
-  MentionsLegales: page(() => import("@/pages/MentionsLegales.jsx")),
-  FAQ: page(() => import("@/pages/FAQ.jsx")),
-  Contact: page(() => import("@/pages/Contact.jsx")),
-  SignalerProbleme: page(() => import("@/pages/SignalerProbleme.jsx")),
-  DataRights: page(() => import("@/pages/DataRights.jsx")),
-  ClientSettings: page(() => import("@/pages/client/ClientSettings.jsx")),
-  ClientProjects: page(() => import("@/pages/client/Projects.jsx")),
-  ClientProjectForm: page(() => import("@/pages/client/ProjectForm.jsx")),
-  ClientProjectDetail: page(() => import("@/pages/client/ProjectDetail.jsx")),
-  ClientReview: page(() => import("@/pages/client/ReviewProject.jsx")),
-  Subscription: page(() => import("@/pages/manager/Subscription.jsx")),
-  PaymentTracking: page(() => import("@/pages/manager/PaymentTracking.jsx")),
-  ManagerSettings: page(() => import("@/pages/manager/Settings.jsx")),
-  Analytics: page(() => import("@/pages/manager/BusinessAnalytics.jsx")),
-  Team: page(() => import("@/pages/manager/Team.jsx")),
-  ManagerProjects: page(() => import("@/pages/manager/Projects.jsx")),
+const Reset = lazy(() => import("./screens/entry/Reset"))
+const Account = lazy(() => import("./screens/common/Account"))
+const MyData = lazy(() => import("./screens/common/MyData"))
+const Help = { Faq: lazy(() => import("./screens/common/Help").then((m) => ({ default: m.FaqScreen }))), Contact: lazy(() => import("./screens/common/Help").then((m) => ({ default: m.ContactScreen }))) }
+const P = {
+  List: lazy(() => import("./screens/common/Projects").then((m) => ({ default: m.ProjectsList }))),
+  Detail: lazy(() => import("./screens/common/Projects").then((m) => ({ default: m.ProjectDetail }))),
+  Form: lazy(() => import("./screens/common/Projects").then((m) => ({ default: m.ProjectForm }))),
+  Review: lazy(() => import("./screens/common/Projects").then((m) => ({ default: m.ReviewScreen }))),
 }
+const Subscription = lazy(() => import("./screens/manager/Subscription"))
+const Analytics = lazy(() => import("./screens/manager/Analytics"))
+const Team = lazy(() => import("./screens/manager/Team"))
+const AuthCallback = lazy(() => import("@/pages/AuthCallback.jsx"))
 
-const legacy = (Component, fr, en, feature) => (
-  <Legacy title={[fr, en]}>
-    {feature ? <ManagerFeatureGate feature={feature}><Component /></ManagerFeatureGate> : <Component />}
-  </Legacy>
-)
-const gated = (feature, node) => <ManagerFeatureGate feature={feature}>{node}</ManagerFeatureGate>
+// Textes légaux : contenu du site, remis en forme dans un écran de l'app.
+const D = {
+  Conditions: lazy(() => import("@/pages/Conditions.jsx")),
+  Confidentialite: lazy(() => import("@/pages/Confidentialite.jsx")),
+  Cookies: lazy(() => import("@/pages/Cookies.jsx")),
+  Cgv: lazy(() => import("@/pages/Cgv.jsx")),
+  MentionsLegales: lazy(() => import("@/pages/MentionsLegales.jsx")),
+}
+const doc = (Component, fr, en) => <Doc title={[fr, en]}><Component /></Doc>
+const gated = (feature, node) => <FeatureGate feature={feature}>{node}</FeatureGate>
 
 function homeFor(user) {
   return user?.role === "manager" ? "/manager/dashboard" : "/home"
@@ -141,17 +133,15 @@ function HomeRedirect() {
 }
 
 export default function NativeApp() {
-  const { setTheme } = useTheme()
-
-  // L'app est en noir et or : les pages du site reprises ici s'affichent en sombre.
-  useEffect(() => { setTheme("dark") }, [setTheme])
+  const { effective } = useAppTheme()
+  useSyncSiteTheme(effective)
 
   return (
-    <div className="ka-app">
+    <div className={`ka-app${effective === "light" ? " ka-light" : ""}`}>
       <ScrollToTop />
       <NativeBridge />
       <OfflineBanner />
-      <Toaster position="top-center" theme="dark" richColors closeButton={false} toastOptions={{ style: { marginTop: "env(safe-area-inset-top)" } }} />
+      <Toaster position="top-center" theme={effective} richColors closeButton={false} toastOptions={{ style: { marginTop: "env(safe-area-inset-top)" } }} />
       <MaintenanceGate>
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -160,17 +150,17 @@ export default function NativeApp() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<Forgot />} />
-            <Route path="/reset-password" element={legacy(L.ResetPassword, "Nouveau mot de passe", "New password")} />
-            <Route path="/auth/callback" element={<L.AuthCallback />} />
+            <Route path="/reset-password" element={<Reset />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
 
-            <Route path="/conditions" element={legacy(L.Conditions, "Conditions d'utilisation", "Terms of use")} />
-            <Route path="/confidentialite" element={legacy(L.Confidentialite, "Confidentialité", "Privacy")} />
-            <Route path="/cookies" element={legacy(L.Cookies, "Cookies", "Cookies")} />
-            <Route path="/cgv" element={legacy(L.Cgv, "Conditions de vente", "Terms of sale")} />
-            <Route path="/mentions-legales" element={legacy(L.MentionsLegales, "Mentions légales", "Legal notice")} />
-            <Route path="/faq" element={legacy(L.FAQ, "Questions fréquentes", "FAQ")} />
-            <Route path="/contact" element={legacy(L.Contact, "Contact", "Contact")} />
-            <Route path="/signaler-un-probleme" element={legacy(L.SignalerProbleme, "Signaler un problème", "Report a problem")} />
+            <Route path="/conditions" element={doc(D.Conditions, "Conditions d'utilisation", "Terms of use")} />
+            <Route path="/confidentialite" element={doc(D.Confidentialite, "Confidentialité", "Privacy")} />
+            <Route path="/cookies" element={doc(D.Cookies, "Cookies", "Cookies")} />
+            <Route path="/cgv" element={doc(D.Cgv, "Conditions de vente", "Terms of sale")} />
+            <Route path="/mentions-legales" element={doc(D.MentionsLegales, "Mentions légales", "Legal notice")} />
+            <Route path="/faq" element={<Help.Faq />} />
+            <Route path="/contact" element={<Help.Contact />} />
+            <Route path="/signaler-un-probleme" element={<Help.Contact />} />
 
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
@@ -179,7 +169,8 @@ export default function NativeApp() {
               <Route element={<Plain />}>
                 <Route path="/talent/:id" element={<TalentScreen />} />
                 <Route path="/notifications" element={<Notifications />} />
-                <Route path="/mes-donnees" element={legacy(L.DataRights, "Mes données", "My data")} />
+                <Route path="/mes-donnees" element={<MyData />} />
+                <Route path="/compte" element={<Account />} />
               </Route>
 
               <Route element={<RequireRole role="client" />}>
@@ -192,12 +183,12 @@ export default function NativeApp() {
                 <Route element={<Plain />}>
                   <Route path="/talent/:id/demande" element={<RequestFlow />} />
                   <Route path="/favoris" element={<Favorites />} />
-                  <Route path="/client/settings" element={legacy(L.ClientSettings, "Réglages", "Settings")} />
-                  <Route path="/client/projects" element={legacy(L.ClientProjects, "Mes projets", "My projects")} />
-                  <Route path="/client/projects/new" element={legacy(L.ClientProjectForm, "Nouveau projet", "New project")} />
-                  <Route path="/client/projects/:id/edit" element={legacy(L.ClientProjectForm, "Modifier le projet", "Edit project")} />
-                  <Route path="/client/projects/:id/review" element={legacy(L.ClientReview, "Laisser un avis", "Leave a review")} />
-                  <Route path="/client/projects/:id" element={legacy(L.ClientProjectDetail, "Projet", "Project")} />
+                  <Route path="/client/settings" element={<Navigate to="/compte" replace />} />
+                  <Route path="/client/projects" element={<P.List />} />
+                  <Route path="/client/projects/new" element={<P.Form />} />
+                  <Route path="/client/projects/:id/edit" element={<P.Form />} />
+                  <Route path="/client/projects/:id/review" element={<P.Review />} />
+                  <Route path="/client/projects/:id" element={<P.Detail />} />
                 </Route>
                 <Route path="/client/dashboard" element={<Navigate to="/home" replace />} />
                 <Route path="/client/browse" element={<Navigate to="/explorer" replace />} />
@@ -218,12 +209,13 @@ export default function NativeApp() {
                   <Route path="/manager/talents/nouveau" element={<TalentWizard />} />
                   <Route path="/manager/talents/:id/modifier" element={<TalentWizard />} />
                   <Route path="/manager/requests/:id" element={gated("requests", <ManagerRequestDetail />)} />
-                  <Route path="/manager/subscription" element={legacy(L.Subscription, "Abonnement", "Subscription")} />
-                  <Route path="/manager/payment-tracking" element={legacy(L.PaymentTracking, "Suivi des paiements", "Payments")} />
-                  <Route path="/manager/settings" element={legacy(L.ManagerSettings, "Réglages", "Settings")} />
-                  <Route path="/manager/analytics" element={legacy(L.Analytics, "Statistiques", "Statistics", "analytics")} />
-                  <Route path="/manager/team" element={legacy(L.Team, "Équipe", "Team", "team")} />
-                  <Route path="/manager/projects" element={legacy(L.ManagerProjects, "Projets", "Projects", "projects")} />
+                  <Route path="/manager/subscription" element={<Subscription />} />
+                  <Route path="/manager/payment-tracking" element={<Navigate to="/manager/subscription" replace />} />
+                  <Route path="/manager/settings" element={<Navigate to="/compte" replace />} />
+                  <Route path="/manager/analytics" element={gated("analytics", <Analytics />)} />
+                  <Route path="/manager/team" element={gated("team", <Team />)} />
+                  <Route path="/manager/projects" element={gated("projects", <P.List />)} />
+                  <Route path="/manager/projects/:id" element={gated("projects", <P.Detail />)} />
                 </Route>
                 <Route path="/manager/notifications" element={<Navigate to="/notifications" replace />} />
               </Route>

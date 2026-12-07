@@ -20,7 +20,7 @@ export default function ClientProfile() {
           <MenuItem icon={Heart} label={tx("Favoris", "Favourites")} sub={tx(`${favorites.length} talent${favorites.length > 1 ? "s" : ""}`, `${favorites.length} talent${favorites.length > 1 ? "s" : ""}`)} to="/favoris" />
           <MenuItem icon={FolderOpen} label={tx("Mes projets", "My projects")} to="/client/projects" />
         </div>
-        <CommonSettings settingsPath="/client/settings" notificationsBadge={badges?.notifications || 0} />
+        <CommonSettings notificationsBadge={badges?.notifications || 0} />
       </div>
     </Screen>
   )

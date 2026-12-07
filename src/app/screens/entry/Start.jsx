@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
-import { Search, Users, Check } from "lucide-react"
+import { Search, Users, Check, Moon, Sun } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
 import { useTx } from "../../tx"
 import { Loading, Screen } from "../../ui"
+import { useAppTheme } from "../../theme"
 
 export const ROLE_KEY = "kora-app-role"
 
@@ -19,6 +20,17 @@ export function LanguageToggle() {
       aria-label={language === "en" ? "Passer en français" : "Switch to English"}
     >
       {language === "en" ? "EN · FR" : "FR · EN"}
+    </button>
+  )
+}
+
+export function ThemeToggle() {
+  const { tx } = useTx()
+  const { effective, setChoice } = useAppTheme()
+  const light = effective === "light"
+  return (
+    <button type="button" className="ka-icon-btn" style={{ width: 34, height: 34, borderRadius: 999 }} onClick={() => setChoice(light ? "dark" : "light")} aria-label={light ? tx("Passer en mode sombre", "Switch to dark mode") : tx("Passer en mode clair", "Switch to light mode")}>
+      {light ? <Moon size={16} /> : <Sun size={16} />}
     </button>
   )
 }
@@ -50,7 +62,7 @@ export default function Start() {
     <Screen>
       <div className="ka-between" style={{ paddingTop: 8 }}>
         <span className="ka-logo">KORA</span>
-        <LanguageToggle />
+        <div className="ka-row" style={{ gap: 8 }}><ThemeToggle /><LanguageToggle /></div>
       </div>
       <h1 className="ka-h1" style={{ marginTop: 32 }}>{tx("Tu rejoins KORA en tant que…", "You're joining KORA as…")}</h1>
       <p className="ka-sub" style={{ margin: "8px 0 28px" }}>{tx("L'app s'adapte à ce que tu fais.", "The app adapts to what you do.")}</p>
@@ -64,7 +76,7 @@ export default function Start() {
                 <span style={{ fontWeight: 600, fontSize: 17 }}>{title}</span>
                 <span className="ka-sub">{text}</span>
               </span>
-              {on && <span style={{ width: 22, height: 22, borderRadius: "50%", background: "var(--ka-gold)", color: "#0a0a0b", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Check size={14} strokeWidth={3} /></span>}
+              {on && <span style={{ width: 22, height: 22, borderRadius: "50%", background: "var(--ka-gold)", color: "var(--ka-on-gold)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Check size={14} strokeWidth={3} /></span>}
             </button>
           )
         })}

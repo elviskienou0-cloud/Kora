@@ -1,22 +1,23 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Bell, ChevronRight, FileText, Globe, HelpCircle, LifeBuoy, Lock, LogOut, Mail, Shield, Volume2 } from "lucide-react"
+import { Bell, ChevronRight, FileText, Globe, HelpCircle, LifeBuoy, Lock, LogOut, Mail, Moon, Shield, Volume2 } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
-import NotificationSoundSettings from "@/components/NotificationSoundSettings.jsx"
+import { isNotificationSoundEnabled, setNotificationSoundEnabled, testNotificationSound } from "@/lib/notificationSound"
 import { useTx } from "../../tx"
-import { Avatar, Sheet } from "../../ui"
+import { Avatar, Sheet, Switch } from "../../ui"
+import { useAppTheme } from "../../theme"
 
 export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
   const content = (
     <>
-      <Icon size={20} color="#d6a84e" aria-hidden="true" />
+      <Icon size={20} className="ka-ic-gold" aria-hidden="true" />
       <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 1 }}>
         <span style={{ fontSize: 15 }}>{label}</span>
         {sub && <span className="ka-small">{sub}</span>}
       </span>
       {badge > 0 && <span className="ka-badge">{badge}</span>}
-      <ChevronRight size={16} color="#5a5650" aria-hidden="true" />
+      <ChevronRight size={16} className="ka-ic-dim" aria-hidden="true" />
     </>
   )
   return to ? <Link to={to}>{content}</Link> : <button type="button" onClick={onClick}>{content}</button>
@@ -35,9 +36,30 @@ export function ProfileHeader({ subtitle }) {
   )
 }
 
+function SoundSettings() {
+  const { tx } = useTx()
+  const [on, setOn] = useState(() => isNotificationSoundEnabled())
+  const toggle = async (next) => {
+    setNotificationSoundEnabled(next)
+    setOn(next)
+    if (next) await testNotificationSound()
+  }
+  return (
+    <div className="ka-stack">
+      <div className="ka-between">
+        <span style={{ display: "flex", flexDirection: "column", gap: 2 }}><span>{tx("Son des notifications", "Notification sound")}</span><span className="ka-small">{tx("Nouveaux messages et demandes, quand l'app est ouverte", "New messages and requests while the app is open")}</span></span>
+        <Switch checked={on} onChange={toggle} label={tx("Son des notifications", "Notification sound")} />
+      </div>
+      <button type="button" className="ka-btn ghost block" onClick={() => testNotificationSound()} disabled={!on}>{tx("Tester le son", "Test the sound")}</button>
+    </div>
+  )
+}
+
 /** Réglages communs aux clients et aux managers : langue, son, sécurité, aide, déconnexion. */
-export function CommonSettings({ settingsPath, notificationsBadge = 0 }) {
+export function CommonSettings({ notificationsBadge = 0 }) {
   const { tx, language, setLanguage } = useTx()
+  const { choice, setChoice } = useAppTheme()
+  const themeLabel = { dark: tx("Sombre", "Dark"), light: tx("Clair", "Light"), system: tx("Comme le téléphone", "Match phone") }
   const { logout } = useAuth()
   const [sheet, setSheet] = useState(null)
   return (
@@ -45,8 +67,9 @@ export function CommonSettings({ settingsPath, notificationsBadge = 0 }) {
       <div className="ka-list">
         <MenuItem icon={Bell} label={tx("Notifications", "Notifications")} to="/notifications" badge={notificationsBadge} />
         <MenuItem icon={Volume2} label={tx("Son et alertes", "Sound and alerts")} onClick={() => setSheet("sound")} />
+        <MenuItem icon={Moon} label={tx("Apparence", "Appearance")} sub={themeLabel[choice]} onClick={() => setSheet("theme")} />
         <MenuItem icon={Globe} label={tx("Langue", "Language")} sub={language === "en" ? "English" : "Français"} onClick={() => setSheet("lang")} />
-        <MenuItem icon={Lock} label={tx("Compte et sécurité", "Account and security")} sub={tx("Nom, mot de passe", "Name, password")} to={settingsPath} />
+        <MenuItem icon={Lock} label={tx("Compte et sécurité", "Account and security")} sub={tx("Profil, préférences, mot de passe", "Profile, preferences, password")} to="/compte" />
         <MenuItem icon={Shield} label={tx("Mes données", "My data")} to="/mes-donnees" />
       </div>
       <div className="ka-list">
@@ -64,8 +87,15 @@ export function CommonSettings({ settingsPath, notificationsBadge = 0 }) {
           ))}
         </div>
       </Sheet>
+      <Sheet open={sheet === "theme"} onClose={() => setSheet(null)} title={tx("Apparence", "Appearance")}>
+        <div className="ka-stack">
+          {["dark", "light", "system"].map((v) => (
+            <button key={v} type="button" className={`ka-role${choice === v ? " on" : ""}`} style={{ padding: 16 }} onClick={() => { setChoice(v); setSheet(null) }}>{themeLabel[v]}</button>
+          ))}
+        </div>
+      </Sheet>
       <Sheet open={sheet === "sound"} onClose={() => setSheet(null)} title={tx("Son et alertes", "Sound and alerts")}>
-        <NotificationSoundSettings />
+        <SoundSettings />
       </Sheet>
       <Sheet open={sheet === "logout"} onClose={() => setSheet(null)} title={tx("Se déconnecter ?", "Sign out?")}>
         <div className="ka-actions">

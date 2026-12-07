@@ -202,10 +202,10 @@ export default function TalentWizard() {
       {step === 1 && (
         <div className="ka-stack">
           <div style={{ position: "relative", marginBottom: 44 }}>
-            <button type="button" onClick={() => coverRef.current?.click()} style={{ width: "100%", height: 130, borderRadius: 18, border: "1px dashed var(--ka-gold-line)", background: coverUrl ? `center/cover no-repeat url("${coverUrl}")` : "#141210", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <button type="button" onClick={() => coverRef.current?.click()} style={{ width: "100%", height: 130, borderRadius: 18, border: "1px dashed var(--ka-gold-line)", background: coverUrl ? `center/cover no-repeat url("${coverUrl}")` : "var(--ka-ph-dash)", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               {!coverUrl && <><Camera size={20} />{tx("Photo de couverture", "Cover photo")}</>}
             </button>
-            <button type="button" onClick={() => avatarRef.current?.click()} aria-label={tx("Photo de profil", "Profile photo")} style={{ position: "absolute", left: 16, bottom: -42, width: 86, height: 86, borderRadius: "50%", border: "3px solid var(--ka-bg)", outline: "2px dashed var(--ka-gold)", background: avatarUrl ? `center/cover no-repeat url("${avatarUrl}")` : "#1c1c1f", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <button type="button" onClick={() => avatarRef.current?.click()} aria-label={tx("Photo de profil", "Profile photo")} style={{ position: "absolute", left: 16, bottom: -42, width: 86, height: 86, borderRadius: "50%", border: "3px solid var(--ka-bg)", outline: "2px dashed var(--ka-gold)", background: avatarUrl ? `center/cover no-repeat url("${avatarUrl}")` : "var(--ka-surface-2)", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {!avatarUrl && <Camera size={22} />}
             </button>
             <input ref={coverRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pickImage(setCoverFile)} />
@@ -266,14 +266,14 @@ export default function TalentWizard() {
         <div className="ka-stack">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 6 }}>
             {filePreviews.map((p, i) => (
-              <div key={p.url} style={{ position: "relative", aspectRatio: 1, borderRadius: 12, overflow: "hidden", background: "#1e1c22" }}>
+              <div key={p.url} style={{ position: "relative", aspectRatio: 1, borderRadius: 12, overflow: "hidden", background: "var(--ka-ph-2)" }}>
                 {p.file.type.startsWith("video/") ? <video src={p.url} muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   : p.file.type.startsWith("image/") ? <img src={p.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   : <span className="ka-small" style={{ padding: 8, display: "block" }}>{p.file.name}</span>}
                 <button type="button" onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))} aria-label={tx("Retirer", "Remove")} style={{ position: "absolute", top: 4, right: 4, width: 28, height: 28, borderRadius: "50%", border: 0, background: "rgba(0,0,0,.7)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={14} /></button>
               </div>
             ))}
-            <button type="button" onClick={() => filesRef.current?.click()} aria-label={tx("Ajouter des photos ou vidéos", "Add photos or videos")} style={{ aspectRatio: 1, borderRadius: 12, border: "1px dashed var(--ka-gold-line)", background: "#141210", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center" }}><Plus size={24} /></button>
+            <button type="button" onClick={() => filesRef.current?.click()} aria-label={tx("Ajouter des photos ou vidéos", "Add photos or videos")} style={{ aspectRatio: 1, borderRadius: 12, border: "1px dashed var(--ka-gold-line)", background: "var(--ka-ph-dash)", color: "var(--ka-gold)", display: "flex", alignItems: "center", justifyContent: "center" }}><Plus size={24} /></button>
             <input ref={filesRef} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,application/pdf" hidden onChange={pickFiles} />
           </div>
           <span className="ka-hint">{editing ? tx("Les nouveaux fichiers s'ajoutent au portfolio existant. 50 Mo maximum par fichier.", "New files are added to the existing portfolio. 50 MB max per file.") : tx("Images et vidéos, 50 Mo maximum par fichier.", "Images and videos, 50 MB max per file.")}</span>

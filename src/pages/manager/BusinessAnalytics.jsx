@@ -12,7 +12,7 @@ import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { supabase } from "@/lib/supabase"
 import { createXlsxBytes } from "@/lib/xlsxExport.js"
 
-function saveExcel(data, language) {
+export function saveExcel(data, language) {
   const english = language === "en"
   const summaryRows = [
     [english ? "Metric" : "Indicateur", english ? "Value" : "Valeur"],
@@ -52,7 +52,7 @@ function saveExcel(data, language) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function savePdf(data, language) {
+export function savePdf(data, language) {
   const doc = new jsPDF()
   const title = language === "en" ? "KORA activity report" : "Rapport d'activité KORA"
   const lines = [

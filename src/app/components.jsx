@@ -18,7 +18,7 @@ export function TalentFeature({ talent }) {
       {img && <img src={img} alt="" loading="lazy" />}
       {talent.verified && <span className="ka-pill new">{tx("Vérifié", "Verified")}</span>}
       <span style={{ fontWeight: 600, fontSize: 16 }} className="ka-ellipsis">{talentName(talent)}</span>
-      <span className="ka-ellipsis" style={{ fontSize: 13, color: "#c9c3b6" }}>{talentMeta(talent)}</span>
+      <span className="ka-ellipsis" style={{ fontSize: 13, color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
       {rate != null && <span style={{ fontSize: 13, color: "var(--ka-gold)", fontWeight: 600, marginTop: 4 }}>{tx("À partir de", "From")} {formatMoney(rate, talent.currency, language)}</span>}
     </Link>
   )
@@ -32,10 +32,10 @@ export function TalentTile({ talent }) {
       {img && <img src={img} alt="" loading="lazy" />}
       <span className="ka-row" style={{ gap: 4 }}>
         <span style={{ fontWeight: 600, fontSize: 14 }} className="ka-ellipsis">{talentName(talent)}</span>
-        {talent.verified && <BadgeCheck size={14} color="#d6a84e" style={{ flexShrink: 0 }} />}
+        {talent.verified && <BadgeCheck size={14} className="ka-ic-gold" style={{ flexShrink: 0 }} />}
       </span>
-      <span className="ka-ellipsis" style={{ fontSize: 12, color: "#c9c3b6" }}>{talentMeta(talent)}</span>
-      {rating > 0 && <span className="ka-row" style={{ gap: 4, fontSize: 12, color: "var(--ka-gold)" }}><Star size={12} fill="#d6a84e" />{rating.toFixed(1).replace(".", ",")}</span>}
+      <span className="ka-ellipsis" style={{ fontSize: 12, color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
+      {rating > 0 && <span className="ka-row" style={{ gap: 4, fontSize: 12, color: "var(--ka-gold)" }}><Star size={12} fill="currentColor" />{rating.toFixed(1).replace(".", ",")}</span>}
     </Link>
   )
 }

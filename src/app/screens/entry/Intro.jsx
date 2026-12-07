@@ -13,15 +13,15 @@ function Visual({ kind }) {
     return (
       <div className="ka-hero" style={{ justifyContent: "flex-end" }}>
         <div style={{ position: "absolute", top: 24, left: 24, right: 24, display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 8 }}>
-          {tile("#2a2418", 150)}{tile("#3a2f1a", 190)}{tile("#221f1a", 130)}
+          {tile("var(--ka-ph)", 150)}{tile("var(--ka-ph-3)", 190)}{tile("var(--ka-ph-2)", 130)}
         </div>
-        <div className="ka-row" style={{ position: "relative", background: "rgba(10,10,11,.85)", border: "1px solid #3a3220", borderRadius: 16, padding: "12px 14px" }}>
+        <div className="ka-row" style={{ position: "relative", background: "var(--ka-glass)", border: "1px solid var(--ka-gold-line-soft)", borderRadius: 16, padding: "12px 14px" }}>
           <span className="ka-avatar ring" style={{ width: 40, height: 40 }} />
           <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <span style={{ fontWeight: 600 }}>{tx("Talents vérifiés", "Verified talent")}</span>
             <span className="ka-small">{tx("Musique, danse, mode, humour…", "Music, dance, fashion, comedy…")}</span>
           </span>
-          <BadgeCheck size={22} color="#d6a84e" />
+          <BadgeCheck size={22} className="ka-ic-gold" />
         </div>
       </div>
     )
@@ -33,9 +33,9 @@ function Visual({ kind }) {
           {[["24", tx("Projets", "Projects")], ["4,9", tx("Note", "Rating")], ["18", tx("Avis", "Reviews")]].map(([v, l]) => <div key={l} style={{ textAlign: "center" }}><b style={{ display: "block" }}>{v}</b><span className="ka-small">{l}</span></div>)}
         </div></div>
         <div className="ka-grid3" style={{ borderRadius: 14, overflow: "hidden", flex: 1 }}>
-          {["#2a2418", "#1e1c22", "#221f1a", "#3a2f1a", "#1a1a1d", "#2a2418"].map((c, i) => <div key={i} style={{ background: c, display: "flex", alignItems: "center", justifyContent: "center" }}>{i === 1 ? <Image size={18} color="#8c8678" /> : null}</div>)}
+          {["var(--ka-ph)", "var(--ka-ph-2)", "var(--ka-ph-2)", "var(--ka-ph-3)", "var(--ka-ph-3)", "var(--ka-ph)"].map((c, i) => <div key={i} style={{ background: c, display: "flex", alignItems: "center", justifyContent: "center" }}>{i === 1 ? <Image size={18} className="ka-ic-dim" /> : null}</div>)}
         </div>
-        <div className="ka-row"><Star size={16} color="#d6a84e" fill="#d6a84e" /><span className="ka-small">{tx("Avis laissés après chaque prestation", "Reviews left after every booking")}</span></div>
+        <div className="ka-row"><Star size={16} className="ka-ic-gold" fill="currentColor" /><span className="ka-small">{tx("Avis laissés après chaque prestation", "Reviews left after every booking")}</span></div>
       </div>
     )
   }
@@ -61,10 +61,10 @@ function Visual({ kind }) {
           <div className="ka-actions" style={{ marginTop: 6 }}><span className="ka-btn sm ghost" style={{ height: 36 }}>{tx("Refuser", "Decline")}</span><span className="ka-btn sm" style={{ height: 36 }}>{tx("Accepter", "Accept")}</span></div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 8 }}>
-          {["#2a2418", "#1e1c22"].map((c) => <div key={c} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0", borderRadius: 14, background: "var(--ka-surface-2)" }}><span className="ka-avatar ring" style={{ width: 44, height: 44, background: c }} /><span className="ka-small">Talent</span></div>)}
+          {["var(--ka-ph)", "var(--ka-ph-2)"].map((c) => <div key={c} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0", borderRadius: 14, background: "var(--ka-surface-2)" }}><span className="ka-avatar ring" style={{ width: 44, height: 44, background: c }} /><span className="ka-small">Talent</span></div>)}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 14, border: "1px dashed var(--ka-gold-line)", color: "var(--ka-gold)" }}><Plus size={20} /><span className="ka-small" style={{ color: "inherit" }}>{tx("Ajouter", "Add")}</span></div>
         </div>
-        <div className="ka-row ka-push" style={{ background: "var(--ka-surface-2)", borderRadius: 14, padding: "12px 14px" }}><TrendingUp size={18} color="#d6a84e" /><span className="ka-small ka-grow">{tx("Vues des profils", "Profile views")}</span><b className="ka-gold">+38 %</b></div>
+        <div className="ka-row ka-push" style={{ background: "var(--ka-surface-2)", borderRadius: 14, padding: "12px 14px" }}><TrendingUp size={18} className="ka-ic-gold" /><span className="ka-small ka-grow">{tx("Vues des profils", "Profile views")}</span><b className="ka-gold">+38 %</b></div>
       </div>
     )
   }
@@ -73,7 +73,7 @@ function Visual({ kind }) {
       <div className="ka-hero" style={{ justifyContent: "center", gap: 14 }}>
         {[tx("Identité", "Identity"), tx("Profil et cachet", "Profile and fee"), tx("Portfolio", "Portfolio")].map((s, i) => (
           <div key={s} className="ka-row" style={{ background: "var(--ka-surface-2)", borderRadius: 16, padding: 14 }}>
-            <span style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--ka-gold)", color: "#0a0a0b", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{i + 1}</span>
+            <span style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--ka-gold)", color: "var(--ka-on-gold)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{i + 1}</span>
             <span style={{ fontWeight: 600 }}>{s}</span>
           </div>
         ))}

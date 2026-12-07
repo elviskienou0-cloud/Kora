@@ -10,14 +10,15 @@ import { subscriptionState } from "../../lib/managerTalents"
 import { isPendingStatus, useRequestDecision } from "./decision"
 import { RequestCard } from "./Requests"
 
-export function SubscriptionCard({ subscription, talentCount, compact = false }) {
+export function SubscriptionCard({ subscription, talentCount, compact = false, linked = true }) {
   const { tx, language } = useTx()
   const sub = subscriptionState(subscription, talentCount)
   const label = sub.expired ? tx("Expiré", "Expired") : sub.status === "trialing" || sub.status === "trial" ? tx("Essai", "Trial") : tx("Actif", "Active")
   const total = 30
+  const Wrap = linked ? Link : "div"
   const pct = sub.daysLeft == null ? 100 : Math.max(4, Math.min(100, Math.round((sub.daysLeft / total) * 100)))
   return (
-    <Link to="/manager/subscription" className="ka-card gold ka-row" style={{ gap: 14 }}>
+    <Wrap to="/manager/subscription" className="ka-card gold ka-row" style={{ gap: 14 }}>
       <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <span className="ka-overline">{tx("Abonnement", "Subscription")} {sub.plan}</span>
         <span style={{ fontSize: 16, fontWeight: 600, color: sub.expired ? "var(--ka-red)" : undefined }}>
@@ -26,8 +27,8 @@ export function SubscriptionCard({ subscription, talentCount, compact = false })
         {!compact && sub.end && <span className="ka-small">{sub.expired ? tx("Depuis le", "Since") : tx("Jusqu'au", "Until")} {formatDay(sub.end, language)}</span>}
         {!sub.expired && sub.daysLeft != null && <div className="ka-progress" style={{ marginTop: 6 }}><span style={{ width: `${pct}%` }} /></div>}
       </span>
-      <span className="ka-btn sm" style={{ height: 40 }}>{sub.expired || (sub.daysLeft != null && sub.daysLeft <= 7) ? tx("Renouveler", "Renew") : tx("Gérer", "Manage")}</span>
-    </Link>
+      {linked && <span className="ka-btn sm" style={{ height: 40 }}>{sub.expired || (sub.daysLeft != null && sub.daysLeft <= 7) ? tx("Renouveler", "Renew") : tx("Gérer", "Manage")}</span>}
+    </Wrap>
   )
 }
 

@@ -7,12 +7,11 @@ import { useAuth } from "@/lib/AuthContext"
 import { createDirectConversation } from "@/lib/messaging"
 import { getVisibleDailyRate } from "@/lib/talentRate"
 import { buildTalentShareUrl } from "@/lib/talentShare"
-import ReportButton from "@/components/ReportButton.jsx"
-import TalentReviews from "@/components/reviews/TalentReviews.jsx"
 import { formatMoney, talentName, useTx } from "../../tx"
 import { Avatar, Empty, ErrorBlock, Loading, Screen, Sheet, TopBar } from "../../ui"
 import { setFavorite, useFavoriteIds, useTalentDetail } from "../../lib/data"
 import { linkAppName, openExternal } from "../../lib/links"
+import { ReportTalent, TalentReviewsTab } from "./TalentExtras"
 
 function isVideo(item) {
   return item.type === "video" || String(item.mime_type || "").startsWith("video/")
@@ -90,10 +89,10 @@ export default function TalentScreen() {
   return (
     <Screen flush>
       <div className="ka-pad">
-        <TopBar title={<span className="ka-row" style={{ gap: 6 }}>{name}{talent.verified && <BadgeCheck size={16} color="#d6a84e" aria-label={tx("Vérifié", "Verified")} />}</span>}>
+        <TopBar title={<span className="ka-row" style={{ gap: 6 }}>{name}{talent.verified && <BadgeCheck size={16} className="ka-ic-gold" aria-label={tx("Vérifié", "Verified")} />}</span>}>
           {isClient && (
             <button type="button" className="ka-icon-btn bare" onClick={toggleFavorite} aria-pressed={liked} aria-label={liked ? tx("Retirer des favoris", "Remove from favourites") : tx("Ajouter aux favoris", "Add to favourites")}>
-              <Heart size={22} color={liked ? "#d6a84e" : "currentColor"} fill={liked ? "#d6a84e" : "none"} />
+              <Heart size={22} className={liked ? "ka-ic-gold" : undefined} fill={liked ? "currentColor" : "none"} />
             </button>
           )}
           <button type="button" className="ka-icon-btn bare" onClick={() => setMore(true)} aria-label={tx("Plus d'options", "More options")}><MoreHorizontal size={22} /></button>
@@ -158,7 +157,7 @@ export default function TalentScreen() {
       </div>
 
       {tab === "avis" ? (
-        <div className="ka-pad" style={{ paddingTop: 16 }}><TalentReviews talentId={talent.id} /></div>
+        <div className="ka-pad" style={{ paddingTop: 16, paddingBottom: 24 }}><TalentReviewsTab talentId={talent.id} /></div>
       ) : grid.length === 0 ? (
         <Empty icon={tab === "videos" ? Video : Grid3X3} title={tab === "videos" ? tx("Pas encore de vidéo", "No videos yet") : tx("Pas encore de photo", "No photos yet")} />
       ) : (
@@ -188,7 +187,7 @@ export default function TalentScreen() {
       <Sheet open={more} onClose={() => setMore(false)} title={tx("Options", "Options")}>
         <div className="ka-stack">
           <button type="button" className="ka-btn ghost block" onClick={() => { setMore(false); share() }}>{tx("Partager le profil", "Share profile")}</button>
-          {!isOwn && <ReportButton targetType="talent" targetId={talent.id} redirectPath={`/talent/${talent.id}`} variant="outline" className="h-12 w-full rounded-2xl" />}
+          {!isOwn && <ReportTalent talentId={talent.id} onDone={() => setMore(false)} />}
         </div>
       </Sheet>
     </Screen>
