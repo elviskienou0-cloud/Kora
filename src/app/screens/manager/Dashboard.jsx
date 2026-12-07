@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom"
-import { Bell, Inbox, Plus } from "lucide-react"
+import { BarChart3, Bell, CreditCard, Inbox, Plus, Share2, UserPlus } from "lucide-react"
+import { toast } from "sonner"
+import { buildTalentShareUrl } from "@/lib/talentShare"
 
 import { useAuth } from "@/lib/AuthContext"
 import { useRequestsQuery } from "@/hooks/queries/useRequestsQuery"
-import { formatDay, useTx } from "../../tx"
-import { Empty, Screen, SectionHead, Skeletons } from "../../ui"
+import { formatDay, talentName, useTx } from "../../tx"
+import { Avatar, CountUp, Empty, Meter, Screen, SectionHead, Skeletons } from "../../ui"
 import { useBadges, useMySubscription, useMyTalents, useProfilesByIds, useTalentsByIds } from "../../lib/data"
 import { subscriptionState } from "../../lib/managerTalents"
 import { isPendingStatus, useRequestDecision } from "./decision"
@@ -32,6 +34,11 @@ export function SubscriptionCard({ subscription, talentCount, compact = false, l
   )
 }
 
+export function completeness(t) {
+  const checks = [Boolean(t.avatar_url), Boolean(t.cover_url), String(t.bio || "").trim().length >= 30, t.daily_rate != null && t.daily_rate !== "", Boolean(t.city), t.status === "published"]
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100)
+}
+
 export default function ManagerDashboard() {
   const { tx } = useTx()
   const { user } = useAuth()
@@ -46,11 +53,21 @@ export default function ManagerDashboard() {
   const clients = useProfilesByIds(pending.slice(0, 5).map((r) => r.client_id)).data || {}
   const decision = useRequestDecision()
   const myTalents = talents.data || []
+  const toImprove = myTalents.map((t) => ({ t, score: completeness(t) })).filter((x) => x.score < 100).sort((a, b) => a.score - b.score).slice(0, 3)
+  const shareFirst = async () => {
+    const t = myTalents.find((x) => x.status === "published") || myTalents[0]
+    if (!t) { toast.info(tx("Ajoute d'abord un talent.", "Add a talent first.")); return }
+    const url = buildTalentShareUrl(t.id)
+    try {
+      if (navigator.share) await navigator.share({ title: `${talentName(t)} — KORA`, url })
+      else { await navigator.clipboard.writeText(url); toast.success(tx("Lien du profil copié", "Profile link copied")) }
+    } catch { /* partage annulé */ }
+  }
   const accepted = rows.filter((r) => ["accepted", "completed"].includes(String(r.status).toLowerCase())).length
 
   return (
     <Screen tabs>
-      <div className="ka-stack" style={{ gap: 18 }}>
+      <div className="ka-stack ka-stagger" style={{ gap: 18 }}>
         <div className="ka-between">
           <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
             <span className="ka-small">{tx("Bonjour,", "Hello,")}</span>
@@ -65,15 +82,40 @@ export default function ManagerDashboard() {
         {subscription.isLoading ? <Skeletons count={1} height={92} /> : <SubscriptionCard subscription={subscription.data} talentCount={myTalents.length} />}
 
         <div className="ka-stats">
-          <Link to="/manager/requests" className="ka-stat"><b className="ka-gold">{pending.length}</b><span className="ka-small">{tx("En attente", "Pending")}</span></Link>
-          <Link to="/manager/talents" className="ka-stat"><b>{myTalents.length}</b><span className="ka-small">{tx("Talents", "Talents")}</span></Link>
-          <Link to="/manager/analytics" className="ka-stat"><b>{accepted}</b><span className="ka-small">{tx("Acceptées", "Accepted")}</span></Link>
+          <Link to="/manager/requests" className="ka-stat"><b className="ka-gold"><CountUp value={pending.length} /></b><span className="ka-small">{tx("En attente", "Pending")}</span></Link>
+          <Link to="/manager/talents" className="ka-stat"><b><CountUp value={myTalents.length} /></b><span className="ka-small">{tx("Talents", "Talents")}</span></Link>
+          <Link to="/manager/analytics" className="ka-stat"><b><CountUp value={accepted} /></b><span className="ka-small">{tx("Acceptées", "Accepted")}</span></Link>
+        </div>
+
+        <div className="ka-quick">
+          <Link to="/manager/talents/nouveau" className="ka-press"><UserPlus size={22} />{tx("Ajouter", "Add")}</Link>
+          <button type="button" className="ka-press" onClick={shareFirst}><Share2 size={22} />{tx("Partager", "Share")}</button>
+          <Link to="/manager/analytics" className="ka-press"><BarChart3 size={22} />{tx("Stats", "Stats")}</Link>
+          <Link to="/manager/subscription" className="ka-press"><CreditCard size={22} />{tx("Formule", "Plan")}</Link>
         </div>
 
         <SectionHead title={tx("Demandes à traiter", "Requests to handle")} to="/manager/requests" />
         {requests.isLoading ? <Skeletons count={2} height={110} />
           : pending.length === 0 ? <Empty icon={Inbox} title={tx("Tout est à jour", "All caught up")} text={tx("Aucune demande en attente.", "No pending requests.")} />
           : pending.slice(0, 5).map((r) => <RequestCard key={r.id} r={r} talent={talentMap[r.talent_id]} client={clients[r.client_id]} decision={decision} />)}
+
+        {toImprove.length > 0 && (
+          <>
+            <SectionHead title={tx("Profils à compléter", "Profiles to complete")} to="/manager/talents" />
+            <div className="ka-list">
+              {toImprove.map(({ t, score }) => (
+                <Link key={t.id} to={`/manager/talents/${t.id}/modifier`}>
+                  <Avatar src={t.avatar_url} name={talentName(t)} size={40} ring />
+                  <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <span style={{ fontWeight: 600 }} className="ka-ellipsis">{talentName(t)}</span>
+                    <span className="ka-small">{t.status !== "published" ? tx("Pas encore publié", "Not published yet") : tx("Un profil complet reçoit plus de demandes", "Complete profiles get more requests")}</span>
+                  </span>
+                  <Meter value={score} />
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
 
         {!talents.isLoading && myTalents.length === 0 && (
           <Link to="/manager/talents/nouveau" className="ka-btn ghost block" style={{ border: "1px dashed var(--ka-gold-line)", color: "var(--ka-gold)", background: "none" }}><Plus size={18} />{tx("Ajouter mon premier talent", "Add my first talent")}</Link>

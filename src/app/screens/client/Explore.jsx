@@ -85,7 +85,7 @@ export default function Explore() {
         ) : (
           <>
             <span className="ka-small">{activeCategory ? `${activeCategory.name} · ` : ""}{tx(`${total} talent${total > 1 ? "s" : ""}`, `${total} talent${total > 1 ? "s" : ""}`)}</span>
-            <div className="ka-tilegrid">
+            <div className="ka-tilegrid ka-stagger">
               {items.map((t) => <TalentTile key={t.id} talent={t} />)}
             </div>
             {hasMore && (

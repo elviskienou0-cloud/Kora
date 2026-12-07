@@ -63,7 +63,7 @@ export default function Notifications() {
         : query.isError && !rows.length ? <ErrorBlock error={query.error} onRetry={() => query.refetch()} />
         : rows.length === 0 ? <Empty icon={Bell} title={tx("Rien de nouveau", "Nothing new")} text={tx("Tes demandes, messages et rappels apparaîtront ici.", "Requests, messages and reminders will show up here.")} />
         : (
-          <div className="ka-list">
+          <div className="ka-list ka-stagger">
             {rows.map((n) => {
               const Icon = iconFor(n)
               const isUnread = !n.is_read && !n.read_at

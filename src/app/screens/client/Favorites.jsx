@@ -43,7 +43,7 @@ export default function Favorites() {
           <Empty icon={Heart} title={tx("Aucun favori", "No favourites")} text={tx("Touche le cœur sur un profil pour le retrouver ici.", "Tap the heart on a profile to keep it here.")}
             action={<Link to="/explorer" className="ka-btn sm">{tx("Explorer", "Explore")}</Link>} />
         ) : (
-          <div className="ka-tilegrid">{rows.map((t) => <TalentTile key={t.id} talent={t} />)}</div>
+          <div className="ka-tilegrid ka-stagger">{rows.map((t) => <TalentTile key={t.id} talent={t} />)}</div>
         )}
     </Screen>
   )

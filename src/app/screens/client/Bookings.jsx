@@ -8,6 +8,8 @@ import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
 import { createDirectConversation } from "@/lib/messaging"
 import { useRequestsQuery } from "@/hooks/queries/useRequestsQuery"
+import { useTalentsQuery } from "@/hooks/queries/useTalentsQuery"
+import { TalentTile } from "../../components"
 import { formatDay, formatMoney, talentName, useTx } from "../../tx"
 import { Avatar, Empty, ErrorBlock, Screen, Sheet, Skeletons, StatusPill } from "../../ui"
 import { useTalentsByIds } from "../../lib/data"
@@ -39,6 +41,19 @@ function useRequestDetail(id) {
       return { request: data, project }
     },
   })
+}
+
+export function Suggestions() {
+  const { tx } = useTx()
+  const q = useTalentsQuery({ pageSize: 4, available: true })
+  const rows = q.data?.data || []
+  if (!rows.length) return null
+  return (
+    <div className="ka-stack">
+      <h2 className="ka-h2" style={{ fontSize: 17 }}>{tx("À découvrir", "To discover")}</h2>
+      <div className="ka-tilegrid">{rows.map((t) => <TalentTile key={t.id} talent={t} />)}</div>
+    </div>
+  )
 }
 
 export default function Bookings() {
@@ -80,7 +95,7 @@ export default function Bookings() {
 
   return (
     <Screen tabs>
-      <div className="ka-stack">
+      <div className="ka-stack ka-stagger">
         <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Réservations", "Bookings")}</h1>
         <div className="ka-scroll-x">
           {FILTERS.map(([key, fr, en]) => (
@@ -92,8 +107,11 @@ export default function Bookings() {
         ) : query.isError && !rows.length ? (
           <ErrorBlock error={query.error} onRetry={() => query.refetch()} />
         ) : visible.length === 0 ? (
-          <Empty icon={CalendarDays} title={tx("Aucune réservation", "No bookings")} text={tx("Trouve un talent et envoie-lui une demande.", "Find a talent and send a request.")}
-            action={<Link to="/explorer" className="ka-btn sm">{tx("Explorer les talents", "Explore talent")}</Link>} />
+          <>
+            <Empty icon={CalendarDays} title={filter === "all" ? tx("Aucune réservation", "No bookings") : tx("Rien dans ce filtre", "Nothing in this filter")} text={tx("Trouve un talent et envoie-lui une demande : la réponse du manager arrive ici.", "Find a talent and send a request: the manager's reply shows up here.")}
+              action={<Link to="/explorer" className="ka-btn sm">{tx("Explorer les talents", "Explore talent")}</Link>} />
+            {filter === "all" && <Suggestions />}
+          </>
         ) : (
           visible.map((r) => {
             const t = talents[r.talent_id]

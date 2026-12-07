@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { BadgeCheck, Star } from "lucide-react"
+import { BadgeCheck, Briefcase, Clapperboard, Code2, Footprints, Landmark, Laugh, Megaphone, Music, Palette, PartyPopper, Shirt, Sparkles, Star, Trophy, UtensilsCrossed } from "lucide-react"
 
 import { getVisibleDailyRate } from "@/lib/talentRate"
 import { formatMoney, talentName, useTx } from "./tx"
@@ -60,4 +60,17 @@ export function TalentRow({ talent, right = null, to }) {
       {right}
     </Link>
   )
+}
+
+const CAT_ICONS = [
+  [/musi|chant|artiste|son|dj/i, Music], [/dans/i, Footprints], [/mode|mannequin|beaut/i, Shirt],
+  [/humou|com[ée]d|divert/i, Laugh], [/sport/i, Trophy], [/gastro|traiteur|cuisin/i, UtensilsCrossed],
+  [/photo|vid[ée]o|cin[ée]|film|audiovis/i, Clapperboard], [/[ée]v[ée]nement|anim/i, PartyPopper],
+  [/culture|tradition/i, Landmark], [/design|graph|art/i, Palette], [/d[ée]velop|tech|code/i, Code2],
+  [/marketing|influen|contenu|r[ée]seau/i, Megaphone], [/finance|business|conseil/i, Briefcase],
+]
+/** Icône d'une catégorie d'après son nom. */
+export function categoryIcon(name = "") {
+  const found = CAT_ICONS.find(([re]) => re.test(name))
+  return found ? found[1] : Sparkles
 }

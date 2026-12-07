@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import {
   ChevronLeft, X, Home, Compass, CalendarDays, MessageCircle, User,
@@ -81,7 +81,7 @@ export function Skeletons({ count = 3, height = 76 }) {
 export function Empty({ icon: Icon = Inbox, title, text, action = null }) {
   return (
     <div className="ka-empty">
-      <Icon size={32} aria-hidden="true" />
+      <span className="ka-empty-art" aria-hidden="true"><span><Icon size={30} /></span></span>
       {title && <b>{title}</b>}
       {text && <span style={{ fontSize: 14, lineHeight: 1.45 }}>{text}</span>}
       {action}
@@ -199,5 +199,46 @@ export function TabBar({ role, badges = {} }) {
         </NavLink>
       ))}
     </nav>
+  )
+}
+
+/** Nombre qui monte de 0 à sa valeur à l'affichage. */
+export function CountUp({ value, duration = 700, format = (n) => n }) {
+  const target = Number(value || 0)
+  const [shown, setShown] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (reduce || !Number.isFinite(target)) { setShown(target); return undefined }
+    const start = performance.now()
+    const begin = from.current
+    let raf = 0
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 1 - (1 - t) ** 3
+      const v = begin + (target - begin) * eased
+      setShown(Number.isInteger(target) ? Math.round(v) : v)
+      if (t < 1) raf = requestAnimationFrame(tick)
+      else from.current = target
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return <>{format(shown)}</>
+}
+
+/** Anneau de progression (0–100). */
+export function Meter({ value, size = 44 }) {
+  const r = (size - 6) / 2
+  const c = 2 * Math.PI * r
+  const v = Math.max(0, Math.min(100, Number(value || 0)))
+  return (
+    <span className="ka-meter" style={{ width: size, height: size }} aria-label={`${v} %`}>
+      <svg width={size} height={size} aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ka-track)" strokeWidth="5" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ka-gold)" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (c * v) / 100} style={{ transition: "stroke-dashoffset .8s ease" }} />
+      </svg>
+      <b>{v}%</b>
+    </span>
   )
 }

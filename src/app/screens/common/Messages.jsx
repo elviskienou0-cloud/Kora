@@ -40,6 +40,8 @@ function ConversationRow({ item, userId, onOpen }) {
 
 function Inbox({ userId, onOpen }) {
   const { tx } = useTx()
+  const { user } = useAuth()
+  const isManager = user?.role === "manager"
   const [search, setSearch] = useState("")
   const [unreadOnly, setUnreadOnly] = useState(false)
   const query = useConversationsQuery({ userId, pageSize: 50 })
@@ -65,9 +67,11 @@ function Inbox({ userId, onOpen }) {
         {query.isLoading ? <Skeletons count={5} height={64} />
           : query.isError && !items.length ? <ErrorBlock error={query.error} onRetry={() => query.refetch()} />
           : visible.length === 0 ? (
-            <Empty icon={MessageCircle} title={tx("Aucune conversation", "No conversations")} text={tx("Les échanges avec les clients et les managers apparaissent ici.", "Your chats with clients and managers show up here.")} />
+            <Empty icon={MessageCircle} title={unreadOnly || search ? tx("Aucun résultat", "No results") : tx("Aucune conversation", "No conversations")}
+              text={isManager ? tx("Quand un client écrit à propos d'un de tes talents, la discussion s'ouvre ici.", "When a client writes about one of your talents, the chat opens here.") : tx("Ouvre le profil d'un talent et touche « Message » pour écrire à son manager.", "Open a talent's profile and tap “Message” to write to their manager.")}
+              action={!isManager && !search && !unreadOnly ? <Link to="/explorer" className="ka-btn sm">{tx("Trouver un talent", "Find a talent")}</Link> : null} />
           ) : (
-            <div>{visible.map((c) => <ConversationRow key={c.id} item={c} userId={userId} onOpen={onOpen} />)}</div>
+            <div className="ka-stagger">{visible.map((c) => <ConversationRow key={c.id} item={c} userId={userId} onOpen={onOpen} />)}</div>
           )}
       </div>
     </Screen>

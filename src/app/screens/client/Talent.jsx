@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
-import { BadgeCheck, Grid3X3, Heart, MoreHorizontal, Play, Share2, Star, Video } from "lucide-react"
+import { BadgeCheck, Banknote, Building2, CalendarCheck, Grid3X3, Heart, MapPin, MoreHorizontal, Play, Share2, Star, Tag, Video } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext"
 import { createDirectConversation } from "@/lib/messaging"
@@ -10,6 +10,8 @@ import { buildTalentShareUrl } from "@/lib/talentShare"
 import { formatMoney, talentName, useTx } from "../../tx"
 import { Avatar, Empty, ErrorBlock, Loading, Screen, Sheet, TopBar } from "../../ui"
 import { setFavorite, useFavoriteIds, useTalentDetail } from "../../lib/data"
+import { useTalentsQuery } from "@/hooks/queries/useTalentsQuery"
+import { TalentTile } from "../../components"
 import { linkAppName, openExternal } from "../../lib/links"
 import { ReportTalent, TalentReviewsTab } from "./TalentExtras"
 
@@ -37,6 +39,9 @@ export default function TalentScreen() {
   const photos = media.filter((m) => !isVideo(m))
   const videos = media.filter(isVideo)
   const links = (data?.portfolio || []).filter((p) => p.type === "link" && p.url)
+
+  const similarQuery = useTalentsQuery({ pageSize: 8, categoryId: data?.talent?.category_id || null, enabled: Boolean(data?.talent?.category_id) })
+  const similar = (similarQuery.data?.data || []).filter((t) => t.id !== id).slice(0, 4)
 
   if (isLoading) return <Loading />
   if (isError || !data) return <Screen><TopBar /><ErrorBlock error={error} onRetry={refetch} /></Screen>
@@ -98,7 +103,8 @@ export default function TalentScreen() {
           <button type="button" className="ka-icon-btn bare" onClick={() => setMore(true)} aria-label={tx("Plus d'options", "More options")}><MoreHorizontal size={22} /></button>
         </TopBar>
 
-        <div className="ka-row" style={{ gap: 20, marginTop: 4 }}>
+        {talent.cover_url && <div className="ka-cover" style={{ marginTop: 0 }}><img src={talent.cover_url} alt="" /></div>}
+        <div className="ka-row" style={{ gap: 20, marginTop: talent.cover_url ? -48 : 4, position: "relative" }}>
           <Avatar src={talent.avatar_url} name={name} size={88} ring />
           <div className="ka-grow" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", textAlign: "center" }}>
             <div><b style={{ fontSize: 18, display: "block" }}>{Number(talent.completed_projects || 0)}</b><span className="ka-small">{tx("Prestations", "Bookings")}</span></div>
@@ -174,6 +180,25 @@ export default function TalentScreen() {
               )}
             </button>
           ))}
+        </div>
+      )}
+
+      {tab !== "avis" && (
+        <div className="ka-pad ka-stack" style={{ paddingTop: 20, paddingBottom: 28 }}>
+          <div className="ka-card ka-infolist">
+            <h2 className="ka-h2" style={{ fontSize: 17, marginBottom: 4 }}>{tx("À propos", "About")}</h2>
+            {talent.categories?.name && <div><Tag size={18} /><span className="ka-grow">{talent.categories.name}</span></div>}
+            {(talent.city || talent.countries?.name) && <div><MapPin size={18} /><span className="ka-grow">{[talent.city, talent.countries?.name].filter(Boolean).join(", ")}</span></div>}
+            <div><Banknote size={18} /><span className="ka-grow">{rate != null ? `${formatMoney(rate, talent.currency, language)} / ${tx("jour", "day")}` : tx("Cachet sur demande", "Fee on request")}</span></div>
+            <div><CalendarCheck size={18} /><span className="ka-grow" style={{ color: talent.available === false ? "var(--ka-red)" : "var(--ka-green)" }}>{talent.available === false ? tx("Indisponible pour le moment", "Not available right now") : tx("Disponible pour de nouveaux projets", "Available for new projects")}</span></div>
+            {manager?.name && <div><Building2 size={18} /><span className="ka-grow">{tx("Géré par", "Managed by")} {manager.name}</span></div>}
+          </div>
+          {similar.length > 0 && (
+            <>
+              <h2 className="ka-h2" style={{ fontSize: 17 }}>{tx("Talents similaires", "Similar talent")}</h2>
+              <div className="ka-tilegrid">{similar.map((t) => <TalentTile key={t.id} talent={t} />)}</div>
+            </>
+          )}
         </div>
       )}
 

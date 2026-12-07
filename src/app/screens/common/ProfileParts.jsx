@@ -5,7 +5,7 @@ import { Bell, ChevronRight, FileText, Globe, HelpCircle, LifeBuoy, Lock, LogOut
 import { useAuth } from "@/lib/AuthContext"
 import { isNotificationSoundEnabled, setNotificationSoundEnabled, testNotificationSound } from "@/lib/notificationSound"
 import { useTx } from "../../tx"
-import { Avatar, Sheet, Switch } from "../../ui"
+import { Avatar, CountUp, Sheet, Switch } from "../../ui"
 import { useAppTheme } from "../../theme"
 
 export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
@@ -23,15 +23,28 @@ export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
   return to ? <Link to={to}>{content}</Link> : <button type="button" onClick={onClick}>{content}</button>
 }
 
-export function ProfileHeader({ subtitle }) {
+export function ProfileHeader({ subtitle, stats = [] }) {
   const { user } = useAuth()
   return (
-    <div className="ka-row" style={{ gap: 14 }}>
+    <div className="ka-welcome" style={{ gap: 16 }}>
+      <span className="ka-deco" aria-hidden="true" />
+    <div className="ka-row" style={{ gap: 14, position: "relative" }}>
       <Avatar src={user?.avatar} name={user?.name} size={64} square />
       <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
         <span style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, fontWeight: 700 }} className="ka-ellipsis">{user?.name || "KORA"}</span>
         <span className="ka-small ka-ellipsis">{subtitle || user?.email}</span>
       </span>
+    </div>
+      {stats.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))`, gap: 8, position: "relative" }}>
+          {stats.map(([label, value, format]) => (
+            <div key={label} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "10px 12px", borderRadius: 14, background: "var(--ka-surface)" }}>
+              <b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20 }}><CountUp value={value} format={format} /></b>
+              <span className="ka-small">{label}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -39,7 +39,7 @@ export default function ManagerTalents() {
 
   return (
     <Screen tabs>
-      <div className="ka-stack">
+      <div className="ka-stack ka-stagger">
         <div className="ka-between">
           <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Mes talents", "My talents")}</h1>
           {sub.canCreate && <Link to="/manager/talents/nouveau" className="ka-icon-btn" style={{ background: "var(--ka-gold)", color: "var(--ka-on-gold)", border: 0 }} aria-label={tx("Ajouter un talent", "Add a talent")}><Plus size={22} strokeWidth={2.4} /></Link>}

@@ -49,7 +49,7 @@ export default function ManagerRequests() {
 
   return (
     <Screen tabs>
-      <div className="ka-stack">
+      <div className="ka-stack ka-stagger">
         <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Demandes", "Requests")}</h1>
         <div className="ka-scroll-x">
           {FILTERS.map(([k, fr, en]) => (
