@@ -19,6 +19,12 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   portfolio_items (liens et fichiers du portfolio, colonne url affichée en href sur la fiche publique)
 - Edge Functions : admin-users, create-payment, delete-account, payment-webhook (tombstone 410),
   saspay-webhook (HMAC + horodatage 300 s), subscription-notifications (en-tête x-kora-cron-secret)
+- Schéma `mon_coeur` (découvert le 08/12, migration 20261207234008 appliquée en base, ABSENTE du dépôt) : rôle Postgres
+  `mon_coeur` (LOGIN, 3 connexions, pas de bypassrls, 0 table public/storage accessible), 12 fonctions SECURITY DEFINER
+  réservées à session_user='mon_coeur' (déconnecter un compte, suspendre un talent, maintenance, inscriptions,
+  coupe-circuit `revoquer_acces`), table echecs_auth (hook mot de passe), trigger `mon_coeur_inscriptions_fermees`
+  sur auth.users. Non exécutable par anon/authenticated (vérifié). L'alerte « RLS sans politique » sur
+  mon_coeur.echecs_auth est un faux positif (table non exposée).
 
 ## Règles apprises (à respecter à chaque contrôle)
 
@@ -57,6 +63,18 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - `new URL("javascript:…")` est valide : toute validation de lien doit vérifier `protocol` http/https (React 18 ne bloque
   pas les href javascript:). Chercher `href={` avec des données utilisateur à chaque contrôle front.
 - `npm audit fix --omit=dev` (sans --force) ne touche que package-lock.json et passe lint/tests/build.
+- Détecter les changements faits directement en base : comparer `supabase_migrations.schema_migrations` (version desc)
+  avec `ls supabase/migrations` — c'est ainsi qu'a été trouvé `mon_coeur` le 08/12.
+- Logique métier (08/12) : RPC relues et saines — update_request_status, create_kora_transaction, create_manager_talent,
+  ensure_subscription_for_user, get_manager_analytics/report_data, create_direct_conversation, attach_payment_proof,
+  create_project_review, mark_messages_read, activate_free_plan, create_custom_category. Ne les relire que si elles
+  changent (comparer pg_get_functiondef ou les migrations). `manager_has_feature('requests')` = vrai pour FREE : VOULU
+  (le plan Gratuit inclut « Gestion des demandes »).
+- Test lecture seule efficace (sans confirmation) : bloc DO qui usurpe un client puis un manager FREE et compte
+  messages hors conversation / paiements / abonnements / transactions d'autrui (tous à 0 le 08/12).
+- MFA admin : `admin_mfa_ok()` ne bloque RIEN tant que app_settings.admin_mfa_required = false. Vérifier à chaque
+  contrôle : `select value from app_settings where key='admin_mfa_required'` + nb d'admins avec facteur vérifié
+  (`auth.mfa_factors status='verified'`, compter seulement).
 
 ## Points à surveiller
 
@@ -70,7 +88,16 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - Supabase Auth : « Leaked password protection » désactivée (réglage du tableau de bord, action manuelle d'Elvis).
 - projects_update : un client peut encore modifier titre/budget/description de son projet après acceptation
   (statut et manager protégés par trigger). À évaluer côté métier, pas une faille prouvée.
-- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 07/12, 1,8 j) : vérifier qu'il est traité.
+- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 08/12, 2,8 j, seul en attente) :
+  vérifier qu'il est traité.
+- (08/12) MFA admin NON imposé : admin_mfa_required = false et le seul superadmin n'a AUCUN facteur MFA vérifié ;
+  avec « Leaked password protection » désactivée, le compte superadmin ne tient qu'au mot de passe. Action manuelle
+  d'Elvis : activer le code à 6 chiffres sur son compte puis l'imposer depuis /lesid-01.
+- (08/12) Migration `mon_coeur_connecteur` appliquée en base mais absente du dépôt : demander à Elvis de confirmer qu'il
+  en est l'auteur et de l'ajouter à supabase/migrations ; le mot de passe du rôle mon_coeur doit rester hors du dépôt.
+- (08/12) Écart métier mineur : `manager_has_feature('notifications')` = vrai pour FREE alors que la grille des plans
+  la réserve à Pro. À trancher par Elvis (pas une faille).
+- PR #137 et #138 (applications mobiles) ouvertes, pas en production : à auditer si elles sont fusionnées.
 
 ## Rotation des domaines approfondis
 
@@ -78,8 +105,9 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 |---|---|
 | 2026-12-06 | (b) fonctions SECURITY DEFINER + (a) inventaire RLS par lecture de pg_policies |
 | 2026-12-07 | (c) Storage (5 buckets) + contrôle front des href (portfolio) |
+| 2026-12-08 | (f) logique métier (RPC demandes/projets/transactions/abonnements/messagerie/avis) + schéma mon_coeur + MFA |
 
-Prochains : (f) logique métier, (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests d'écriture.
+Prochains : (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests d'écriture.
 
 ## Améliorations proposées du contrôle
 
@@ -95,6 +123,9 @@ Prochains : (f) logique métier, (d) Edge Functions, (e) Front, (g) dépendances
 - Ajouter à la tâche l'étape « réglages Auth » (protection mots de passe fuités, MFA) : non couverte par les RPC.
 - Dans l'étape 2, ajouter `count(*) over (partition by target_type, target_id)` : donne directement les cibles
   signalées plusieurs fois.
+- (08/12) Ajouter à l'étape 1 : « comparer les migrations appliquées en base avec celles du dépôt » (dérive de schéma)
+  et « vérifier admin_mfa_required + MFA des admins ». Étendre le domaine (b) aux schémas autres que public
+  (mon_coeur, etc.). Si main n'a pas bougé depuis la veille, sauter le contrôle front/edge du jour (gain de temps).
 
 ## Historique des contrôles
 
@@ -102,3 +133,4 @@ Prochains : (f) logique métier, (d) Edge Functions, (e) Front, (g) dépendances
 |---|---|---|
 | 2026-12-06 | Prod saine (0 erreur 24 h), 1 signalement ouvert ; skills modifiables par tout manager (corrigé, test d'écriture à rejouer) ; npm audit 8 → 3 | #136 |
 | 2026-12-07 | Prod saine ; Storage : profile-media listable par anon (prouvé) ; XSS possible via lien portfolio javascript: (schéma + code, test à rejouer) | #139 |
+| 2026-12-08 | Prod saine (0 erreur) ; logique métier saine (tests lecture OK) ; MFA admin non imposé (superadmin sans MFA) ; schéma mon_coeur ajouté hors dépôt, bien cloisonné | aucune |
