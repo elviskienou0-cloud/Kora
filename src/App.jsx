@@ -5,6 +5,8 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import NativeBridge from "@/components/NativeBridge.jsx"
 import AdminMfaGate from "@/components/admin/AdminMfaGate.jsx"
+import { isAppMode } from "@/app/appMode"
+const NativeApp = lazy(() => import("@/app/NativeApp.jsx"))
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
 // =========================
@@ -94,7 +96,18 @@ const SuperAdminPanel = lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
 const AdminSecurity = lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
 
 
+const APP_MODE = isAppMode()
+
 export default function App() {
+  // Dans l'application Android / iOS : interface dédiée (src/app). Le site garde la sienne.
+  if (APP_MODE) {
+    return (
+      <Suspense fallback={null}>
+        <NativeApp />
+      </Suspense>
+    )
+  }
+
   return (
     <>
       <ScrollToTop />

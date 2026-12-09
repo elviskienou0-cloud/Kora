@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react"
 import LandingFooter from "@/components/landing/LandingFooter.jsx"
 import LandingHeader from "@/components/landing/LandingHeader.jsx"
 
-const FAQS = [
+export const FAQS = [
   {
     question: "Qu'est-ce que KORA ?",
     answer:
