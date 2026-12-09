@@ -28,7 +28,7 @@ export default function FeatureGate({ feature, children }) {
       <TopBar />
       <Empty icon={LockKeyhole}
         title={query.isError ? tx("Vérification impossible", "Could not check your plan") : tx(`Disponible avec la formule ${PLAN[feature]}`, `Available on the ${PLAN[feature]} plan`)}
-        text={query.isError ? tx("Vérifie ta connexion et réessaie.", "Check your connection and try again.") : tx("Change de formule pour débloquer cet écran.", "Change plan to unlock this screen.")}
+        text={query.isError ? tx("Vérifie ta connexion et réessaie.", "Check your connection and try again.") : tx("Cet écran n'est pas inclus dans ta formule.", "This screen isn't included in your plan.")}
         action={query.isError
           ? <button type="button" className="ka-btn sm" onClick={() => query.refetch()}>{tx("Réessayer", "Retry")}</button>
           : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />

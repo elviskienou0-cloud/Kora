@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { BadgeCheck, CalendarCheck, Image, MessageCircle, Plus, Star, TrendingUp, Users } from "lucide-react"
+import { BadgeCheck, CalendarCheck, Image, MessageCircle, Plus, Star, Users } from "lucide-react"
 
 import { useTx } from "../../tx"
 import { Screen } from "../../ui"
@@ -47,14 +47,13 @@ function Visual({ kind }) {
         </div>
         <div className="ka-intro-review">
           <div className="ka-row" style={{ gap: 10 }}>
-            <span className="ka-intro-avatar xs">MS</span>
+            <span className="ka-intro-avatar xs"><Star size={16} fill="currentColor" /></span>
             <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <b style={{ fontSize: 14 }}>Moussa S.</b>
+              <b style={{ fontSize: 14 }}>{tx("Avis client", "Client review")}</b>
               <span className="ka-row ka-ic-gold" style={{ gap: 2 }}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} fill="currentColor" />)}</span>
             </span>
-            <span className="ka-small">{tx("il y a 2 j", "2 d ago")}</span>
           </div>
-          <p className="ka-small" style={{ margin: "8px 0 0", color: "var(--ka-text)" }}>{tx("Très professionnelle, le public a adoré. Je la reprends pour notre prochain événement.", "Very professional, the crowd loved it. Booking her again for our next event.")}</p>
+          <p className="ka-small" style={{ margin: "8px 0 0", color: "var(--ka-text)" }}>{tx("Les avis viennent des clients, après une prestation terminée.", "Reviews come from clients after a completed booking.")}</p>
         </div>
       </div>
     )
@@ -84,7 +83,7 @@ function Visual({ kind }) {
           {["var(--ka-ph)", "var(--ka-ph-2)"].map((c) => <div key={c} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0", borderRadius: 14, background: "var(--ka-surface-2)" }}><span className="ka-avatar ring" style={{ width: 44, height: 44, background: c }} /><span className="ka-small">Talent</span></div>)}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 14, border: "1px dashed var(--ka-gold-line)", color: "var(--ka-gold)" }}><Plus size={20} /><span className="ka-small" style={{ color: "inherit" }}>{tx("Ajouter", "Add")}</span></div>
         </div>
-        <div className="ka-row ka-push" style={{ background: "var(--ka-surface-2)", borderRadius: 14, padding: "12px 14px" }}><TrendingUp size={18} className="ka-ic-gold" /><span className="ka-small ka-grow">{tx("Vues des profils", "Profile views")}</span><b className="ka-gold">+38 %</b></div>
+        <div className="ka-row ka-push" style={{ background: "var(--ka-surface-2)", borderRadius: 14, padding: "12px 14px" }}><BadgeCheck size={18} className="ka-ic-gold" /><span className="ka-small ka-grow">{tx("Profil publié · visible par les clients", "Profile live · visible to clients")}</span></div>
       </div>
     )
   }
@@ -122,14 +121,14 @@ export default function Intro() {
 
   const slides = role === "manager"
     ? [
-        { kind: "requests", title: tx("Tes talents, tes réservations, au même endroit", "Your talents and bookings in one place"), text: tx("Crée leurs profils, reçois les demandes des clients et réponds en un geste.", "Create their profiles, receive client requests and answer in one tap.") },
-        { kind: "profiles", title: tx("Des profils qui donnent envie", "Profiles that make people book"), text: tx("Photos, vidéos, compétences et cachet : un assistant te guide étape par étape.", "Photos, videos, skills and fee: a guided assistant walks you through it.") },
-        { kind: "tools", title: tx("Réponds vite, travaille plus", "Reply fast, book more"), text: tx("Messagerie, notifications et suivi des prestations, directement sur ton téléphone.", "Chat, notifications and booking tracking, right on your phone.") },
+        { kind: "requests", title: tx("Reçois les demandes de tes clients", "Get booking requests from clients"), text: tx("Chaque demande arrive avec la date, le lieu et le budget. Tu acceptes ou tu refuses.", "Each request comes with the date, place and budget. You accept or decline.") },
+        { kind: "profiles", title: tx("Un profil pour chaque talent", "One profile per talent"), text: tx("Photos, vidéos, compétences et cachet en FCFA, en 3 étapes.", "Photos, videos, skills and fee in FCFA, in 3 steps.") },
+        { kind: "tools", title: tx("Tout se passe sur ton téléphone", "It all happens on your phone"), text: tx("Messages des clients, notifications et suivi de chaque prestation.", "Client messages, notifications and tracking for every booking.") },
       ]
     : [
-        { kind: "talents", title: tx("Les talents d'Afrique, à portée de main", "Africa's talent, at your fingertips"), text: tx("Découvre des artistes vérifiés, regarde leur travail et réserve-les en quelques étapes.", "Discover verified artists, see their work and book them in a few steps.") },
+        { kind: "talents", title: tx("Trouve un talent pour ton événement", "Find talent for your event"), text: tx("Musique, humour, mode, traiteur, animation… Chaque profil est géré par un manager qui répond à tes demandes.", "Music, comedy, fashion, catering, hosting… Each profile is run by a manager who answers your requests.") },
         { kind: "portfolio", title: tx("Regarde leur travail avant de choisir", "See their work before you choose"), text: tx("Photos, vidéos, notes et avis d'autres clients sur chaque profil.", "Photos, videos, ratings and client reviews on every profile.") },
-        { kind: "booking", title: tx("Réserve en quelques étapes", "Book in a few steps"), text: tx("Décris ton projet, échange avec le manager et suis ta réservation.", "Describe your project, talk with the manager and track your booking.") },
+        { kind: "booking", title: tx("Envoie ta demande en 4 étapes", "Send a request in 4 steps"), text: tx("Type de projet, dates, lieu, budget. Le manager te répond dans l'app.", "Project type, dates, place, budget. The manager replies in the app.") },
       ]
 
   const last = index === slides.length - 1
@@ -148,7 +147,7 @@ export default function Intro() {
     <Screen flush>
       <div className="ka-between ka-pad" style={{ paddingTop: 8 }}>
         <span className="ka-logo">KORA</span>
-        <Link to={register} className="ka-sub">{tx("Passer", "Skip")}</Link>
+        <Link to={register} className="ka-sub ka-skip">{tx("Passer", "Skip")}</Link>
       </div>
       <div ref={railRef} onScroll={onScroll} style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", marginTop: 28 }}>
         {slides.map((s) => (

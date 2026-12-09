@@ -179,7 +179,7 @@ export function OfflineBanner() {
   const online = useOnline()
   const { tx } = useTx()
   if (online) return null
-  return <div className="ka-offline" role="status">{tx("Hors ligne — tu vois les dernières données chargées", "Offline — showing the last loaded data")}</div>
+  return <div className="ka-offline" role="status">{tx("Hors ligne. Tu vois les dernières données chargées.", "Offline. Showing the last data loaded.")}</div>
 }
 
 const CLIENT_TABS = [
