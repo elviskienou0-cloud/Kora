@@ -3,7 +3,7 @@ import { BadgeCheck, Briefcase, Clapperboard, Code2, Footprints, Landmark, Laugh
 
 import { getVisibleDailyRate } from "@/lib/talentRate"
 import { formatMoney, talentName, useTx } from "./tx"
-import { Avatar, toneOf } from "./ui"
+import { Avatar } from "./ui"
 
 function initialsOf(t) {
   return talentName(t).split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")
@@ -18,12 +18,12 @@ export function TalentFeature({ talent }) {
   const rate = getVisibleDailyRate(talent)
   const img = talent.cover_url || talent.avatar_url
   return (
-    <Link to={`/talent/${talent.id}`} className="ka-feature" data-tone={img ? undefined : toneOf(talentName(talent))}>
+    <Link to={`/talent/${talent.id}`} className="ka-feature">
       {img ? <img src={img} alt="" loading="lazy" /> : <span className="ka-ph-initials" aria-hidden="true">{initialsOf(talent)}</span>}
       {talent.verified && <span className="ka-pill new">{tx("Vérifié", "Verified")}</span>}
-      <span style={{ fontWeight: 600, fontSize: 16 }} className="ka-ellipsis">{talentName(talent)}</span>
-      <span className="ka-ellipsis" style={{ fontSize: 13, color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
-      {rate != null && <span style={{ fontSize: 13, color: "var(--ka-gold)", fontWeight: 600, marginTop: 4 }}>{tx("À partir de", "From")} {formatMoney(rate, talent.currency, language)}</span>}
+      <span className="ka-overline" style={{ color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
+      <span style={{ fontFamily: "Sora, Inter, sans-serif", fontWeight: 700, fontSize: 24, letterSpacing: "-0.02em", lineHeight: 1.15 }} className="ka-ellipsis">{talentName(talent)}</span>
+      {rate != null && <span style={{ fontSize: 15, color: "var(--ka-on-media-soft)", marginTop: 2 }}>{tx("À partir de", "From")} {formatMoney(rate, talent.currency, language)}</span>}
     </Link>
   )
 }
@@ -32,14 +32,18 @@ export function TalentTile({ talent }) {
   const img = talent.avatar_url || talent.cover_url
   const rating = Number(talent.rating || 0)
   return (
-    <Link to={`/talent/${talent.id}`} className="ka-tile" data-tone={img ? undefined : toneOf(talentName(talent))}>
-      {img ? <img src={img} alt="" loading="lazy" /> : <span className="ka-ph-initials" aria-hidden="true">{initialsOf(talent)}</span>}
-      <span className="ka-row" style={{ gap: 4 }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }} className="ka-ellipsis">{talentName(talent)}</span>
-        {talent.verified && <BadgeCheck size={14} className="ka-ic-gold" style={{ flexShrink: 0 }} />}
+    <Link to={`/talent/${talent.id}`} className="ka-tile">
+      <span className="ka-tile-media">
+        {img ? <img src={img} alt="" loading="lazy" /> : <span className="ka-ph-initials" aria-hidden="true">{initialsOf(talent)}</span>}
       </span>
-      <span className="ka-ellipsis" style={{ fontSize: 12, color: "var(--ka-on-media-soft)" }}>{talentMeta(talent)}</span>
-      {rating > 0 && <span className="ka-row" style={{ gap: 4, fontSize: 12, color: "var(--ka-gold)" }}><Star size={12} fill="currentColor" />{rating.toFixed(1).replace(".", ",")}</span>}
+      <span className="ka-row" style={{ gap: 4 }}>
+        <span style={{ fontWeight: 600, fontSize: 15 }} className="ka-ellipsis">{talentName(talent)}</span>
+        {talent.verified && <BadgeCheck size={15} className="ka-ic-gold" style={{ flexShrink: 0 }} />}
+      </span>
+      <span className="ka-row" style={{ gap: 6, fontSize: 13, color: "var(--ka-muted)" }}>
+        <span className="ka-ellipsis">{talentMeta(talent)}</span>
+        {rating > 0 && <span className="ka-row" style={{ gap: 3, flexShrink: 0, color: "var(--ka-text)" }}><Star size={12} fill="currentColor" className="ka-ic-gold" />{rating.toFixed(1).replace(".", ",")}</span>}
+      </span>
     </Link>
   )
 }
