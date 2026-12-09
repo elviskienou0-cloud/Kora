@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { BarChart3, Bell, CreditCard, Inbox, Plus, Share2, UserPlus } from "lucide-react"
+import { BarChart3, Bell, ChevronRight, CreditCard, Inbox, Plus, Share2, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { buildTalentShareUrl } from "@/lib/talentShare"
 
@@ -40,7 +40,7 @@ export function completeness(t) {
 }
 
 export default function ManagerDashboard() {
-  const { tx } = useTx()
+  const { tx, language } = useTx()
   const { user } = useAuth()
   const managerId = user?.authId
   const { data: badges } = useBadges(user)
@@ -67,28 +67,31 @@ export default function ManagerDashboard() {
 
   return (
     <Screen tabs>
-      <div className="ka-stack ka-stagger" style={{ gap: 18 }}>
-        <div className="ka-between">
-          <span className="ka-logo">KORA</span>
-          <Link to="/notifications" className="ka-icon-btn ka-press" aria-label={tx("Notifications", "Notifications")}>
-            <Bell size={20} />
-            {badges?.notifications > 0 && <span className="ka-dot" />}
-          </Link>
-        </div>
+      <div className="ka-stack" style={{ gap: 20 }}>
+        <header className="ka-header">
+          <div className="ka-welcome">
+            <span className="ka-overline">{new Date().toLocaleDateString(language === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+            <h1 className="ka-h1">{new Date().getHours() < 18 ? tx("Bonjour", "Hello") : tx("Bonsoir", "Good evening")}{user?.name ? ` ${String(user.name).split(" ")[0]}` : ""}</h1>
+          </div>
+          <div className="ka-header-actions">
+            <Link to="/notifications" className="ka-icon-btn" aria-label={tx("Notifications", "Notifications")}>
+              <Bell size={20} />
+              {badges?.notifications > 0 && <span className="ka-dot" />}
+            </Link>
+          </div>
+        </header>
 
-        <div className="ka-welcome">
-          <span className="ka-aurora" aria-hidden="true" />
-          <span className="ka-deco" aria-hidden="true" />
-          <span className="ka-small">{new Date().getHours() < 18 ? tx("Bonjour", "Hello") : tx("Bonsoir", "Good evening")}{user?.name ? ` ${String(user.name).split(" ")[0]}` : ""}</span>
-          <h1 className="ka-h1" style={{ fontSize: 23, maxWidth: "85%" }}>
-            {pending.length > 0
-              ? tx(`${pending.length} demande${pending.length > 1 ? "s" : ""} t'attend${pending.length > 1 ? "ent" : ""}`, `${pending.length} request${pending.length > 1 ? "s" : ""} waiting for you`)
-              : tx("Prêt à booker tes talents ?", "Ready to book your talent?")}
-          </h1>
-          <Link to={pending.length > 0 ? "/manager/requests" : "/manager/talents/nouveau"} className="ka-btn sm ka-press" style={{ alignSelf: "flex-start", marginTop: 6, position: "relative" }}>
-            {pending.length > 0 ? tx("Voir les demandes", "See requests") : <><Plus size={16} />{tx("Ajouter un talent", "Add a talent")}</>}
+        {pending.length > 0 ? (
+          <Link to="/manager/requests" className="ka-card gold tap ka-row">
+            <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="ka-title">{tx(`${pending.length} demande${pending.length > 1 ? "s" : ""} en attente`, `${pending.length} pending request${pending.length > 1 ? "s" : ""}`)}</span>
+              <span className="ka-small">{tx("Accepte ou refuse avant que le client ne parte ailleurs.", "Accept or decline before the client looks elsewhere.")}</span>
+            </span>
+            <ChevronRight size={20} className="ka-ic-gold" />
           </Link>
-        </div>
+        ) : (
+          <p className="ka-sub" style={{ marginTop: -8 }}>{tx("Aucune demande en attente. Partage le profil de tes talents pour en recevoir.", "No pending requests. Share your talents' profiles to get some.")}</p>
+        )}
 
         {subscription.isLoading ? <Skeletons count={1} height={92} /> : <SubscriptionCard subscription={subscription.data} talentCount={myTalents.length} />}
 
@@ -129,7 +132,7 @@ export default function ManagerDashboard() {
         )}
 
         {!talents.isLoading && myTalents.length === 0 && (
-          <Link to="/manager/talents/nouveau" className="ka-btn ghost block" style={{ border: "1px dashed var(--ka-gold-line)", color: "var(--ka-gold)", background: "none" }}><Plus size={18} />{tx("Ajouter mon premier talent", "Add my first talent")}</Link>
+          <Link to="/manager/talents/nouveau" className="ka-btn ghost block"><Plus size={18} />{tx("Ajouter mon premier talent", "Add my first talent")}</Link>
         )}
       </div>
       {decision.sheet}

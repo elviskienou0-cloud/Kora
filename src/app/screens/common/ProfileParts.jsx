@@ -26,21 +26,17 @@ export function MenuItem({ icon: Icon, label, sub, to, onClick, badge }) {
 export function ProfileHeader({ subtitle, stats = [] }) {
   const { user } = useAuth()
   return (
-    <div className="ka-welcome" style={{ gap: 16 }}>
-      <span className="ka-aurora" aria-hidden="true" />
-      <span className="ka-deco" aria-hidden="true" />
-    <div className="ka-row" style={{ gap: 14, position: "relative" }}>
-      <span className="ka-halo"><Avatar src={user?.avatar} name={user?.name} size={64} square /></span>
-      <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-        <span style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, fontWeight: 700 }} className="ka-ellipsis">{user?.name || "KORA"}</span>
-        <span className="ka-small ka-ellipsis">{subtitle || user?.email}</span>
+    <div className="ka-welcome" style={{ alignItems: "center", textAlign: "center", gap: 14, paddingTop: 12 }}>
+      <Avatar src={user?.avatar} name={user?.name} size={88} />
+      <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, maxWidth: "100%" }}>
+        <span className="ka-h2 ka-ellipsis">{user?.name || "KORA"}</span>
+        <span className="ka-sub ka-ellipsis">{subtitle || user?.email}</span>
       </span>
-    </div>
       {stats.length > 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))`, gap: 8, position: "relative" }}>
-          {stats.map(([label, value, format]) => (
-            <div key={label} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "10px 12px", borderRadius: 14, background: "var(--ka-surface)" }}>
-              <b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20 }}><CountUp value={value} format={format} /></b>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))`, alignSelf: "stretch", borderRadius: 16, background: "var(--ka-surface)", padding: "12px 0" }}>
+          {stats.map(([label, value, format], i) => (
+            <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, borderLeft: i ? ".5px solid var(--ka-line)" : 0 }}>
+              <b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, letterSpacing: "-0.02em" }}><CountUp value={value} format={format} /></b>
               <span className="ka-small">{label}</span>
             </div>
           ))}
