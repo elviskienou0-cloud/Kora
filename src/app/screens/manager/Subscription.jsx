@@ -13,6 +13,7 @@ import { ErrorBlock, Loading, Screen, Sheet, TopBar } from "../../ui"
 import { SubscriptionCard } from "./Dashboard"
 
 const PROOF_DELAY_MS = 30 * 60 * 1000
+const PROVIDER_NAMES = { saspay: "SasPay" }
 const PAY_STATUS = { paid: ["ok", "Payé", "Paid"], pending: ["wait", "En attente", "Pending"], failed: ["no", "Échoué", "Failed"], cancelled: ["done", "Annulé", "Cancelled"] }
 
 export default function Subscription() {
@@ -161,12 +162,12 @@ export default function Subscription() {
               return (
                 <div key={p.id} style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
                   <div className="ka-between">
-                    <span style={{ fontWeight: 600 }}>{formatMoney(p.amount, p.currency, language)} · {p.plan_id}</span>
+                    <span style={{ fontWeight: 600 }}>{formatMoney(p.amount, p.currency, language)} · {plans.find((pl) => pl.id === p.plan_id)?.name || p.plan_id}</span>
                     <span className={`ka-pill ${kind}`}>{tx(fr, en)}</span>
                   </div>
-                  <span className="ka-small">{formatDay(p.paid_at || p.created_at, language)} · {p.provider}{p.reference ? ` · ${p.reference}` : ""}</span>
+                  <span className="ka-small">{formatDay(p.paid_at || p.created_at, language)} · {PROVIDER_NAMES[p.provider] || p.provider}{p.reference ? ` · ${p.reference}` : ""}</span>
                   {p.proof_url && <span className="ka-small ka-gold">{tx("Preuve envoyée", "Proof sent")}</span>}
-                  {canProof && <button type="button" className="ka-btn sm ghost" onClick={() => setProofFor(p)}><Upload size={16} />{tx("Envoyer une preuve de paiement", "Send payment proof")}</button>}
+                  {canProof && <button type="button" className="ka-btn sm ghost" onClick={() => setProofFor(p)}><Upload size={16} />{tx("Débité mais pas activé ? Envoie le reçu", "Charged but not active? Send the receipt")}</button>}
                 </div>
               )
             })}
@@ -174,8 +175,8 @@ export default function Subscription() {
         )}
       </div>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden onChange={sendProof} />
-      <Sheet open={Boolean(proofFor)} onClose={() => !uploading && setProofFor(null)} title={tx("Preuve de paiement", "Payment proof")}>
-        <p className="ka-sub" style={{ marginBottom: 16 }}>{tx("Envoie la capture du reçu Mobile Money (JPG, PNG ou PDF, 5 Mo max). KORA vérifiera et activera l'abonnement.", "Send the Mobile Money receipt screenshot (JPG, PNG or PDF, 5 MB max). KORA will check and activate the subscription.")}</p>
+      <Sheet open={Boolean(proofFor)} onClose={() => !uploading && setProofFor(null)} title={tx("Reçu de paiement", "Payment receipt")}>
+        <p className="ka-sub" style={{ marginBottom: 16 }}>{tx("Ton paiement SasPay n'a pas activé l'abonnement. Envoie la capture du reçu Mobile Money (JPG, PNG ou PDF, 5 Mo max) : KORA vérifie et active l'abonnement à la main.", "Your SasPay payment didn't activate the plan. Send the Mobile Money receipt screenshot (JPG, PNG or PDF, 5 MB max): KORA checks it and activates the plan manually.")}</p>
         <button type="button" className="ka-btn block" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? tx("Envoi…", "Uploading…") : tx("Choisir le fichier", "Choose the file")}</button>
       </Sheet>
     </Screen>
