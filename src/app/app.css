@@ -237,6 +237,9 @@
 .ka-list > * + *::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 1px; background: var(--ka-line-soft); transform: scaleY(.5); transform-origin: top; }
 .ka-list > * { position: relative; }
 .ka-list > *:active { background: var(--ka-surface-2); }
+.ka-list > .ka-list-item { padding: 12px 16px; }
+.ka-list > .ka-list-item:active { background: none; }
+.ka-list > .ka-list-item + .ka-list-item::before { left: 80px; }
 .ka-mi-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--ka-on-gold); background: var(--ka-gold); }
 .ka-conv { display: flex; align-items: center; gap: 12px; padding: 10px 0; width: 100%; background: none; border: 0; text-align: left; }
 

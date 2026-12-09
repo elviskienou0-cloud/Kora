@@ -57,7 +57,7 @@ export default function Explore() {
   return (
     <Screen tabs>
       <div className="ka-stack">
-        <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Explorer", "Explore")}</h1>
+        <h1 className="ka-h1">{tx("Explorer", "Explore")}</h1>
         <div className="ka-row" style={{ gap: 8 }}>
           <label className="ka-search ka-grow">
             <Search size={18} />

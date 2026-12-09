@@ -96,7 +96,7 @@ export default function Bookings() {
   return (
     <Screen tabs>
       <div className="ka-stack ka-stagger">
-        <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Réservations", "Bookings")}</h1>
+        <h1 className="ka-h1">{tx("Réservations", "Bookings")}</h1>
         <div className="ka-scroll-x">
           {FILTERS.map(([key, fr, en]) => (
             <button key={key} type="button" className={`ka-chip${filter === key ? " on" : ""}`} onClick={() => setFilter(key)}>{tx(fr, en)}</button>

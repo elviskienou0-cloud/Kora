@@ -107,17 +107,17 @@ export default function TalentScreen() {
         <div className="ka-row" style={{ gap: 20, marginTop: talent.cover_url ? -48 : 4, position: "relative" }}>
           <Avatar src={talent.avatar_url} name={name} size={88} ring />
           <div className="ka-grow" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", textAlign: "center" }}>
-            <div><b style={{ fontSize: 18, display: "block" }}>{Number(talent.completed_projects || 0)}</b><span className="ka-small">{tx("Prestations", "Bookings")}</span></div>
-            <div><b style={{ fontSize: 18, display: "block" }}>{Number(talent.reviews_count || 0)}</b><span className="ka-small">{tx("Avis", "Reviews")}</span></div>
-            <div><b style={{ fontSize: 18, display: "block", color: "var(--ka-gold)" }}>{rating > 0 ? rating.toFixed(1).replace(".", ",") : "—"}</b><span className="ka-small">{tx("Note", "Rating")}</span></div>
+            <div><b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, display: "block" }}>{Number(talent.completed_projects || 0)}</b><span className="ka-small">{tx("Prestations", "Bookings")}</span></div>
+            <div><b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, display: "block" }}>{Number(talent.reviews_count || 0)}</b><span className="ka-small">{tx("Avis", "Reviews")}</span></div>
+            <div><b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 20, display: "block" }}>{rating > 0 ? rating.toFixed(1).replace(".", ",") : "—"}</b><span className="ka-small">{tx("Note", "Rating")}</span></div>
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 12 }}>
-          <span style={{ fontWeight: 600 }}>{name}</span>
-          <span className="ka-gold" style={{ fontSize: 14 }}>{[talent.categories?.name, talent.title].filter(Boolean).join(" · ")}</span>
+          <span className="ka-h2">{name}</span>
+          <span className="ka-sub">{[talent.categories?.name, talent.title].filter(Boolean).join(" · ")}</span>
           {talent.bio && (
-            <button type="button" onClick={() => setBioOpen((v) => !v)} style={{ background: "none", border: 0, padding: 0, textAlign: "left", color: "var(--ka-soft)", fontSize: 14, lineHeight: 1.45 }} className={bioOpen ? "" : "ka-clamp2"}>{talent.bio}</button>
+            <button type="button" onClick={() => setBioOpen((v) => !v)} style={{ background: "none", border: 0, padding: 0, marginTop: 4, textAlign: "left", color: "var(--ka-soft)", fontSize: 15, lineHeight: 1.45 }} className={bioOpen ? "" : "ka-clamp2"}>{talent.bio}</button>
           )}
           <span className="ka-small">
             {[talent.city, talent.countries?.name].filter(Boolean).join(", ")}
@@ -153,10 +153,10 @@ export default function TalentScreen() {
         </div>
       </div>
 
-      <div role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", borderBottom: "1px solid var(--ka-line-soft)" }}>
+      <div role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", borderBottom: ".5px solid var(--ka-line)" }}>
         {[["photos", Grid3X3, tx("Photos", "Photos")], ["videos", Video, tx("Vidéos", "Videos")], ["avis", Star, tx("Avis", "Reviews")]].map(([key, Icon, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} aria-label={label} onClick={() => setTab(key)}
-            style={{ height: 46, background: "none", border: 0, borderBottom: `2px solid ${tab === key ? "var(--ka-gold)" : "transparent"}`, color: tab === key ? "var(--ka-gold)" : "var(--ka-muted)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            style={{ height: 46, background: "none", border: 0, borderBottom: `2px solid ${tab === key ? "var(--ka-text)" : "transparent"}`, color: tab === key ? "var(--ka-text)" : "var(--ka-muted)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Icon size={20} />
           </button>
         ))}

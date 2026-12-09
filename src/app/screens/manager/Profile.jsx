@@ -21,7 +21,7 @@ export default function ManagerProfile() {
   return (
     <Screen tabs>
       <div className="ka-stack ka-stagger">
-        <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Profil", "Profile")}</h1>
+        <h1 className="ka-h1">{tx("Profil", "Profile")}</h1>
         <ProfileHeader subtitle={`${tx("Manager", "Manager")} · ${user?.email || ""}`} stats={[[tx("Talents", "Talents"), mine.length], [tx("Demandes", "Requests"), (requests.data?.data || []).length], [tx("Note moy.", "Avg rating"), avg, (n) => (n ? n.toFixed(1).replace(".", ",") : "—")]]} />
         {!subscription.isLoading && <SubscriptionCard subscription={subscription.data} talentCount={(talents.data || []).length} compact />}
         <div className="ka-list">
