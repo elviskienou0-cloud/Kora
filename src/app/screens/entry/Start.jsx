@@ -29,7 +29,7 @@ export function ThemeToggle() {
   const { effective, setChoice } = useAppTheme()
   const light = effective === "light"
   return (
-    <button type="button" className="ka-icon-btn" style={{ width: 34, height: 34, borderRadius: 999 }} onClick={() => setChoice(light ? "dark" : "light")} aria-label={light ? tx("Passer en mode sombre", "Switch to dark mode") : tx("Passer en mode clair", "Switch to light mode")}>
+    <button type="button" className="ka-icon-btn" style={{ borderRadius: 999 }} onClick={() => setChoice(light ? "dark" : "light")} aria-label={light ? tx("Passer en mode sombre", "Switch to dark mode") : tx("Passer en mode clair", "Switch to light mode")}>
       {light ? <Moon size={16} /> : <Sun size={16} />}
     </button>
   )
@@ -65,7 +65,7 @@ export default function Start() {
         <div className="ka-row" style={{ gap: 8 }}><ThemeToggle /><LanguageToggle /></div>
       </div>
       <h1 className="ka-h1" style={{ marginTop: 32 }}>{tx("Tu rejoins KORA en tant que…", "You're joining KORA as…")}</h1>
-      <p className="ka-sub" style={{ margin: "8px 0 28px" }}>{tx("L'app s'adapte à ce que tu fais.", "The app adapts to what you do.")}</p>
+      <p className="ka-sub" style={{ margin: "8px 0 28px" }}>{tx("Ton rôle détermine les écrans de l'app.", "Your role sets the screens you see.")}</p>
       <div className="ka-stack" role="radiogroup" aria-label={tx("Type de compte", "Account type")}>
         {options.map(({ value, icon: Icon, title, text }) => {
           const on = role === value
