@@ -72,23 +72,33 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   (le plan Gratuit inclut « Gestion des demandes »).
 - Test lecture seule efficace (sans confirmation) : bloc DO qui usurpe un client puis un manager FREE et compte
   messages hors conversation / paiements / abonnements / transactions d'autrui (tous à 0 le 08/12).
+- (10/12) Fonctions Edge relues : create-payment (auth + prix lu en base + retour limité aux origines autorisées),
+  saspay-webhook (HMAC + 300 s + idempotence), delete-account (compte appelant seulement, admins exclus),
+  subscription-notifications (secret à temps constant), admin-users (rôle + suspension + MFA + users.manage). Saines.
+  payment-webhook n'est plus déployée. Ne les relire que si `supabase/functions` change (git log).
+- App Capacitor : servie en local sous https://app.koratalent.online, SANS la CSP de vercel.json. Toute défense
+  XSS côté app doit être dans le code (filtrage des URL), pas dans la CSP.
+- Une PR d'audit en conflit (ex. package-lock après un npm audit fix de main) : fusionner main dans la branche
+  d'audit et garder la version de main pour package*.json, puis eslint/tests/build et push (pas de force-push).
+- 10/12 : le test d'écriture a encore expiré (3e fois). Ne plus le tenter tant que la tâche n'a pas changé : il coûte
+  3 min et bloque execute_sql pour tout le contrôle. Faire TOUTES les lectures avant.
 - MFA admin : `admin_mfa_ok()` ne bloque RIEN tant que app_settings.admin_mfa_required = false. Vérifier à chaque
   contrôle : `select value from app_settings where key='admin_mfa_required'` + nb d'admins avec facteur vérifié
   (`auth.mfa_factors status='verified'`, compter seulement).
 
 ## Points à surveiller
 
-- PR #139 (07/12) en attente : contrainte `portfolio_items_url_safe` + `safeExternalUrl` (XSS via lien javascript:) et
-  fermeture du listing de profile-media/avatars. Test d'écriture XSS à rejouer (dans la PR) : avant insert=1, après refus.
+- PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
+  `portfolio_items_url_safe` + `safeExternalUrl` et fermeture du listing de profile-media/avatars. Plus urgente depuis
+  l'app mobile (pas de CSP). 0 ligne actuelle ne bloque la contrainte. Test d'écriture XSS à rejouer.
 - 7 fichiers orphelins (comptes supprimés en sept.) dans profile-media : suppression manuelle proposée à Elvis.
-- PR #136 (06/12) en attente : politiques skills UPDATE/DELETE réservées aux admins + retrait GRANT anon
-  sur admin_login_events + npm audit fix. Le test d'écriture prouvant la faille skills n'a PAS pu tourner :
+- PR #136 (06/12) en attente, remise à jour le 10/12 (conflit package-lock résolu, ne contient plus que la migration) :
+  politiques skills UPDATE/DELETE réservées aux admins + retrait GRANT anon sur admin_login_events. Le test d'écriture prouvant la faille skills n'a PAS pu tourner :
   le rejouer (requête dans la PR) — avant correctif attendu maj=1 suppr=1, après correctif 0/0.
-- Dépendances restantes (changement majeur) : react-router-dom 6 → 7 (redirections ouvertes), zod 3 → 4.6.7.
 - Supabase Auth : « Leaked password protection » désactivée (réglage du tableau de bord, action manuelle d'Elvis).
 - projects_update : un client peut encore modifier titre/budget/description de son projet après acceptation
   (statut et manager protégés par trigger). À évaluer côté métier, pas une faille prouvée.
-- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 08/12, 2,8 j, seul en attente) :
+- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 10/12, 4,8 j, seul en attente) :
   vérifier qu'il est traité.
 - (08/12) MFA admin NON imposé : admin_mfa_required = false et le seul superadmin n'a AUCUN facteur MFA vérifié ;
   avec « Leaked password protection » désactivée, le compte superadmin ne tient qu'au mot de passe. Action manuelle
@@ -97,7 +107,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   en est l'auteur et de l'ajouter à supabase/migrations ; le mot de passe du rôle mon_coeur doit rester hors du dépôt.
 - (08/12) Écart métier mineur : `manager_has_feature('notifications')` = vrai pour FREE alors que la grille des plans
   la réserve à Pro. À trancher par Elvis (pas une faille).
-- PR #137 et #138 (applications mobiles) ouvertes, pas en production : à auditer si elles sont fusionnées.
+- App mobile (#138, #140-#146) fusionnée le 09-10/12 : contrôle rapide fait le 10/12 (pas de dangerouslySetInnerHTML,
+  liens externes via openExternal). PR #156 (origine app.koratalent.online pour create-payment) ouverte : relue, saine
+  (l'origine app est exclue de return_url). PR #137 et #147 ouvertes, hors production.
+- (08/12, toujours vrai le 10/12) admin_mfa_required = false, 0 admin avec MFA vérifié.
 
 ## Rotation des domaines approfondis
 
@@ -106,8 +119,11 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-06 | (b) fonctions SECURITY DEFINER + (a) inventaire RLS par lecture de pg_policies |
 | 2026-12-07 | (c) Storage (5 buckets) + contrôle front des href (portfolio) |
 | 2026-12-08 | (f) logique métier (RPC demandes/projets/transactions/abonnements/messagerie/avis) + schéma mon_coeur + MFA |
+| 2026-12-09 | (aucun contrôle trouvé dans le carnet) |
+| 2026-12-10 | (d) Edge Functions (6) + (e) front de l'app mobile fusionnée + (g) npm audit = 0 |
 
-Prochains : (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests d'écriture.
+Prochains : (a) RLS en lecture par rôle (tables messages/delivered_at, notifications, manager_team_*), (c) Storage
+(médias des messages : photos et vocaux), puis (f).
 
 ## Améliorations proposées du contrôle
 
@@ -127,6 +143,10 @@ Prochains : (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests
   et « vérifier admin_mfa_required + MFA des admins ». Étendre le domaine (b) aux schémas autres que public
   (mon_coeur, etc.). Si main n'a pas bougé depuis la veille, sauter le contrôle front/edge du jour (gain de temps).
 
+- (10/12) Le contrôle du 09/12 manque dans l'historique : vérifier que la tâche a bien tourné (liste des exécutions).
+- (10/12) Remplacer définitivement le test d'écriture par une fonction `audit_rls_probe()` (service_role) : trois
+  contrôles de suite sans pouvoir prouver une faille d'écriture.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -134,3 +154,4 @@ Prochains : (d) Edge Functions, (e) Front, (g) dépendances, puis (a) avec tests
 | 2026-12-06 | Prod saine (0 erreur 24 h), 1 signalement ouvert ; skills modifiables par tout manager (corrigé, test d'écriture à rejouer) ; npm audit 8 → 3 | #136 |
 | 2026-12-07 | Prod saine ; Storage : profile-media listable par anon (prouvé) ; XSS possible via lien portfolio javascript: (schéma + code, test à rejouer) | #139 |
 | 2026-12-08 | Prod saine (0 erreur) ; logique métier saine (tests lecture OK) ; MFA admin non imposé (superadmin sans MFA) ; schéma mon_coeur ajouté hors dépôt, bien cloisonné | aucune |
+| 2026-12-10 | Prod saine (0 erreur Vercel, 4 × 403 logout bénins) ; Edge Functions saines ; npm audit 0 ; #139 et #136 remises à jour sur main (app sans CSP → filtre openExternal) ; test d'écriture encore expiré | aucune (#139, #136 mises à jour) |
