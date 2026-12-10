@@ -1,0 +1,415 @@
+/* KORA, app mobile. Noir et or, inspiré des apps Apple : fonds pleins, listes groupées, une seule couleur d'accent. Tout est préfixé ka-. */
+
+.ka-app {
+  --ka-bg: #000000;
+  --ka-surface: #1c1c1e;
+  --ka-surface-2: #2c2c2e;
+  --ka-line: #38383a;
+  --ka-line-soft: #2c2c2e;
+  --ka-text: #ffffff;
+  --ka-muted: #98989f;
+  --ka-soft: #d1d1d6;
+  --ka-placeholder: #636366;
+  --ka-gold: #d4a650;
+  --ka-gold-text: #dcb15e;
+  --ka-gold-icon: #d4a650;
+  --ka-gold-bg: #241d10;
+  --ka-gold-line: #5a4826;
+  --ka-gold-line-soft: #3a3220;
+  --ka-gold-track: #3a3220;
+  --ka-on-gold: #000000;
+  --ka-ghost: #2c2c2e;
+  --ka-dim: #48484a;
+  --ka-track: #3a3a3c;
+  --ka-sheet: #1c1c1e;
+  --ka-tabs-bg: rgba(30, 30, 32, .72);
+  --ka-bar-bg: rgba(0, 0, 0, .8);
+  --ka-backdrop: rgba(0, 0, 0, .6);
+  --ka-ph: #1c1c1e;
+  --ka-ph-2: #232325;
+  --ka-ph-3: #1c1c1e;
+  --ka-ph-dash: #111112;
+  --ka-on-media: #ffffff;
+  --ka-on-media-soft: rgba(255, 255, 255, .78);
+  --ka-green: #30d158;
+  --ka-green-bg: rgba(48, 209, 88, .16);
+  --ka-red: #ff6961;
+  --ka-red-bg: rgba(255, 69, 58, .16);
+  --ka-red-line: rgba(255, 69, 58, .35);
+  --ka-wait-bg: rgba(212, 166, 80, .16);
+  --ka-wait-fg: #e2bd74;
+  --ka-radius: 16px;
+  --ka-ease: cubic-bezier(.25, .8, .25, 1);
+  --ka-top: env(safe-area-inset-top, 0px);
+  --ka-bottom: env(safe-area-inset-bottom, 0px);
+  min-height: 100svh;
+  background: var(--ka-bg);
+  color: var(--ka-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+}
+
+/* Mode clair : fond blanc pur, cellules gris très clair, or foncé lisible (AA). */
+.ka-app.ka-light {
+  --ka-bg: #ffffff;
+  --ka-surface: #f2f2f7;
+  --ka-surface-2: #e5e5ea;
+  --ka-line: #d1d1d6;
+  --ka-line-soft: #e5e5ea;
+  --ka-text: #000000;
+  --ka-muted: #6e6e73;
+  --ka-soft: #3a3a3c;
+  --ka-placeholder: #aeaeb2;
+  --ka-gold: #b8862b;
+  --ka-gold-text: #8a5d0b;
+  --ka-gold-icon: #a0721a;
+  --ka-gold-bg: #f8f1e1;
+  --ka-gold-line: #dcc28a;
+  --ka-gold-line-soft: #eadcb8;
+  --ka-gold-track: #efe3c6;
+  --ka-on-gold: #000000;
+  --ka-ghost: #e9e9ee;
+  --ka-dim: #c7c7cc;
+  --ka-track: #e5e5ea;
+  --ka-sheet: #ffffff;
+  --ka-tabs-bg: rgba(250, 250, 252, .78);
+  --ka-bar-bg: rgba(255, 255, 255, .85);
+  --ka-backdrop: rgba(0, 0, 0, .3);
+  --ka-ph: #f2f2f7;
+  --ka-ph-2: #e9e9ee;
+  --ka-ph-3: #f2f2f7;
+  --ka-ph-dash: #fafafa;
+  --ka-green: #1f8a3e;
+  --ka-green-bg: #e4f5e9;
+  --ka-red: #c4251c;
+  --ka-red-bg: #fde8e6;
+  --ka-red-line: #f3c3bf;
+  --ka-wait-bg: #f8f1e1;
+  --ka-wait-fg: #7a5410;
+  color-scheme: light;
+}
+.ka-ic-gold { color: var(--ka-gold-icon); }
+.ka-ic-dim { color: var(--ka-dim); }
+.ka-app *, .ka-app *::before, .ka-app *::after { box-sizing: border-box; }
+:where(.ka-app) a { color: inherit; text-decoration: none; }
+:where(.ka-app) button { font: inherit; color: inherit; cursor: pointer; letter-spacing: inherit; }
+:where(.ka-app) :is(input, textarea, select) { font: inherit; letter-spacing: inherit; }
+.ka-app :focus-visible { outline: 2px solid var(--ka-gold); outline-offset: 2px; }
+
+/* Écran */
+.ka-screen { min-height: 100svh; display: flex; flex-direction: column; padding: calc(var(--ka-top) + 12px) 16px calc(var(--ka-bottom) + 24px); animation: ka-page .28s var(--ka-ease) backwards; }
+.ka-screen.has-tabs { padding-bottom: calc(var(--ka-bottom) + 104px); }
+.ka-screen.flush { padding-left: 0; padding-right: 0; }
+.ka-stack { display: flex; flex-direction: column; gap: 16px; }
+.ka-row { display: flex; align-items: center; gap: 12px; }
+.ka-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ka-grow { flex: 1; min-width: 0; }
+.ka-push { margin-top: auto; }
+.ka-pad { padding-left: 16px; padding-right: 16px; }
+.ka-scroll-x { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; }
+.ka-scroll-x::-webkit-scrollbar { display: none; }
+.ka-scroll-x > * { scroll-snap-align: start; }
+
+/* Texte : échelle proche de celle d'iOS (34 / 22 / 17 / 15 / 13). */
+.ka-logo { font-family: Sora, Inter, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .18em; color: var(--ka-gold-text); }
+.ka-h1 { font-family: Sora, Inter, sans-serif; font-weight: 700; font-size: 32px; line-height: 1.12; letter-spacing: -0.03em; margin: 0; }
+.ka-h2 { font-family: Sora, Inter, sans-serif; font-weight: 700; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+.ka-title { font-size: 17px; font-weight: 600; }
+.ka-sub { font-size: 15px; color: var(--ka-muted); line-height: 1.4; margin: 0; }
+.ka-small { font-size: 13px; color: var(--ka-muted); letter-spacing: -0.005em; }
+.ka-gold { color: var(--ka-gold-text); }
+.ka-overline { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--ka-muted); text-transform: uppercase; }
+.ka-link { position: relative; color: var(--ka-gold-text); font-weight: 600; font-size: 15px; white-space: nowrap; background: none; border: 0; padding: 0; }
+/* Zone de toucher de 44 px sans décaler le texte autour du lien. */
+.ka-link::after, .ka-skip::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; transform: translateY(-50%); }
+.ka-skip { position: relative; }
+.ka-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ka-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Boutons : capsules, une seule couleur pleine (or). */
+.ka-btn { height: 52px; border-radius: 999px; border: 0; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 17px; background: var(--ka-gold); color: var(--ka-on-gold); transition: transform .15s var(--ka-ease), opacity .15s; }
+.ka-btn:active { transform: scale(.97); opacity: .85; }
+.ka-btn:disabled { opacity: .4; }
+.ka-btn.ghost { background: var(--ka-ghost); color: var(--ka-text); }
+.ka-btn.danger { background: var(--ka-red-bg); color: var(--ka-red); }
+.ka-btn.sm { height: 44px; font-size: 15px; padding: 0 18px; }
+.ka-btn.block { width: 100%; }
+.ka-icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--ka-ghost); border: 0; display: inline-flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; color: var(--ka-text); transition: transform .15s var(--ka-ease); }
+.ka-icon-btn:active { transform: scale(.92); }
+.ka-icon-btn.bare { background: none; }
+.ka-dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--ka-gold); box-shadow: 0 0 0 2px var(--ka-ghost); }
+.ka-actions { display: flex; gap: 10px; }
+.ka-actions > .ka-btn { flex: 1; }
+.ka-actions > .ka-btn.main { flex: 2; }
+.ka-press { transition: transform .15s var(--ka-ease), opacity .15s; }
+.ka-press:active { transform: scale(.97); }
+
+/* Barre du haut : reste visible pendant le défilement. */
+.ka-topbar { display: flex; align-items: center; gap: 8px; min-height: 44px; position: sticky; top: 0; z-index: 30; margin: calc(-1 * (var(--ka-top) + 12px)) -16px 12px; padding: calc(var(--ka-top) + 8px) 8px 8px 16px; background: var(--ka-bar-bg); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
+.ka-screen.flush .ka-topbar { margin-left: 0; margin-right: 0; }
+.ka-topbar .ka-title { flex: 1; min-width: 0; text-align: center; }
+
+/* Champs */
+.ka-field { display: flex; flex-direction: column; gap: 8px; }
+.ka-label { font-size: 13px; font-weight: 500; color: var(--ka-muted); padding-left: 4px; }
+.ka-input, .ka-textarea, .ka-select { width: 100%; min-height: 50px; border-radius: 12px; background: var(--ka-surface); border: 1px solid transparent; color: var(--ka-text); padding: 0 14px; font-size: 17px; outline: none; transition: border-color .15s; }
+.ka-textarea { padding: 14px; min-height: 120px; resize: none; line-height: 1.45; }
+.ka-input:focus, .ka-textarea:focus, .ka-select:focus { border-color: var(--ka-gold); }
+.ka-input::placeholder, .ka-textarea::placeholder { color: var(--ka-placeholder); }
+.ka-hint { font-size: 13px; color: var(--ka-muted); padding-left: 4px; }
+.ka-error { font-size: 13px; color: var(--ka-red); }
+.ka-search { display: flex; align-items: center; gap: 8px; height: 44px; border-radius: 999px; background: var(--ka-surface); border: 0; padding: 0 16px; color: var(--ka-muted); font-size: 17px; width: 100%; }
+.ka-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--ka-text); font-size: 17px; }
+.ka-suffix { display: flex; gap: 8px; }
+.ka-suffix > span { height: 50px; padding: 0 14px; border-radius: 12px; background: var(--ka-surface); display: flex; align-items: center; font-weight: 600; }
+.ka-check { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; font-size: 15px; color: var(--ka-soft); }
+.ka-check input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--ka-gold); }
+
+/* Filtres : capsules sans bordure, sélection en couleur du texte. */
+.ka-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ka-chip { height: 44px; padding: 0 16px; border-radius: 999px; background: var(--ka-surface); color: var(--ka-text); border: 0; font-size: 15px; font-weight: 500; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s; }
+.ka-chip.on { background: var(--ka-text); color: var(--ka-bg); font-weight: 600; }
+.ka-pill { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.ka-pill.new { background: var(--ka-gold); color: var(--ka-on-gold); }
+.ka-pill.ok { background: var(--ka-green-bg); color: var(--ka-green); }
+.ka-pill.wait { background: var(--ka-wait-bg); color: var(--ka-wait-fg); }
+.ka-pill.no { background: var(--ka-red-bg); color: var(--ka-red); }
+.ka-pill.done { background: var(--ka-ghost); color: var(--ka-soft); }
+.ka-tag { height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ka-surface); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Cartes : fond plein, pas de bordure, pas d'ombre. */
+.ka-card { background: var(--ka-surface); border: 0; border-radius: var(--ka-radius); padding: 16px; }
+.ka-card.gold { background: var(--ka-gold-bg); }
+.ka-card.tap:not(.ka-row) { display: block; }
+.ka-card.tap { transition: background .15s; }
+.ka-card.tap:active { background: var(--ka-surface-2); }
+.ka-note { font-size: 13px; line-height: 1.5; color: var(--ka-muted); background: var(--ka-surface); border-radius: 12px; padding: 12px 14px; margin: 0; }
+.ka-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ka-stat { background: var(--ka-surface); border-radius: var(--ka-radius); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.ka-stat b { font-family: Sora, Inter, sans-serif; font-size: 26px; letter-spacing: -0.03em; }
+.ka-progress { height: 6px; border-radius: 3px; background: var(--ka-track); overflow: hidden; }
+.ka-progress > span { display: block; height: 100%; background: var(--ka-gold); border-radius: 3px; transition: width .4s var(--ka-ease); }
+.ka-steps { display: grid; gap: 6px; }
+.ka-steps > span { height: 4px; border-radius: 2px; background: var(--ka-track); transition: background .2s; }
+.ka-steps > span.on { background: var(--ka-gold); }
+.ka-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ka-kv > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ka-kv span:first-child { font-size: 13px; color: var(--ka-muted); }
+.ka-kv span:last-child { font-size: 15px; overflow-wrap: anywhere; }
+.ka-sumrow { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.ka-sumrow span:first-child { color: var(--ka-muted); }
+.ka-sumrow span:last-child { text-align: right; overflow-wrap: anywhere; }
+
+/* Médias */
+.ka-avatar { border-radius: 50%; background: linear-gradient(180deg, #a5a9b3, #868a94); object-fit: cover; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 600; overflow: hidden; }
+.ka-avatar.ring { box-shadow: 0 0 0 2px var(--ka-bg), 0 0 0 3.5px var(--ka-gold); }
+.ka-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ka-online { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--ka-green); border: 2px solid var(--ka-bg); }
+
+/* Grande carte « à la une » : photo pleine, texte sur un dégradé de lisibilité. */
+.ka-feature { color: var(--ka-on-media); position: relative; flex-shrink: 0; width: 78vw; max-width: 320px; aspect-ratio: 4/5; border-radius: 20px; overflow: hidden; background: var(--ka-surface); display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 18px; transition: transform .2s var(--ka-ease); }
+.ka-feature:active { transform: scale(.98); }
+.ka-feature img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ka-feature::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
+.ka-feature > * { position: relative; z-index: 1; }
+.ka-feature .ka-pill { position: absolute; top: 16px; left: 16px; }
+.ka-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.ka-grid3 > * { aspect-ratio: 1; background: var(--ka-ph-2); position: relative; overflow: hidden; border: 0; padding: 0; }
+.ka-grid3 img, .ka-grid3 video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Vignettes : image carrée, texte en dessous (comme l'App Store). */
+.ka-tilegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+.ka-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: transform .2s var(--ka-ease); }
+.ka-tile:active { transform: scale(.97); }
+.ka-tile-media { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--ka-surface); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; }
+.ka-tile-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ka-ph-initials { font-family: Sora, Inter, sans-serif; font-weight: 600; font-size: 40px; letter-spacing: -0.02em; color: var(--ka-dim); }
+.ka-feature .ka-ph-initials { position: absolute; inset: 0 0 25%; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+.ka-story { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 72px; flex-shrink: 0; }
+.ka-story span:last-child { font-size: 12px; color: var(--ka-soft); max-width: 72px; }
+
+/* Listes groupées : séparateurs fins décalés, pas de bordure. */
+.ka-list { background: var(--ka-surface); border-radius: var(--ka-radius); display: flex; flex-direction: column; overflow: hidden; }
+.ka-list > a, .ka-list > button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; background: none; border: 0; text-align: left; width: 100%; position: relative; transition: background .12s; }
+.ka-list > * + *::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 1px; background: var(--ka-line-soft); transform: scaleY(.5); transform-origin: top; }
+.ka-list > * { position: relative; }
+.ka-list > *:active { background: var(--ka-surface-2); }
+.ka-list > .ka-list-item { padding: 12px 16px; }
+.ka-list > .ka-list-item:active { background: none; }
+.ka-list > .ka-list-item + .ka-list-item::before { left: 80px; }
+.ka-mi-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--ka-on-gold); background: var(--ka-gold); }
+.ka-conv { display: flex; align-items: center; gap: 12px; padding: 10px 0; width: 100%; background: none; border: 0; text-align: left; }
+
+/* Barre d'onglets flottante, en matériau translucide. */
+.ka-tabs { position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(var(--ka-bottom) + 12px); height: 64px; padding: 6px; border-radius: 999px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--ka-tabs-bg); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 8px 32px rgba(0, 0, 0, .35), inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+.ka-app.ka-light .ka-tabs { box-shadow: 0 8px 28px rgba(0, 0, 0, .12), inset 0 0 0 .5px rgba(0, 0, 0, .08); }
+.ka-tabs a { height: 100%; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ka-muted); font-size: 11px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; position: relative; transition: color .2s, background .2s; }
+.ka-tabs a.on { color: var(--ka-gold-text); font-weight: 600; background: var(--ka-ghost); }
+.ka-tabs .ka-badge { position: absolute; top: 4px; left: calc(50% + 6px); }
+.ka-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ka-red); color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Présentation */
+.ka-hero { height: 360px; border-radius: 24px; background: var(--ka-surface); padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; position: relative; }
+.ka-dots { display: flex; gap: 6px; }
+.ka-dots span { width: 7px; height: 7px; border-radius: 4px; background: var(--ka-dim); transition: width .25s var(--ka-ease), background .25s; }
+.ka-dots span.on { width: 22px; background: var(--ka-text); }
+.ka-role { display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%; border-radius: var(--ka-radius); padding: 18px; background: var(--ka-surface); border: 2px solid transparent; transition: border-color .15s; }
+.ka-role.on { border-color: var(--ka-gold); }
+.ka-role-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--ka-ghost); color: var(--ka-gold-icon); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ka-role.on .ka-role-icon { background: var(--ka-gold); color: var(--ka-on-gold); }
+
+/* Conversation */
+.ka-chat { display: flex; flex-direction: column; height: 100svh; }
+.ka-chat-head { display: flex; align-items: center; gap: 10px; padding: calc(var(--ka-top) + 8px) 12px 8px; background: var(--ka-bar-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: .5px solid var(--ka-line); }
+.ka-chat-body { flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.ka-bubble { max-width: 78%; padding: 8px 14px; font-size: 17px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 20px; }
+.ka-bubble.in { align-self: flex-start; background: var(--ka-surface-2); }
+.ka-bubble.out { align-self: flex-end; background: var(--ka-gold); color: var(--ka-on-gold); }
+.ka-bubble time { display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 11px; margin-top: 2px; color: var(--ka-muted); }
+.ka-bubble.out time { color: rgba(0, 0, 0, .55); }
+.ka-chat-input { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px calc(var(--ka-bottom) + 10px); background: var(--ka-bar-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: .5px solid var(--ka-line); }
+.ka-chat-input textarea { flex: 1; min-width: 0; min-height: 40px; max-height: 140px; border-radius: 20px; background: transparent; border: 1px solid var(--ka-line); color: var(--ka-text); padding: 9px 14px; resize: none; outline: none; font-size: 17px; line-height: 1.3; }
+.ka-send { width: 40px; height: 40px; margin: 2px 0; border-radius: 50%; background: var(--ka-gold); border: 0; color: var(--ka-on-gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .15s var(--ka-ease), opacity .15s; }
+.ka-send:active { transform: scale(.9); }
+.ka-send:disabled { opacity: .35; }
+.ka-daychip { align-self: center; font-size: 12px; font-weight: 600; color: var(--ka-muted); padding: 8px 12px 4px; }
+
+/* États */
+.ka-offline { position: fixed; top: 0; left: 0; right: 0; z-index: 60; background: var(--ka-wait-bg); color: var(--ka-wait-fg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-size: 13px; font-weight: 600; text-align: center; padding: calc(var(--ka-top) + 6px) 12px 6px; }
+.ka-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px; color: var(--ka-muted); }
+.ka-empty svg { color: var(--ka-dim); }
+.ka-empty b { color: var(--ka-text); font-size: 20px; font-family: Sora, Inter, sans-serif; letter-spacing: -0.02em; }
+.ka-empty-art { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.ka-empty-art > span { display: flex; }
+.ka-spinner { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--ka-track); border-top-color: var(--ka-muted); animation: ka-spin .8s linear infinite; }
+.ka-center { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40vh; }
+.ka-skel { background: var(--ka-surface); border-radius: var(--ka-radius); animation: ka-pulse 1.4s ease-in-out infinite; }
+@keyframes ka-spin { to { transform: rotate(360deg); } }
+@keyframes ka-pulse { 50% { opacity: .55; } }
+
+/* Feuille du bas */
+.ka-sheet-back { position: fixed; inset: 0; z-index: 90; background: var(--ka-backdrop); display: flex; align-items: flex-end; animation: ka-fade .2s ease; }
+.ka-sheet { width: 100%; max-height: 88svh; overflow-y: auto; background: var(--ka-sheet); border-radius: 22px 22px 0 0; padding: 8px 20px calc(var(--ka-bottom) + 20px); animation: ka-up .32s var(--ka-ease); }
+.ka-sheet-grip { width: 36px; height: 5px; border-radius: 3px; background: var(--ka-dim); margin: 0 auto 16px; }
+@keyframes ka-fade { from { opacity: 0; } }
+@keyframes ka-up { from { transform: translateY(100%); } }
+
+/* Interrupteur, mêmes proportions qu'iOS. */
+.ka-switch { width: 51px; height: 31px; border-radius: 16px; border: 0; background: var(--ka-dim); position: relative; flex-shrink: 0; transition: background .2s; }
+.ka-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); transition: left .2s var(--ka-ease); }
+.ka-switch[aria-checked="true"] { background: var(--ka-green); }
+.ka-switch[aria-checked="true"]::after { left: 22px; }
+
+/* Pages du site affichées dans l'app */
+.ka-legacy { min-height: 100svh; padding-top: calc(var(--ka-top) + 60px); padding-bottom: calc(var(--ka-bottom) + 24px); }
+.ka-legacy-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 8px; padding: calc(var(--ka-top) + 8px) 12px 8px; background: var(--ka-bar-bg); border-bottom: .5px solid var(--ka-line); }
+
+/* Textes légaux du site, remis en forme pour l'app */
+.ka-doc .kora-floating-navigation, .ka-doc .kora-public-footer, .ka-doc .kora-content-page > a:first-of-type,
+.ka-doc .kora-page-intro > div:first-child:not(:only-child):has(svg), .ka-doc .kora-page-intro h1 { display: none !important; }
+.ka-doc .kora-public-shell, .ka-doc main, .ka-doc .kora-content-page { background: transparent !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; color: var(--ka-soft) !important; }
+.ka-doc .kora-page-intro { margin: 0 0 16px !important; }
+.ka-doc :is(p, li, span, div, article, section, small) { color: var(--ka-soft) !important; font-size: 15px !important; line-height: 1.6 !important; background: transparent !important; }
+.ka-doc :is(h2, h3, h4, strong, b) { color: var(--ka-text) !important; font-family: Sora, Inter, sans-serif; }
+.ka-doc h2 { font-size: 18px !important; margin: 0 0 8px !important; }
+.ka-doc h3 { font-size: 16px !important; }
+.ka-doc :is(article, .space-y-10) > * + * { margin-top: 22px !important; }
+.ka-doc a { color: var(--ka-gold-text) !important; }
+.ka-doc ul { padding-left: 18px; list-style: disc; }
+.ka-doc [class*="border"] { border-color: var(--ka-line) !important; }
+
+/* Écran « compte administrateur » */
+.ka-admin-hero { position: relative; width: 160px; height: 160px; margin: 40px auto 28px; display: flex; align-items: center; justify-content: center; }
+.ka-admin-core { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 26px; background: var(--ka-gold); color: var(--ka-on-gold); display: flex; align-items: center; justify-content: center; }
+.ka-admin-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--ka-line); }
+.ka-admin-ring.two { inset: 18px; }
+.ka-admin-step { animation: ka-rise .4s var(--ka-ease) both; }
+.ka-admin-step + .ka-admin-step { animation-delay: .08s; }
+
+/* Mouvement : court et discret. */
+@keyframes ka-page { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ka-rise { from { opacity: 0; transform: translateY(10px); } }
+.ka-stagger > * { animation: ka-rise .35s var(--ka-ease) both; }
+.ka-stagger > *:nth-child(2) { animation-delay: .04s; }
+.ka-stagger > *:nth-child(3) { animation-delay: .08s; }
+.ka-stagger > *:nth-child(4) { animation-delay: .12s; }
+.ka-stagger > *:nth-child(n+5) { animation-delay: .16s; }
+.ka-badge { animation: ka-pop .3s var(--ka-ease) both; }
+@keyframes ka-pop { from { transform: scale(.4); opacity: 0; } }
+
+/* En-tête d'écran principal : date, grand titre, actions rondes. */
+.ka-welcome { display: flex; flex-direction: column; gap: 4px; }
+.ka-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.ka-header-actions { display: flex; gap: 8px; padding-bottom: 2px; }
+
+/* Catégories : tuiles pleines, icône or, nom en bas. */
+.ka-catgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ka-cat { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 14px; border-radius: var(--ka-radius); background: var(--ka-surface); min-height: 92px; transition: transform .15s var(--ka-ease), background .15s; }
+.ka-cat:active { transform: scale(.97); background: var(--ka-surface-2); }
+.ka-cat span:last-child { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.ka-cat-icon { width: 32px; height: 32px; border-radius: 9px; background: none; color: var(--ka-gold-icon); display: flex; align-items: center; justify-content: flex-start; flex-shrink: 0; }
+.ka-card .ka-cat-icon, .ka-row > .ka-cat-icon { justify-content: center; background: var(--ka-gold-bg); }
+.ka-steps3 { display: grid; gap: 12px; }
+.ka-step3 { display: flex; gap: 12px; align-items: flex-start; }
+.ka-step3 b { width: 26px; height: 26px; border-radius: 50%; background: var(--ka-ghost); color: var(--ka-text); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+
+/* Raccourcis : icône dans un rond, libellé dessous. */
+.ka-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ka-quick a, .ka-quick button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; background: none; border: 0; font-size: 12px; font-weight: 500; text-align: center; color: var(--ka-soft); transition: transform .15s var(--ka-ease); }
+.ka-quick a:active, .ka-quick button:active { transform: scale(.94); }
+.ka-quick svg { box-sizing: content-box; padding: 15px; border-radius: 50%; background: var(--ka-surface); color: var(--ka-gold-icon); }
+
+/* Couverture d'un profil */
+.ka-cover { position: relative; height: 220px; margin: 0 -16px; background: var(--ka-surface); overflow: hidden; }
+.ka-cover img { width: 100%; height: 100%; object-fit: cover; }
+.ka-cover::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, var(--ka-bg)); }
+.ka-meter { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+.ka-meter svg { transform: rotate(-90deg); }
+.ka-meter b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.ka-infolist > div { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.ka-infolist > div + div { border-top: .5px solid var(--ka-line); }
+.ka-infolist svg { color: var(--ka-gold-icon); flex-shrink: 0; }
+
+/* Écrans de présentation : profils d'exemple */
+.ka-intro-tag { position: absolute; top: 14px; right: 14px; z-index: 3; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ka-muted); background: var(--ka-surface-2); padding: 3px 8px; border-radius: 999px; }
+.ka-intro-ghost { position: absolute; width: 200px; height: 270px; border-radius: 20px; background: var(--ka-surface-2); opacity: .6; }
+.ka-intro-card { position: relative; z-index: 2; width: 220px; border-radius: 20px; background: var(--ka-bg); padding: 0 16px 16px; display: flex; flex-direction: column; align-items: center; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, .3); animation: ka-rise .45s var(--ka-ease) backwards .1s; }
+.ka-intro-cover { align-self: stretch; margin: 0 -16px; height: 84px; background: var(--ka-surface-2); }
+.ka-intro-avatar { width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 22px; color: #fff; background: linear-gradient(180deg, #a5a9b3, #868a94); border: 3px solid var(--ka-bg); flex: none; }
+.ka-intro-avatar.sm { width: 44px; height: 44px; margin-top: 0; font-size: 15px; border-width: 0; }
+.ka-intro-avatar.xs { width: 34px; height: 34px; margin-top: 0; font-size: 13px; border-width: 0; background: var(--ka-gold); color: var(--ka-on-gold); }
+.ka-intro-stats { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--ka-muted); }
+.ka-intro-stats span { display: inline-flex; align-items: center; gap: 4px; }
+.ka-intro-stats b { color: var(--ka-text); }
+.ka-intro-verified { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ka-gold-text); background: var(--ka-gold-bg); }
+.ka-intro-review { background: var(--ka-bg); border-radius: 16px; padding: 12px 14px; animation: ka-rise .45s var(--ka-ease) backwards .15s; }
+.ka-danger-link { margin-top: 20px; align-self: center; gap: 8px; background: none; border: 0; color: var(--ka-red); font: inherit; font-size: 15px; font-weight: 600; padding: 10px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-app * { animation: none !important; transition: none !important; }
+}
+
+/* Comportement d'app : pas de rebond, pas de sélection de texte ni de menu au toucher long. */
+html.ka-native, html.ka-native body { overscroll-behavior-y: none; }
+.ka-app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ka-app :is(input, textarea, [contenteditable="true"], .ka-bubble) { -webkit-user-select: text; user-select: text; }
+.ka-chat-body, .ka-sheet, .ka-scroll-x { overscroll-behavior: contain; }
+
+/* Écran d'ouverture */
+.ka-splash { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity .4s ease, transform .4s var(--ka-ease); }
+.ka-splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.ka-splash-word { display: flex; gap: .18em; font-family: Sora, Inter, sans-serif; font-weight: 700; font-size: 44px; color: #d4a650; overflow: hidden; }
+.ka-splash-word span { display: inline-block; animation: ka-letter .6s var(--ka-ease) both; }
+.ka-splash-line { width: 0; height: 2px; border-radius: 1px; background: #d4a650; animation: ka-underline .7s var(--ka-ease) .55s both; }
+@keyframes ka-letter { from { transform: translateY(110%); opacity: 0; } }
+@keyframes ka-underline { to { width: 72px; } }
+
+/* Accusés de lecture des messages */
+.ka-ticks { display: inline-flex; vertical-align: -2px; margin-left: 3px; }
+.ka-ticks.read { color: #0a4fb5; }
+.ka-conv .ka-ticks { margin: 0 4px 0 0; }
+.ka-conv .ka-ticks.read { color: #3b8cff; }

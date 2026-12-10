@@ -21,7 +21,7 @@ export async function initNativeApp(navigate) {
       const dark = document.documentElement.classList.contains("dark")
       await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
       if (nativePlatform() === "android") {
-        await StatusBar.setBackgroundColor({ color: dark ? "#0e0c08" : "#faf7f0" })
+        await StatusBar.setBackgroundColor({ color: dark ? "#000000" : "#ffffff" })
       }
     } catch {
       // plugin indisponible
@@ -42,7 +42,7 @@ export async function initNativeApp(navigate) {
   const backHandle = await App.addListener("backButton", ({ canGoBack }) => {
     if (canGoBack && window.history.length > 1) window.history.back()
     else App.exitApp()
-  })
+  }).catch(() => null)
 
   // Liens profonds : https://koratalent.online/talent/xxx ouvre directement l'écran dans l'app.
   const urlHandle = await App.addListener("appUrlOpen", ({ url }) => {
@@ -56,11 +56,11 @@ export async function initNativeApp(navigate) {
     } catch {
       // lien invalide
     }
-  })
+  }).catch(() => null)
 
   return () => {
     themeObserver.disconnect()
-    backHandle.remove()
-    urlHandle.remove()
+    backHandle?.remove()
+    urlHandle?.remove()
   }
 }

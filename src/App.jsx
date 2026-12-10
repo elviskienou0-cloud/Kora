@@ -5,6 +5,8 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import NativeBridge from "@/components/NativeBridge.jsx"
 import AdminMfaGate from "@/components/admin/AdminMfaGate.jsx"
+import { isAppMode } from "@/app/appMode"
+const NativeApp = lazy(() => import("@/app/NativeApp.jsx"))
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
 // =========================
@@ -89,12 +91,26 @@ const ManagerTeam = lazy(() => import("@/pages/manager/Team.jsx"))
 // ADMIN / SUPERADMIN
 // =========================
 
-const AdminPanel = lazy(() => import("@/pages/admin/AdminPanel.jsx"))
-const SuperAdminPanel = lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
-const AdminSecurity = lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
+// Build de l'APK (VITE_KORA_TARGET=mobile) : le code d'administration n'est
+// pas compilé, il ne se retrouve donc jamais dans l'application.
+const MOBILE_BUILD = import.meta.env.VITE_KORA_TARGET === "mobile"
+const AdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminPanel.jsx"))
+const SuperAdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
+const AdminSecurity = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
 
+
+const APP_MODE = isAppMode()
 
 export default function App() {
+  // Dans l'application Android / iOS : interface dédiée (src/app). Le site garde la sienne.
+  if (APP_MODE) {
+    return (
+      <Suspense fallback={null}>
+        <NativeApp />
+      </Suspense>
+    )
+  }
+
   return (
     <>
       <ScrollToTop />
@@ -485,6 +501,7 @@ export default function App() {
 
           {/* Administration : adresse non publique. Tout visiteur non admin
               (même non connecté) voit « Page introuvable ». */}
+          {!MOBILE_BUILD && (
           <Route
             element={
               <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
@@ -535,6 +552,7 @@ export default function App() {
             />
 
           </Route>
+          )}
 
 
           {/* =====================================================

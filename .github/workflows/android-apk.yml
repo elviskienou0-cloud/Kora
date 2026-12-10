@@ -1,0 +1,65 @@
+name: APK Android de test
+
+# Construit l'application Android à chaque envoi sur la branche de l'app
+# et la publie dans la version GitHub « app-preview » (fichier KORA.apk).
+on:
+  push:
+    branches: [feat/app-v2, main]
+    paths-ignore: ["docs/**", "**/*.md", "supabase/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      # Valeurs publiques (déjà présentes dans le site) : pas de secret ici.
+      VITE_SUPABASE_URL: https://lhqbvswhfudcsrtvqzqj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hwVdgETeWWNDfXSF9zHjKQ_13icw_Xb
+      VITE_KORA_TARGET: mobile
+      KORA_VERSION_CODE: ${{ github.run_number }}
+      KORA_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Licences du SDK Android (déjà installé sur le serveur GitHub)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
+      - run: npm ci
+      - run: npx vite build
+      - run: npx cap sync android
+      - name: Construire l'APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Renommer
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk KORA.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KORA-apk
+          path: KORA.apk
+      - name: Publier dans « app-preview »
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-preview
+          name: KORA — APK de test
+          prerelease: true
+          make_latest: false
+          body: |
+            APK Android de test, construit automatiquement depuis `${{ github.ref_name }}` (commit ${{ github.sha }}), version 1.0.${{ github.run_number }}.
+            Sur le téléphone : télécharger KORA.apk, l'ouvrir, autoriser l'installation depuis cette source.
+          files: KORA.apk
+          overwrite_files: true
