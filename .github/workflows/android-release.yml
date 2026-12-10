@@ -15,6 +15,7 @@ jobs:
     env:
       VITE_SUPABASE_URL: https://lhqbvswhfudcsrtvqzqj.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hwVdgETeWWNDfXSF9zHjKQ_13icw_Xb
+      VITE_KORA_TARGET: mobile
     steps:
       - uses: actions/checkout@v4
       - name: Numéro de version
