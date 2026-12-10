@@ -1,24 +1,30 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Download, Loader2, RefreshCw } from "lucide-react"
+import { ChevronRight, Download, Loader2, RefreshCw } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { supabase } from "@/lib/supabase"
+import { useI18n } from "@/i18n/kora-i18n.jsx"
 
 const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
 const money = (value) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0))} FCFA`
-const dateTime = (value) => value
-  ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value))
-  : "Date inconnue"
+const PAID = ["paid", "approved"]
 
 const ACTION_LABELS = {
-  "payment.status_update": "Statut de paiement modifié",
-  "talent.moderate": "Profil talent modéré",
-  "user.delete": "Compte utilisateur supprimé",
-  "user.suspend": "Compte utilisateur suspendu",
-  "user.unsuspend": "Compte utilisateur réactivé",
-  "subscription.update": "Abonnement modifié",
-  "settings.update": "Paramètre modifié",
-  "admin.invite": "Administrateur invité",
-  "admin.permission_update": "Permissions administrateur modifiées",
+  "payment.status_update": ["Statut de paiement modifié", "Payment status changed"],
+  "talent.moderate": ["Profil talent modéré", "Talent profile moderated"],
+  "user.delete": ["Compte supprimé", "Account deleted"],
+  "user.suspend": ["Compte suspendu", "Account suspended"],
+  "user.unsuspend": ["Compte réactivé", "Account reactivated"],
+  "subscription.update": ["Abonnement modifié", "Subscription changed"],
+  "settings.update": ["Paramètre modifié", "Setting changed"],
+  "admin.invite": ["Administrateur invité", "Admin invited"],
+  "admin.permission_update": ["Permissions admin modifiées", "Admin permissions changed"],
+}
+
+function useLang() {
+  const { language } = useI18n()
+  const en = language === "en"
+  return { en, L: (fr, eng) => (en ? eng : fr), locale: en ? "en-GB" : "fr-FR" }
 }
 
 function useSuperAdminDashboardQuery() {
@@ -40,6 +46,7 @@ function useSuperAdminDashboardQuery() {
         reportsResult,
         auditResult,
         pendingPaymentsResult,
+        settingsResult,
       ] = await Promise.all([
         supabase.rpc("admin_dashboard_overview"),
         supabase.from("payments")
@@ -56,6 +63,7 @@ function useSuperAdminDashboardQuery() {
           .order("created_at", { ascending: false })
           .limit(5),
         supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.rpc("get_kora_settings"),
       ])
 
       if (overviewResult.error) throw overviewResult.error
@@ -68,6 +76,10 @@ function useSuperAdminDashboardQuery() {
         reports: reportsResult.data || [],
         auditLogs: auditResult.data || [],
         pendingPaymentsCount: pendingPaymentsResult.error ? null : pendingPaymentsResult.count ?? 0,
+        maintenance: settingsResult.error ? null : (() => {
+          const value = (settingsResult.data || []).find((item) => item.key === "maintenance_mode")?.value
+          return value === true || value === "true"
+        })(),
         partialErrors: {
           payments: paymentsResult.error?.message || "",
           subscriptions: subscriptionsResult.error?.message || "",
@@ -81,25 +93,24 @@ function useSuperAdminDashboardQuery() {
   })
 }
 
-const card = "rounded-2xl bg-admin-panel p-5 text-admin-ink ring-1 ring-admin-border/70"
-const todayLabel = () => new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
-const PAID = ["paid", "approved"]
+const card = "rounded-2xl bg-admin-panel p-4 text-admin-ink ring-1 ring-admin-border/70 sm:p-5"
+const title = "text-[15px] font-semibold"
 
 function Kpi({ label, value }) {
   return (
-    <div className="min-w-0 px-5 py-4">
-      <p className="truncate text-[13px] text-admin-muted">{label}</p>
-      <p className="mt-1 whitespace-nowrap text-[22px] font-bold leading-8 tracking-tight tabular-nums sm:text-[26px]">{value}</p>
+    <div className="min-w-0 bg-admin-panel px-4 py-3">
+      <p className="truncate text-xs text-admin-muted" title={label}>{label}</p>
+      <p className="mt-1 truncate text-xl font-bold leading-7 tracking-tight tabular-nums">{value}</p>
     </div>
   )
 }
 
 function Segmented({ options, value, onChange }) {
   return (
-    <div className="inline-flex rounded-full bg-admin-track/70 p-1">
+    <div className="inline-flex rounded-full bg-admin-track/70 p-0.5">
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={"h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors " + (value === o.value ? "bg-admin-panel text-admin-ink shadow-sm" : "text-admin-muted hover:text-admin-ink")}>
+          className={"h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors " + (value === o.value ? "bg-admin-panel text-admin-ink shadow-sm" : "text-admin-muted hover:text-admin-ink")}>
           {o.label}
         </button>
       ))}
@@ -108,15 +119,16 @@ function Segmented({ options, value, onChange }) {
 }
 
 function Placeholder({ children }) {
-  return <p className="flex items-center justify-center gap-2 py-10 text-sm text-admin-muted">{children}</p>
+  return <p className="flex items-center justify-center gap-2 py-8 text-sm text-admin-muted">{children}</p>
 }
 
 function FinancialChart({ payments, monthsCount }) {
+  const { L, locale } = useLang()
   const months = useMemo(() => {
     const now = new Date()
     return Array.from({ length: monthsCount }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1 - index), 1)
-      const month = { key: `${date.getFullYear()}-${date.getMonth()}`, label: new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(date).replace(".", ""), year: date.getFullYear(), paid: 0, pending: 0 }
+      const month = { key: `${date.getFullYear()}-${date.getMonth()}`, label: new Intl.DateTimeFormat(locale, { month: "short" }).format(date).replace(".", ""), year: date.getFullYear(), paid: 0, pending: 0 }
       for (const payment of payments) {
         const status = String(payment.status).toLowerCase()
         const at = new Date(PAID.includes(status) ? payment.paid_at || payment.created_at : payment.created_at)
@@ -126,7 +138,7 @@ function FinancialChart({ payments, monthsCount }) {
       }
       return month
     })
-  }, [payments, monthsCount])
+  }, [payments, monthsCount, locale])
   const max = Math.max(1, ...months.flatMap((m) => [m.paid, m.pending]))
   const totalPaid = months.reduce((sum, m) => sum + m.paid, 0)
   const totalPending = months.reduce((sum, m) => sum + m.pending, 0)
@@ -134,16 +146,16 @@ function FinancialChart({ payments, monthsCount }) {
   return (
     <div>
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
-        <div><dt className="flex items-center gap-1.5 text-[13px] text-admin-muted"><i className="h-2 w-2 rounded-full bg-[#D99B16]" />Encaissé</dt><dd className="mt-0.5 text-[22px] font-bold tabular-nums">{money(totalPaid)}</dd></div>
-        <div><dt className="flex items-center gap-1.5 text-[13px] text-admin-muted"><i className="h-2 w-2 rounded-full bg-admin-ink/40" />En attente</dt><dd className="mt-0.5 text-[22px] font-bold tabular-nums">{money(totalPending)}</dd></div>
+        <div><dt className="flex items-center gap-1.5 text-xs text-admin-muted"><i className="h-2 w-2 rounded-full bg-[#D99B16]" />{L("Encaissé", "Paid")}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums">{money(totalPaid)}</dd></div>
+        <div><dt className="flex items-center gap-1.5 text-xs text-admin-muted"><i className="h-2 w-2 rounded-full bg-admin-ink/40" />{L("En attente", "Pending")}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums">{money(totalPending)}</dd></div>
       </dl>
-      {totalPaid + totalPending === 0 ? <Placeholder>Aucun paiement sur cette période.</Placeholder> : (
-        <div className="mt-5 flex h-44 items-end gap-2">
+      {totalPaid + totalPending === 0 ? <Placeholder>{L("Aucun paiement sur cette période.", "No payments in this period.")}</Placeholder> : (
+        <div className="mt-4 flex h-32 items-end gap-2">
           {months.map((m) => (
-            <div key={m.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${m.label} ${m.year} · encaissé ${money(m.paid)} · en attente ${money(m.pending)}`}>
-              <div className="flex h-36 w-full items-end justify-center gap-1">
-                <span className="w-2.5 rounded-full bg-[#D99B16]" style={{ height: `${m.paid ? Math.max(4, m.paid / max * 100) : 2}%` }} />
-                <span className="w-2.5 rounded-full bg-admin-ink/40" style={{ height: `${m.pending ? Math.max(4, m.pending / max * 100) : 2}%` }} />
+            <div key={m.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${m.label} ${m.year} · ${L("encaissé", "paid")} ${money(m.paid)} · ${L("en attente", "pending")} ${money(m.pending)}`}>
+              <div className="flex h-24 w-full items-end justify-center gap-1">
+                <span className="w-2 rounded-full bg-[#D99B16]" style={{ height: `${m.paid ? Math.max(6, m.paid / max * 100) : 3}%` }} />
+                <span className="w-2 rounded-full bg-admin-ink/40" style={{ height: `${m.pending ? Math.max(6, m.pending / max * 100) : 3}%` }} />
               </div>
               <span className="truncate text-[11px] text-admin-muted">{m.label}</span>
             </div>
@@ -155,6 +167,8 @@ function FinancialChart({ payments, monthsCount }) {
 }
 
 function Alerts({ data, subscriptions }) {
+  const { L } = useLang()
+  const navigate = useNavigate()
   const open = data.reports.filter((r) => !["resolved", "dismissed", "closed", "rejected"].includes(String(r.status || "").toLowerCase())).length
   const now = Date.now()
   const expiring = subscriptions.filter((s) => {
@@ -163,31 +177,43 @@ function Alerts({ data, subscriptions }) {
     return ["active", "trialing"].includes(String(s.status || "").toLowerCase()) && left >= 0 && left <= 7 * 864e5
   }).length
   const items = [
-    ["Paiements en attente", data.partialErrors.pendingPayments ? null : data.pendingPaymentsCount],
-    ["Signalements ouverts", data.partialErrors.reports ? null : open],
-    ["Abonnements à renouveler (7 j)", data.partialErrors.subscriptions ? null : expiring],
+    [L("Paiements en attente", "Pending payments"), data.partialErrors.pendingPayments ? null : data.pendingPaymentsCount, "/lesid-01?view=payments"],
+    [L("Signalements ouverts", "Open reports"), data.partialErrors.reports ? null : open, "/lesid-01?view=moderation"],
+    [L("Renouvellements sous 7 j", "Renewals within 7 days"), data.partialErrors.subscriptions ? null : expiring, "/lesid-01?view=subscriptions"],
   ]
+  const badge = (on) => "min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums " + (on ? "bg-[#D99B16] text-[#17130B]" : "bg-admin-track text-admin-muted")
+  const row = "flex min-h-11 w-full items-center gap-3 border-t border-admin-border/70 text-left text-sm first:border-t-0 hover:text-admin-gold-dark"
   return (
-    <ul className="mt-2">
-      {items.map(([label, count]) => (
-        <li key={label} className="flex items-center gap-3 border-t border-admin-border/70 py-3 text-sm first:border-t-0">
-          <span className="flex-1">{label}</span>
-          <span className={"min-w-7 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums " + (count > 0 ? "bg-[#D99B16] text-[#17130B]" : "bg-admin-track text-admin-muted")}>{count == null ? "—" : number(count)}</span>
+    <ul className="mt-1">
+      {items.map(([label, count, href]) => (
+        <li key={href}>
+          <button type="button" onClick={() => navigate(href)} className={row}>
+            <span className="flex-1 truncate">{label}</span>
+            <span className={badge(count > 0)}>{count == null ? "—" : number(count)}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-admin-muted" />
+          </button>
         </li>
       ))}
+      <li>
+        <button type="button" onClick={() => navigate("/lesid-01?view=settings")} className={row}>
+          <span className="flex-1 truncate">{L("Mode maintenance", "Maintenance mode")}</span>
+          <span className={badge(data.maintenance === true)}>{data.maintenance == null ? "—" : data.maintenance ? L("Activé", "On") : L("Désactivé", "Off")}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-admin-muted" />
+        </button>
+      </li>
     </ul>
   )
 }
 
 function Plans({ subscriptions }) {
   const plans = ["free", "pro", "business"].map((id) => ({ id, count: subscriptions.filter((s) => String(s.plan_id || s.plan || "").toLowerCase().includes(id)).length }))
-  const max = Math.max(1, ...plans.map((p) => p.count))
+  const total = Math.max(1, plans.reduce((sum, p) => sum + p.count, 0))
   return (
-    <div className="mt-4 space-y-3">
+    <div className="mt-3 space-y-2.5">
       {plans.map((p) => (
         <div key={p.id}>
-          <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium uppercase">{p.id}</span><span className="tabular-nums text-admin-muted">{number(p.count)}</span></div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-admin-track"><span className="block h-full rounded-full bg-[#D99B16]" style={{ width: `${p.count / max * 100}%` }} /></div>
+          <div className="mb-1 flex justify-between text-[13px]"><span className="font-medium uppercase">{p.id}</span><span className="tabular-nums text-admin-muted">{number(p.count)}</span></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-admin-track"><span className="block h-full rounded-full bg-[#D99B16]" style={{ width: `${p.count / total * 100}%` }} /></div>
         </div>
       ))}
     </div>
@@ -227,6 +253,7 @@ function exportReport({ totals, subscriptions, payments, requestsCount }) {
 }
 
 export default function SuperAdminDashboardView() {
+  const { L, en, locale } = useLang()
   const { data, isLoading, isFetching, error, refetch } = useSuperAdminDashboardQuery()
   const [monthsCount, setMonthsCount] = useState(6)
   const totals = data?.overview?.totals || {}
@@ -238,77 +265,83 @@ export default function SuperAdminDashboardView() {
     return ["active", "trialing"].includes(String(s.status || "").toLowerCase()) && (!end || new Date(end).getTime() >= Date.now())
   })
   const show = (value) => (isLoading ? "…" : value)
-  const loader = <Placeholder><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</Placeholder>
+  const loader = <Placeholder><Loader2 className="h-4 w-4 animate-spin" /> {L("Chargement…", "Loading…")}</Placeholder>
+  const today = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
+  const dateTime = (value) => value ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "—"
+  const iconBtn = "grid h-9 w-9 place-items-center rounded-full bg-admin-panel text-admin-ink ring-1 ring-admin-border/70 hover:bg-admin-track disabled:opacity-50"
 
   return (
-    <div className="kora-superadmin-dashboard mx-auto max-w-[1280px] space-y-5">
+    <div data-i18n-ignore className="kora-superadmin-dashboard mx-auto max-w-[1280px] space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-admin-muted first-letter:uppercase">{todayLabel()}</p>
-          <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-tight text-admin-ink">Vue d'ensemble</h1>
+          <p className="text-xs font-medium text-admin-muted first-letter:uppercase">{today}</p>
+          <h1 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-admin-ink">{L("Vue d'ensemble", "Overview")}</h1>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={() => exportReport({ totals, subscriptions, payments, requestsCount: data?.requestsCount })} disabled={!data || isLoading}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-admin-panel px-4 text-sm font-semibold text-admin-ink ring-1 ring-admin-border/70 hover:bg-admin-track disabled:opacity-50">
-            <Download className="h-4 w-4" />Exporter
+            aria-label={L("Exporter en CSV", "Export as CSV")} title={L("Exporter en CSV", "Export as CSV")} className={iconBtn}>
+            <Download className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => refetch()} disabled={isFetching} aria-label="Actualiser les données"
-            className="grid h-10 w-10 place-items-center rounded-full bg-admin-panel text-admin-ink ring-1 ring-admin-border/70 hover:bg-admin-track disabled:opacity-60">
+          <button type="button" onClick={() => refetch()} disabled={isFetching} aria-label={L("Actualiser", "Refresh")} title={L("Actualiser", "Refresh")} className={iconBtn}>
             <RefreshCw className={"h-4 w-4 " + (isFetching ? "animate-spin" : "")} />
           </button>
         </div>
       </div>
 
-      {error && <div role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700">Impossible de charger les indicateurs : {error.message}</div>}
-      {Object.values(partialErrors).some(Boolean) && <div role="status" className="rounded-xl bg-admin-track/70 px-4 py-3 text-sm text-admin-muted">Certaines données sont indisponibles pour le moment : elles s'affichent « — », jamais 0.</div>}
+      {error && <div role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{L("Impossible de charger les indicateurs.", "Could not load the figures.")} {error.message}</div>}
+      {Object.values(partialErrors).some(Boolean) && <div role="status" className="rounded-xl bg-admin-track/70 px-4 py-2.5 text-sm text-admin-muted">{L("Certaines données sont indisponibles : elles s'affichent « — ».", "Some data is unavailable and shows as “—”.")}</div>}
 
-      <section aria-label="Indicateurs principaux" className="grid grid-cols-2 overflow-hidden rounded-2xl bg-admin-panel text-admin-ink ring-1 ring-admin-border/70 sm:grid-cols-3 xl:grid-cols-6 xl:divide-x xl:divide-admin-border/70">
-        <Kpi label="Utilisateurs" value={show(number(totals.users))} />
+      <section aria-label={L("Indicateurs", "Key figures")} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-admin-border/70 ring-1 ring-admin-border/70 sm:grid-cols-3 2xl:grid-cols-6">
+        <Kpi label={L("Utilisateurs", "Users")} value={show(number(totals.users))} />
         <Kpi label="Clients" value={show(number(totals.clients))} />
         <Kpi label="Managers" value={show(number(totals.managers))} />
         <Kpi label="Talents" value={show(number(totals.talents))} />
-        <Kpi label="Abonnements actifs" value={show(partialErrors.subscriptions ? "—" : number(activeSubscriptions.length))} />
-        <Kpi label="Encaissé ce mois" value={show(money(totals.payments_month))} />
+        <Kpi label={L("Abonnés actifs", "Active plans")} value={show(partialErrors.subscriptions ? "—" : number(activeSubscriptions.length))} />
+        <Kpi label={L("Encaissé ce mois", "Paid this month")} value={show(money(totals.payments_month))} />
       </section>
 
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className={card}>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <h2 className="mr-auto text-[17px] font-semibold">Finances</h2>
-            <Segmented options={[{ value: 6, label: "6 mois" }, { value: 12, label: "12 mois" }]} value={monthsCount} onChange={setMonthsCount} />
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className={"mr-auto " + title}>Finances</h2>
+            <Segmented options={[{ value: 6, label: L("6 mois", "6 mo") }, { value: 12, label: L("12 mois", "12 mo") }]} value={monthsCount} onChange={setMonthsCount} />
           </div>
-          {isLoading ? loader : partialErrors.payments ? <Placeholder>Données financières indisponibles.</Placeholder> : <FinancialChart payments={payments} monthsCount={monthsCount} />}
+          {isLoading ? loader : partialErrors.payments ? <Placeholder>{L("Données financières indisponibles.", "Financial data unavailable.")}</Placeholder> : <FinancialChart payments={payments} monthsCount={monthsCount} />}
         </div>
-        <div className="flex flex-col gap-5">
-          <div className={card}>
-            <h2 className="text-[17px] font-semibold">À surveiller</h2>
-            {isLoading || !data ? loader : <Alerts data={data} subscriptions={subscriptions} />}
-          </div>
-          <div className={card}>
-            <h2 className="text-[17px] font-semibold">Formules</h2>
-            {isLoading ? loader : partialErrors.subscriptions ? <Placeholder>Répartition indisponible.</Placeholder> : <Plans subscriptions={subscriptions} />}
-          </div>
+        <div className={card}>
+          <h2 className={title}>{L("À surveiller", "Watch list")}</h2>
+          {isLoading || !data ? loader : <Alerts data={data} subscriptions={subscriptions} />}
         </div>
       </section>
 
-      <section className={card}>
-        <h2 className="text-[17px] font-semibold">Activité de l'administration</h2>
-        {isLoading ? loader : partialErrors.audit ? <Placeholder>Journal indisponible.</Placeholder> : !(data?.auditLogs || []).length ? <Placeholder>Aucune action enregistrée.</Placeholder> : (
-          <ul className="mt-2">
-            {data.auditLogs.map((log, i) => (
-              <li key={`${log.created_at}-${i}`} className="flex items-center gap-3 border-t border-admin-border/70 py-3 first:border-t-0">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{ACTION_LABELS[log.action] || String(log.action || "Action").replaceAll(".", " ")}</span>
-                  <span className="block truncate text-xs text-admin-muted">{log.entity_type || "Événement"}</span>
-                </span>
-                <span className="shrink-0 text-xs text-admin-muted">{dateTime(log.created_at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={card}>
+          <h2 className={title}>{L("Activité de l'administration", "Admin activity")}</h2>
+          {isLoading ? loader : partialErrors.audit ? <Placeholder>{L("Journal indisponible.", "Log unavailable.")}</Placeholder> : !(data?.auditLogs || []).length ? <Placeholder>{L("Aucune action enregistrée.", "No actions yet.")}</Placeholder> : (
+            <ul className="mt-1">
+              {data.auditLogs.map((log, i) => {
+                const label = ACTION_LABELS[log.action]
+                return (
+                  <li key={`${log.created_at}-${i}`} className="flex min-h-11 items-center gap-3 border-t border-admin-border/70 py-2 first:border-t-0">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{label ? label[en ? 1 : 0] : String(log.action || "Action").replaceAll(".", " ")}</span>
+                      <span className="block truncate text-xs text-admin-muted">{log.entity_type || "—"}</span>
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-admin-muted">{dateTime(log.created_at)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+        <div className={card}>
+          <h2 className={title}>{L("Formules", "Plans")}</h2>
+          {isLoading ? loader : partialErrors.subscriptions ? <Placeholder>{L("Répartition indisponible.", "Breakdown unavailable.")}</Placeholder> : <Plans subscriptions={subscriptions} />}
+          <p className="mt-4 border-t border-admin-border/70 pt-3 text-xs text-admin-muted">
+            {L("Projets actifs : ", "Active projects: ")}{show(number(totals.active_projects))} · {L("Demandes : ", "Requests: ")}{show(data?.requestsCount == null ? "—" : number(data.requestsCount))}
+          </p>
+        </div>
       </section>
-
-      <p className="text-xs text-admin-muted">Projets actifs : {show(number(totals.active_projects))} · Demandes : {show(data?.requestsCount == null ? "—" : number(data.requestsCount))}</p>
     </div>
   )
 }

@@ -479,7 +479,6 @@ export default function KoraLayout() {
   const [adminTopbarMenuOpen, setAdminTopbarMenuOpen] = useState(false)
   const [adminAccess, setAdminAccess] = useState(null)
   const [managerPlanAccess, setManagerPlanAccess] = useState(null)
-  const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
 
   const role = user?.role
 
@@ -537,34 +536,6 @@ export default function KoraLayout() {
       mounted = false
     }
   }, [role])
-
-  useEffect(() => {
-    let mounted = true
-
-    if (role !== "superadmin") {
-      setMaintenanceEnabled(null)
-      return () => { mounted = false }
-    }
-
-    const loadMaintenanceStatus = async () => {
-      const { data, error } = await supabase.rpc("get_kora_settings")
-      if (!mounted) return
-      if (error) {
-        setMaintenanceEnabled(null)
-        return
-      }
-      const setting = (data || []).find((item) => item.key === "maintenance_mode")
-      setMaintenanceEnabled(setting?.value === true || setting?.value === "true")
-    }
-
-    void loadMaintenanceStatus()
-    const intervalId = window.setInterval(loadMaintenanceStatus, 10000)
-
-    return () => {
-      mounted = false
-      window.clearInterval(intervalId)
-    }
-  }, [role, location.pathname, location.search])
 
   useEffect(() => {
     let mounted = true
@@ -799,22 +770,6 @@ export default function KoraLayout() {
               {t("premium.button")}
             </Link>
           </div>
-        </div>
-      )}
-
-      {role === "superadmin" && (
-        <div className="kora-superadmin-maintenance-widget">
-          <div className="text-[14px] font-extrabold">Mode maintenance</div>
-          <div className="mt-1 text-[11px] font-medium">
-            {maintenanceEnabled === null
-              ? "Statut indisponible"
-              : maintenanceEnabled
-                ? "Actuellement activé"
-                : "Actuellement désactivé"}
-          </div>
-          <button type="button" onClick={() => navigate("/lesid-01?view=settings")}>
-            Configurer
-          </button>
         </div>
       )}
 
