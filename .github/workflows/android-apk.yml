@@ -22,6 +22,7 @@ jobs:
       # Valeurs publiques (déjà présentes dans le site) : pas de secret ici.
       VITE_SUPABASE_URL: https://lhqbvswhfudcsrtvqzqj.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hwVdgETeWWNDfXSF9zHjKQ_13icw_Xb
+      VITE_KORA_TARGET: mobile
       KORA_VERSION_CODE: ${{ github.run_number }}
       KORA_VERSION_NAME: 1.0.${{ github.run_number }}
     steps:

@@ -91,9 +91,12 @@ const ManagerTeam = lazy(() => import("@/pages/manager/Team.jsx"))
 // ADMIN / SUPERADMIN
 // =========================
 
-const AdminPanel = lazy(() => import("@/pages/admin/AdminPanel.jsx"))
-const SuperAdminPanel = lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
-const AdminSecurity = lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
+// Build de l'APK (VITE_KORA_TARGET=mobile) : le code d'administration n'est
+// pas compilé, il ne se retrouve donc jamais dans l'application.
+const MOBILE_BUILD = import.meta.env.VITE_KORA_TARGET === "mobile"
+const AdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminPanel.jsx"))
+const SuperAdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
+const AdminSecurity = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
 
 
 const APP_MODE = isAppMode()
@@ -498,6 +501,7 @@ export default function App() {
 
           {/* Administration : adresse non publique. Tout visiteur non admin
               (même non connecté) voit « Page introuvable ». */}
+          {!MOBILE_BUILD && (
           <Route
             element={
               <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
@@ -548,6 +552,7 @@ export default function App() {
             />
 
           </Route>
+          )}
 
 
           {/* =====================================================
