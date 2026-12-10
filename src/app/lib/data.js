@@ -191,15 +191,32 @@ export function useAppRealtime(userId) {
   useEffect(() => {
     if (!userId) return undefined
     const refresh = (keys) => keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
+    // Accusé « distribué » : les messages reçus sont marqués dès que l'app est ouverte et visible.
+    let pending = null
+    const markDelivered = () => {
+      if (pending || document.visibilityState !== "visible") return
+      pending = setTimeout(() => {
+        pending = null
+        supabase.rpc("mark_messages_delivered").then(() => {}, () => {})
+      }, 800)
+    }
+    markDelivered()
+    document.addEventListener("visibilitychange", markDelivered)
     const channel = supabase
       .channel(`kora-app-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () =>
-        refresh([["messages"], ["conversations"], ["app", "badges"]]))
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
+        if (payload.eventType === "INSERT" && payload.new?.sender_id !== userId) markDelivered()
+        refresh([["messages"], ["conversations"], ["app", "badges"]])
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "requests" }, () =>
         refresh([["requests"], ["app", "badges"], ["app", "request"]]))
       .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () =>
         refresh([["notifications"], ["app", "badges"]]))
       .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    return () => {
+      clearTimeout(pending)
+      document.removeEventListener("visibilitychange", markDelivered)
+      supabase.removeChannel(channel)
+    }
   }, [userId, queryClient])
 }
