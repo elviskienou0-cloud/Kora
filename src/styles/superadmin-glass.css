@@ -6,8 +6,7 @@
   color: hsl(var(--foreground));
   background: hsl(var(--background));
 }
-.kora-superadmin-glass header,
-.kora-superadmin-glass aside {
+.kora-superadmin-glass .kora-workspace-topbar {
   background: hsl(var(--card) / .92) !important;
   border-color: hsl(var(--border)) !important;
   color: hsl(var(--foreground));
@@ -1192,3 +1191,16 @@
   background: #d9a323;
   color: #15110a;
 }
+
+/* Super admin : même barre latérale noire que l'admin, en clair comme en sombre. */
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar {
+  background: #101010 !important;
+  color: #f7f7f7 !important;
+  border-right-color: #292929 !important;
+}
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child { border-color: #2b2b2b !important; }
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child span { color: #e6ad24 !important; }
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content > div:first-child span span:last-child { color: rgb(255 255 255 / .6) !important; }
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav section > p { color: #8a8e9a !important; }
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]) { color: #e5e5e5 !important; }
+:root .kora-workspace[data-kora-role="superadmin"] .kora-workspace-sidebar-content nav a:not([aria-current="page"]):hover { background: #242424 !important; color: #fff !important; }

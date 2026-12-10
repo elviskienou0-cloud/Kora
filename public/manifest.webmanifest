@@ -3,7 +3,7 @@
   "short_name": "KORA",
   "description": "Trouvez, réservez et gérez les talents d'Afrique de l'Ouest.",
   "id": "/",
-  "start_url": "/home",
+  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

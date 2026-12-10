@@ -65,18 +65,20 @@ export async function enableNotificationSound() {
 
 let lastPlayedAt = 0
 
-function playTone(context, frequency, start, duration, volume) {
+// « Pop » court : la note monte vite puis s'éteint en ~0,13 s.
+function playPop(context, start, volume) {
   const oscillator = context.createOscillator()
   const gainNode = context.createGain()
   oscillator.type = "sine"
-  oscillator.frequency.setValueAtTime(frequency, start)
+  oscillator.frequency.setValueAtTime(380, start)
+  oscillator.frequency.exponentialRampToValueAtTime(920, start + 0.05)
   gainNode.gain.setValueAtTime(0.0001, start)
-  gainNode.gain.exponentialRampToValueAtTime(volume, start + 0.015)
-  gainNode.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  gainNode.gain.exponentialRampToValueAtTime(volume, start + 0.006)
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, start + 0.13)
   oscillator.connect(gainNode)
   gainNode.connect(context.destination)
   oscillator.start(start)
-  oscillator.stop(start + duration + 0.02)
+  oscillator.stop(start + 0.15)
   oscillator.addEventListener("ended", () => {
     oscillator.disconnect()
     gainNode.disconnect()
@@ -84,8 +86,8 @@ function playTone(context, frequency, start, duration, volume) {
 }
 
 /**
- * Carillon KORA à deux notes (bien audible sur haut-parleur de téléphone)
- * + vibration courte quand l'appareil le permet.
+ * Son de notification KORA : un « pop » bref, et une vibration courte
+ * quand l'appareil le permet.
  */
 export async function playNotificationSound() {
   if (!isNotificationSoundEnabled()) {
@@ -99,7 +101,7 @@ export async function playNotificationSound() {
 
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate([90, 60, 90])
+      navigator.vibrate(40)
     }
   } catch {
     // vibration non disponible
@@ -124,8 +126,7 @@ export async function playNotificationSound() {
     }
 
     const now = context.currentTime
-    playTone(context, 987.77, now, 0.22, 0.45)        // si
-    playTone(context, 1318.51, now + 0.16, 0.38, 0.4) // mi aigu
+    playPop(context, now, 0.6)
   } catch (error) {
     console.warn(
       "Impossible de jouer le son de notification :",

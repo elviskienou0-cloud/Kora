@@ -1,39 +1,30 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import {
-  Activity,
-  BriefcaseBusiness,
-  CalendarDays,
-  ClipboardList,
-  ContactRound,
-  CreditCard,
-  Download,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
-  UserRound,
-  Users,
-  UserCog,
-  WalletCards,
-} from "lucide-react"
+import { ChevronRight, Download, Loader2, RefreshCw } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { supabase } from "@/lib/supabase"
+import { useI18n } from "@/i18n/kora-i18n.jsx"
 
 const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
 const money = (value) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0))} FCFA`
-const dateTime = (value) => value
-  ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value))
-  : "Date inconnue"
+const PAID = ["paid", "approved"]
 
 const ACTION_LABELS = {
-  "payment.status_update": "Statut de paiement modifié",
-  "talent.moderate": "Profil talent modéré",
-  "user.delete": "Compte utilisateur supprimé",
-  "user.suspend": "Compte utilisateur suspendu",
-  "user.unsuspend": "Compte utilisateur réactivé",
-  "subscription.update": "Abonnement modifié",
-  "settings.update": "Paramètre modifié",
-  "admin.invite": "Administrateur invité",
-  "admin.permission_update": "Permissions administrateur modifiées",
+  "payment.status_update": ["Statut de paiement modifié", "Payment status changed"],
+  "talent.moderate": ["Profil talent modéré", "Talent profile moderated"],
+  "user.delete": ["Compte supprimé", "Account deleted"],
+  "user.suspend": ["Compte suspendu", "Account suspended"],
+  "user.unsuspend": ["Compte réactivé", "Account reactivated"],
+  "subscription.update": ["Abonnement modifié", "Subscription changed"],
+  "settings.update": ["Paramètre modifié", "Setting changed"],
+  "admin.invite": ["Administrateur invité", "Admin invited"],
+  "admin.permission_update": ["Permissions admin modifiées", "Admin permissions changed"],
+}
+
+function useLang() {
+  const { language } = useI18n()
+  const en = language === "en"
+  return { en, L: (fr, eng) => (en ? eng : fr), locale: en ? "en-GB" : "fr-FR" }
 }
 
 function useSuperAdminDashboardQuery() {
@@ -55,6 +46,7 @@ function useSuperAdminDashboardQuery() {
         reportsResult,
         auditResult,
         pendingPaymentsResult,
+        settingsResult,
       ] = await Promise.all([
         supabase.rpc("admin_dashboard_overview"),
         supabase.from("payments")
@@ -71,6 +63,7 @@ function useSuperAdminDashboardQuery() {
           .order("created_at", { ascending: false })
           .limit(5),
         supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.rpc("get_kora_settings"),
       ])
 
       if (overviewResult.error) throw overviewResult.error
@@ -83,6 +76,10 @@ function useSuperAdminDashboardQuery() {
         reports: reportsResult.data || [],
         auditLogs: auditResult.data || [],
         pendingPaymentsCount: pendingPaymentsResult.error ? null : pendingPaymentsResult.count ?? 0,
+        maintenance: settingsResult.error ? null : (() => {
+          const value = (settingsResult.data || []).find((item) => item.key === "maintenance_mode")?.value
+          return value === true || value === "true"
+        })(),
         partialErrors: {
           payments: paymentsResult.error?.message || "",
           subscriptions: subscriptionsResult.error?.message || "",
@@ -96,211 +93,127 @@ function useSuperAdminDashboardQuery() {
   })
 }
 
-function Panel({ title, children, className = "", action = null }) {
+const card = "rounded-2xl bg-admin-panel p-4 text-admin-ink ring-1 ring-admin-border/70 sm:p-5"
+const title = "text-[15px] font-semibold"
+
+function Kpi({ label, value }) {
   return (
-    <section className={`sa-panel min-w-0 ${className}`}>
-      <div className="mb-4 flex items-center gap-3">
-        <h2 className="sa-panel-title">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
+    <div className="min-w-0 bg-admin-panel px-4 py-3">
+      <p className="truncate text-xs text-admin-muted" title={label}>{label}</p>
+      <p className="mt-1 truncate text-xl font-bold leading-7 tracking-tight tabular-nums">{value}</p>
+    </div>
   )
 }
 
-function Metric({ icon: Icon, value, label, note, kind = "gold" }) {
+function Segmented({ options, value, onChange }) {
   return (
-    <article className="sa-metric">
-      <span className={`sa-metric-icon ${kind}`}><Icon aria-hidden="true" /></span>
-      <div className="min-w-0">
-        <strong className="sa-metric-value">{value}</strong>
-        <div className="sa-metric-label">{label}</div>
-        {note ? <div className="sa-metric-note">{note}</div> : null}
-      </div>
-    </article>
+    <div className="inline-flex rounded-full bg-admin-track/70 p-0.5">
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
+          className={"h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors " + (value === o.value ? "bg-admin-panel text-admin-ink shadow-sm" : "text-admin-muted hover:text-admin-ink")}>
+          {o.label}
+        </button>
+      ))}
+    </div>
   )
+}
+
+function Placeholder({ children }) {
+  return <p className="flex items-center justify-center gap-2 py-8 text-sm text-admin-muted">{children}</p>
 }
 
 function FinancialChart({ payments, monthsCount }) {
+  const { L, locale } = useLang()
   const months = useMemo(() => {
     const now = new Date()
     return Array.from({ length: monthsCount }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1 - index), 1)
-      return {
-        key: `${date.getFullYear()}-${date.getMonth()}`,
-        label: new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(date).replace(".", ""),
-        year: date.getFullYear(),
-        month: date.getMonth(),
-        paid: 0,
-        pending: 0,
-      }
-    }).map((month) => {
-      const matches = payments.filter((payment) => {
-        const date = new Date(
-          ["paid", "approved"].includes(String(payment.status).toLowerCase())
-            ? payment.paid_at || payment.created_at
-            : payment.created_at
-        )
-        return date.getFullYear() === month.year && date.getMonth() === month.month
-      })
-      for (const payment of matches) {
-        const amount = Number(payment.amount || 0)
-        if (["paid", "approved"].includes(String(payment.status).toLowerCase())) month.paid += amount
-        if (String(payment.status).toLowerCase() === "pending") month.pending += amount
+      const month = { key: `${date.getFullYear()}-${date.getMonth()}`, label: new Intl.DateTimeFormat(locale, { month: "short" }).format(date).replace(".", ""), year: date.getFullYear(), paid: 0, pending: 0 }
+      for (const payment of payments) {
+        const status = String(payment.status).toLowerCase()
+        const at = new Date(PAID.includes(status) ? payment.paid_at || payment.created_at : payment.created_at)
+        if (at.getFullYear() !== date.getFullYear() || at.getMonth() !== date.getMonth()) continue
+        if (PAID.includes(status)) month.paid += Number(payment.amount || 0)
+        if (status === "pending") month.pending += Number(payment.amount || 0)
       }
       return month
     })
-  }, [payments, monthsCount])
-
-  const max = Math.max(1, ...months.flatMap((month) => [month.paid, month.pending]))
-  const hasValues = months.some((month) => month.paid > 0 || month.pending > 0)
-
-  if (!hasValues) {
-    return <div className="sa-empty">Aucun paiement enregistré sur cette période.</div>
-  }
+  }, [payments, monthsCount, locale])
+  const max = Math.max(1, ...months.flatMap((m) => [m.paid, m.pending]))
+  const totalPaid = months.reduce((sum, m) => sum + m.paid, 0)
+  const totalPending = months.reduce((sum, m) => sum + m.pending, 0)
 
   return (
-    <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-        <span className="inline-flex items-center gap-2"><i className="sa-legend paid" /> Revenus encaissés <b>{money(months.reduce((sum, item) => sum + item.paid, 0))}</b></span>
-        <span className="inline-flex items-center gap-2"><i className="sa-legend pending" /> En attente <b>{money(months.reduce((sum, item) => sum + item.pending, 0))}</b></span>
-      </div>
-      <div className="sa-chart">
-        <div className="sa-chart-grid" aria-hidden="true"><span /><span /><span /><span /></div>
-        <div className="sa-chart-bars">
-          {months.map((month) => (
-            <div className="sa-chart-month" key={month.key} title={`${month.label} ${month.year} · encaissé : ${money(month.paid)} · en attente : ${money(month.pending)}`}>
-              <div className="sa-chart-columns">
-                <span className="sa-chart-bar paid" style={{ height: `${Math.max(month.paid ? 4 : 0, month.paid / max * 100)}%` }} />
-                <span className="sa-chart-bar pending" style={{ height: `${Math.max(month.pending ? 4 : 0, month.pending / max * 100)}%` }} />
+    <div>
+      <dl className="flex flex-wrap gap-x-8 gap-y-2">
+        <div><dt className="flex items-center gap-1.5 text-xs text-admin-muted"><i className="h-2 w-2 rounded-full bg-[#D99B16]" />{L("Encaissé", "Paid")}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums">{money(totalPaid)}</dd></div>
+        <div><dt className="flex items-center gap-1.5 text-xs text-admin-muted"><i className="h-2 w-2 rounded-full bg-admin-ink/40" />{L("En attente", "Pending")}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums">{money(totalPending)}</dd></div>
+      </dl>
+      {totalPaid + totalPending === 0 ? <Placeholder>{L("Aucun paiement sur cette période.", "No payments in this period.")}</Placeholder> : (
+        <div className="mt-4 flex h-32 items-end gap-2">
+          {months.map((m) => (
+            <div key={m.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${m.label} ${m.year} · ${L("encaissé", "paid")} ${money(m.paid)} · ${L("en attente", "pending")} ${money(m.pending)}`}>
+              <div className="flex h-24 w-full items-end justify-center gap-1">
+                <span className="w-2 rounded-full bg-[#D99B16]" style={{ height: `${m.paid ? Math.max(6, m.paid / max * 100) : 3}%` }} />
+                <span className="w-2 rounded-full bg-admin-ink/40" style={{ height: `${m.pending ? Math.max(6, m.pending / max * 100) : 3}%` }} />
               </div>
-              <span className="sa-chart-label">{month.label}</span>
+              <span className="truncate text-[11px] text-admin-muted">{m.label}</span>
             </div>
           ))}
         </div>
-      </div>
-      <p className="sa-muted mt-3">Seuls les paiements confirmés sont comptabilisés dans les revenus. Les transactions en attente restent séparées.</p>
+      )}
     </div>
   )
 }
 
-function SubscriptionCalendar({ subscriptions }) {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const dueDays = new Set(
-    subscriptions.map((item) => item.current_period_end || item.ends_at)
-      .filter(Boolean)
-      .map((value) => new Date(value))
-      .filter((date) => date.getFullYear() === year && date.getMonth() === month)
-      .map((date) => date.getDate())
-  )
-  const cells = [
-    ...Array.from({ length: firstDayOffset }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
-  ]
-  const monthLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(now)
-
-  return (
-    <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="sa-muted">Échéances d'abonnements</span>
-        <span className="sa-tag">{dueDays.size} date{dueDays.size > 1 ? "s" : ""}</span>
-      </div>
-      <div className="sa-calendar" aria-label={`Calendrier ${monthLabel}`}>
-        {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((day) => <span className="weekday" key={day}>{day}</span>)}
-        {cells.map((day, index) => day
-          ? <span className={`day ${day === now.getDate() ? "today" : ""} ${dueDays.has(day) ? "due" : ""}`} key={`day-${day}`} title={dueDays.has(day) ? "Échéance d'abonnement" : undefined}>{day}{dueDays.has(day) ? <i /> : null}</span>
-          : <span className="blank" key={`blank-${index}`} />)}
-      </div>
-      <p className="sa-muted mt-3">Mois en cours : {monthLabel}</p>
-    </div>
-  )
-}
-
-function PlanBreakdown({ subscriptions }) {
-  const plans = [
-    { id: "free", label: "FREE" },
-    { id: "pro", label: "PRO" },
-    { id: "business", label: "BUSINESS" },
-  ]
-  const counts = plans.map((plan) => ({
-    ...plan,
-    count: subscriptions.filter((subscription) => {
-      const key = String(subscription.plan_id || subscription.plan || "").toLowerCase()
-      return key === plan.id || key.includes(plan.id)
-    }).length,
-  }))
-  const max = Math.max(1, ...counts.map((item) => item.count))
-
-  return (
-    <div className="space-y-4">
-      {counts.map((plan) => (
-        <div key={plan.id}>
-          <div className="mb-2 flex items-center justify-between text-sm font-semibold">
-            <span>{plan.label}</span>
-            <span className="sa-muted">{number(plan.count)}</span>
-          </div>
-          <div className="sa-plan-track"><span style={{ width: `${plan.count / max * 100}%` }} /></div>
-        </div>
-      ))}
-      <p className="sa-muted">Répartition des abonnements enregistrés, tous statuts confondus.</p>
-    </div>
-  )
-}
-
-function AlertList({ data }) {
-  const pendingPayments = data.pendingPaymentsCount
-  const openReports = data.reports.filter((report) => !["resolved", "dismissed", "closed", "rejected"].includes(String(report.status || "").toLowerCase())).length
+function Alerts({ data, subscriptions }) {
+  const { L } = useLang()
+  const navigate = useNavigate()
+  const open = data.reports.filter((r) => !["resolved", "dismissed", "closed", "rejected"].includes(String(r.status || "").toLowerCase())).length
   const now = Date.now()
-  const expiringSoon = data.subscriptions.filter((subscription) => {
-    const status = String(subscription.status || "").toLowerCase()
-    const end = subscription.current_period_end || subscription.ends_at
-    if (!["active", "trialing"].includes(status) || !end) return false
-    const remaining = new Date(end).getTime() - now
-    return remaining >= 0 && remaining <= 7 * 24 * 60 * 60 * 1000
+  const expiring = subscriptions.filter((s) => {
+    const end = s.current_period_end || s.ends_at
+    const left = end ? new Date(end).getTime() - now : -1
+    return ["active", "trialing"].includes(String(s.status || "").toLowerCase()) && left >= 0 && left <= 7 * 864e5
   }).length
   const items = [
-    { label: "Paiements en attente", description: "À vérifier dans les transactions", count: pendingPayments, error: data.partialErrors.pendingPayments },
-    { label: "Signalements à traiter", description: "Modération des profils et contenus", count: data.partialErrors.reports ? null : openReports, error: data.partialErrors.reports },
-    { label: "Abonnements à renouveler", description: "Échéance dans les 7 prochains jours", count: data.partialErrors.subscriptions ? null : expiringSoon, error: data.partialErrors.subscriptions },
+    [L("Paiements en attente", "Pending payments"), data.partialErrors.pendingPayments ? null : data.pendingPaymentsCount, "/lesid-01?view=payments"],
+    [L("Signalements ouverts", "Open reports"), data.partialErrors.reports ? null : open, "/lesid-01?view=moderation"],
+    [L("Renouvellements sous 7 j", "Renewals within 7 days"), data.partialErrors.subscriptions ? null : expiring, "/lesid-01?view=subscriptions"],
   ]
-  const needsAttention = items.some((item) => item.count > 0 || item.error)
-
+  const badge = (on) => "min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums " + (on ? "bg-[#D99B16] text-[#17130B]" : "bg-admin-track text-admin-muted")
+  const row = "flex min-h-11 w-full items-center gap-3 border-t border-admin-border/70 text-left text-sm first:border-t-0 hover:text-admin-gold-dark"
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="sa-panel-title">Alertes</h2>
-        <span className={`sa-tag ${needsAttention ? "warning" : "success"}`}>{needsAttention ? "À surveiller" : "À jour"}</span>
-      </div>
-      {items.map((item) => (
-        <div className="sa-list-row" key={item.label}>
-          <span className="min-w-0">
-            <b>{item.label}</b>
-            <small>{item.error ? "Donnée indisponible" : item.description}</small>
-          </span>
-          <span className={`sa-count ${item.count > 0 ? "warning" : ""}`}>{item.error ? "—" : number(item.count)}</span>
-        </div>
+    <ul className="mt-1">
+      {items.map(([label, count, href]) => (
+        <li key={href}>
+          <button type="button" onClick={() => navigate(href)} className={row}>
+            <span className="flex-1 truncate">{label}</span>
+            <span className={badge(count > 0)}>{count == null ? "—" : number(count)}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-admin-muted" />
+          </button>
+        </li>
       ))}
-    </div>
+      <li>
+        <button type="button" onClick={() => navigate("/lesid-01?view=settings")} className={row}>
+          <span className="flex-1 truncate">{L("Mode maintenance", "Maintenance mode")}</span>
+          <span className={badge(data.maintenance === true)}>{data.maintenance == null ? "—" : data.maintenance ? L("Activé", "On") : L("Désactivé", "Off")}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-admin-muted" />
+        </button>
+      </li>
+    </ul>
   )
 }
 
-function RecentActivity({ logs, error }) {
-  if (error) return <div className="sa-empty">Journal d'audit indisponible.</div>
-  if (!logs.length) return <div className="sa-empty">Aucune activité administrative enregistrée.</div>
-
+function Plans({ subscriptions }) {
+  const plans = ["free", "pro", "business"].map((id) => ({ id, count: subscriptions.filter((s) => String(s.plan_id || s.plan || "").toLowerCase().includes(id)).length }))
+  const total = Math.max(1, plans.reduce((sum, p) => sum + p.count, 0))
   return (
-    <div>
-      {logs.map((log, index) => (
-        <div className="sa-list-row" key={`${log.created_at}-${index}`}>
-          <span className="sa-activity-icon"><Activity size={16} /></span>
-          <span className="min-w-0 flex-1">
-            <b>{ACTION_LABELS[log.action] || String(log.action || "Action administrative").replaceAll(".", " ")}</b>
-            <small>{log.entity_type || "Événement"} · {dateTime(log.created_at)}</small>
-          </span>
+    <div className="mt-3 space-y-2.5">
+      {plans.map((p) => (
+        <div key={p.id}>
+          <div className="mb-1 flex justify-between text-[13px]"><span className="font-medium uppercase">{p.id}</span><span className="tabular-nums text-admin-muted">{number(p.count)}</span></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-admin-track"><span className="block h-full rounded-full bg-[#D99B16]" style={{ width: `${p.count / total * 100}%` }} /></div>
         </div>
       ))}
     </div>
@@ -340,83 +253,95 @@ function exportReport({ totals, subscriptions, payments, requestsCount }) {
 }
 
 export default function SuperAdminDashboardView() {
+  const { L, en, locale } = useLang()
   const { data, isLoading, isFetching, error, refetch } = useSuperAdminDashboardQuery()
-  const [monthsCount, setMonthsCount] = useState(12)
-  const overview = data?.overview || {}
-  const totals = overview.totals || {}
+  const [monthsCount, setMonthsCount] = useState(6)
+  const totals = data?.overview?.totals || {}
   const subscriptions = data?.subscriptions || []
   const payments = data?.payments || []
-  const activeSubscriptions = subscriptions.filter((item) => {
-    const status = String(item.status || "").toLowerCase()
-    const end = item.current_period_end || item.ends_at
-    return ["active", "trialing"].includes(status) && (!end || new Date(end).getTime() >= Date.now())
-  })
   const partialErrors = data?.partialErrors || {}
-  const hasPartialError = Object.values(partialErrors).some(Boolean)
+  const activeSubscriptions = subscriptions.filter((s) => {
+    const end = s.current_period_end || s.ends_at
+    return ["active", "trialing"].includes(String(s.status || "").toLowerCase()) && (!end || new Date(end).getTime() >= Date.now())
+  })
+  const show = (value) => (isLoading ? "…" : value)
+  const loader = <Placeholder><Loader2 className="h-4 w-4 animate-spin" /> {L("Chargement…", "Loading…")}</Placeholder>
+  const today = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
+  const dateTime = (value) => value ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "—"
+  const iconBtn = "grid h-9 w-9 place-items-center rounded-full bg-admin-panel text-admin-ink ring-1 ring-admin-border/70 hover:bg-admin-track disabled:opacity-50"
 
   return (
-    <div className="kora-superadmin-dashboard space-y-5">
-      <header className="sa-page-heading">
-        <div>
-          <div className="sa-eyebrow">KORA <span>/</span> PILOTAGE GLOBAL</div>
-          <h1>Vue d'ensemble</h1>
-          <p>Pilotage de toute la plateforme KORA</p>
+    <div data-i18n-ignore className="kora-superadmin-dashboard mx-auto max-w-[1280px] space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-admin-muted first-letter:uppercase">{today}</p>
+          <h1 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-admin-ink">{L("Vue d'ensemble", "Overview")}</h1>
         </div>
-        <div className="sa-heading-actions">
-          <label className="sa-period-button">
-            <CalendarDays size={18} />
-            <span>Changer la période<small>{new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date())}</small></span>
-            <select aria-label="Période du graphique financier" value={monthsCount} onChange={(event) => setMonthsCount(Number(event.target.value))}>
-              <option value={6}>6 mois</option>
-              <option value={12}>12 mois</option>
-            </select>
-          </label>
-          <button type="button" className="sa-export-button" onClick={() => exportReport({ totals, subscriptions, payments, requestsCount: data?.requestsCount })} disabled={!data || isLoading}>
-            <Download size={17} /> Exporter le rapport
+        <div className="ml-auto flex items-center gap-2">
+          <button type="button" onClick={() => exportReport({ totals, subscriptions, payments, requestsCount: data?.requestsCount })} disabled={!data || isLoading}
+            aria-label={L("Exporter en CSV", "Export as CSV")} title={L("Exporter en CSV", "Export as CSV")} className={iconBtn}>
+            <Download className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => refetch()} disabled={isFetching} aria-label={L("Actualiser", "Refresh")} title={L("Actualiser", "Refresh")} className={iconBtn}>
+            <RefreshCw className={"h-4 w-4 " + (isFetching ? "animate-spin" : "")} />
           </button>
         </div>
-      </header>
-
-      {error ? <div className="sa-error" role="alert">Impossible de charger les indicateurs principaux : {error.message}</div> : null}
-      {hasPartialError ? <div className="sa-notice" role="status">Certaines rubriques sont temporairement indisponibles. Les données manquantes ne sont pas remplacées par des zéros.</div> : null}
-
-      <section className="sa-grid sa-grid-four" aria-label="Indicateurs principaux">
-        <Metric icon={Users} value={isLoading ? "…" : number(totals.users)} label="Utilisateurs" note="Tous les comptes KORA" />
-        <Metric icon={WalletCards} value={isLoading ? "…" : money(totals.payments_month)} label="Revenus encaissés" note="Paiements confirmés · mois en cours" />
-        <Metric icon={UserRound} value={isLoading ? "…" : number(totals.clients)} label="Clients" note="Comptes clients" />
-        <Metric icon={UserCog} value={isLoading ? "…" : number(totals.managers)} label="Managers" note="Comptes managers" />
-      </section>
-
-      <section className="sa-grid sa-grid-main">
-        <Panel title="Finances" className="sa-finance-panel" action={<span className="sa-period-tag">{monthsCount} derniers mois</span>}>
-          {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /> Chargement des paiements…</div> : partialErrors.payments ? <div className="sa-empty">Données financières indisponibles.</div> : <FinancialChart payments={payments} monthsCount={monthsCount} />}
-        </Panel>
-        <Panel title="Calendrier" className="sa-calendar-panel">
-          {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : partialErrors.subscriptions ? <div className="sa-empty">Échéances indisponibles.</div> : <SubscriptionCalendar subscriptions={activeSubscriptions} />}
-        </Panel>
-      </section>
-
-      <section className="sa-grid sa-grid-four" aria-label="Activité de la plateforme">
-        <Metric icon={ContactRound} value={isLoading ? "…" : number(totals.talents)} label="Talents" note="Profils enregistrés" />
-        <Metric icon={CreditCard} value={isLoading ? "…" : partialErrors.subscriptions ? "—" : number(activeSubscriptions.length)} label="Abonnements actifs" note="Actifs et périodes d'essai valides" />
-        <Metric icon={BriefcaseBusiness} value={isLoading ? "…" : number(totals.active_projects)} label="Projets actifs" note="En cours de réalisation" />
-        <Metric icon={ClipboardList} value={isLoading ? "…" : data?.requestsCount == null ? "—" : number(data.requestsCount)} label="Demandes" note="Toutes les demandes enregistrées" />
-      </section>
-
-      <section className="sa-grid sa-grid-bottom">
-        <Panel title="Formules" className="sa-plan-panel">
-          {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : partialErrors.subscriptions ? <div className="sa-empty">Répartition indisponible.</div> : <PlanBreakdown subscriptions={subscriptions} />}
-        </Panel>
-        <div className="sa-panel">{isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : <AlertList data={data ? { ...data, subscriptions } : { pendingPaymentsCount: null, reports: [], subscriptions: [], partialErrors: {} }} />}</div>
-        <Panel title="Activité récente" className="sa-activity-panel">
-          {isLoading ? <div className="sa-empty"><Loader2 className="animate-spin" size={18} /></div> : <RecentActivity logs={data?.auditLogs || []} error={partialErrors.audit} />}
-        </Panel>
-      </section>
-
-      <div className="sa-footer-line">
-        <span><ShieldCheck size={14} /> Données issues de Supabase</span>
-        <button type="button" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={14} className={isFetching ? "animate-spin" : ""} /> Actualiser les données</button>
       </div>
+
+      {error && <div role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{L("Impossible de charger les indicateurs.", "Could not load the figures.")} {error.message}</div>}
+      {Object.values(partialErrors).some(Boolean) && <div role="status" className="rounded-xl bg-admin-track/70 px-4 py-2.5 text-sm text-admin-muted">{L("Certaines données sont indisponibles : elles s'affichent « — ».", "Some data is unavailable and shows as “—”.")}</div>}
+
+      <section aria-label={L("Indicateurs", "Key figures")} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-admin-border/70 ring-1 ring-admin-border/70 sm:grid-cols-3 2xl:grid-cols-6">
+        <Kpi label={L("Utilisateurs", "Users")} value={show(number(totals.users))} />
+        <Kpi label="Clients" value={show(number(totals.clients))} />
+        <Kpi label="Managers" value={show(number(totals.managers))} />
+        <Kpi label="Talents" value={show(number(totals.talents))} />
+        <Kpi label={L("Abonnés actifs", "Active plans")} value={show(partialErrors.subscriptions ? "—" : number(activeSubscriptions.length))} />
+        <Kpi label={L("Encaissé ce mois", "Paid this month")} value={show(money(totals.payments_month))} />
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={card}>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className={"mr-auto " + title}>Finances</h2>
+            <Segmented options={[{ value: 6, label: L("6 mois", "6 mo") }, { value: 12, label: L("12 mois", "12 mo") }]} value={monthsCount} onChange={setMonthsCount} />
+          </div>
+          {isLoading ? loader : partialErrors.payments ? <Placeholder>{L("Données financières indisponibles.", "Financial data unavailable.")}</Placeholder> : <FinancialChart payments={payments} monthsCount={monthsCount} />}
+        </div>
+        <div className={card}>
+          <h2 className={title}>{L("À surveiller", "Watch list")}</h2>
+          {isLoading || !data ? loader : <Alerts data={data} subscriptions={subscriptions} />}
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={card}>
+          <h2 className={title}>{L("Activité de l'administration", "Admin activity")}</h2>
+          {isLoading ? loader : partialErrors.audit ? <Placeholder>{L("Journal indisponible.", "Log unavailable.")}</Placeholder> : !(data?.auditLogs || []).length ? <Placeholder>{L("Aucune action enregistrée.", "No actions yet.")}</Placeholder> : (
+            <ul className="mt-1">
+              {data.auditLogs.map((log, i) => {
+                const label = ACTION_LABELS[log.action]
+                return (
+                  <li key={`${log.created_at}-${i}`} className="flex min-h-11 items-center gap-3 border-t border-admin-border/70 py-2 first:border-t-0">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{label ? label[en ? 1 : 0] : String(log.action || "Action").replaceAll(".", " ")}</span>
+                      <span className="block truncate text-xs text-admin-muted">{log.entity_type || "—"}</span>
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-admin-muted">{dateTime(log.created_at)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+        <div className={card}>
+          <h2 className={title}>{L("Formules", "Plans")}</h2>
+          {isLoading ? loader : partialErrors.subscriptions ? <Placeholder>{L("Répartition indisponible.", "Breakdown unavailable.")}</Placeholder> : <Plans subscriptions={subscriptions} />}
+          <p className="mt-4 border-t border-admin-border/70 pt-3 text-xs text-admin-muted">
+            {L("Projets actifs : ", "Active projects: ")}{show(number(totals.active_projects))} · {L("Demandes : ", "Requests: ")}{show(data?.requestsCount == null ? "—" : number(data.requestsCount))}
+          </p>
+        </div>
+      </section>
     </div>
   )
 }

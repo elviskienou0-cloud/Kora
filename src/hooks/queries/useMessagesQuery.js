@@ -178,7 +178,7 @@ export function useConversationsQuery({
             supabase
               .from("messages")
               .select(
-                "id, conversation_id, sender_id, body, read_at, created_at"
+                "id, conversation_id, sender_id, body, read_at, delivered_at, created_at"
               )
               .eq(
                 "conversation_id",
@@ -340,7 +340,7 @@ export function useMessagesQuery({
       } = await supabase
         .from("messages")
         .select(
-          "id, conversation_id, sender_id, body, read_at, created_at",
+          "id, conversation_id, sender_id, body, read_at, delivered_at, created_at",
           { count: "exact" }
         )
         .eq(

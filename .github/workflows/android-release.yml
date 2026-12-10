@@ -1,0 +1,71 @@
+name: APK Android officiel
+
+# Version officielle signée avec la clé définitive de KORA.
+# Se lance quand on pousse une étiquette « app-v1.0.0 », « app-v1.0.1 », etc.
+on:
+  push:
+    tags: ["app-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://lhqbvswhfudcsrtvqzqj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hwVdgETeWWNDfXSF9zHjKQ_13icw_Xb
+      VITE_KORA_TARGET: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Numéro de version
+        run: |
+          NAME="${GITHUB_REF_NAME#app-v}"
+          IFS=. read -r MA MI PA <<< "$NAME"
+          echo "KORA_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "KORA_VERSION_CODE=$((10000 + MA*1000000 + MI*1000 + PA))" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Licences du SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
+      - name: Clé de signature (secrets GitHub)
+        env:
+          KEYSTORE_B64: ${{ secrets.KORA_RELEASE_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Secret KORA_RELEASE_KEYSTORE_B64 manquant"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kora-release.keystore"
+          echo "KORA_RELEASE_KEYSTORE=$RUNNER_TEMP/kora-release.keystore" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npx vite build
+      - run: npx cap sync android
+      - name: Construire l'APK et le bundle Play Store
+        working-directory: android
+        env:
+          KORA_RELEASE_PASSWORD: ${{ secrets.KORA_RELEASE_PASSWORD }}
+          KORA_RELEASE_ALIAS: ${{ secrets.KORA_RELEASE_ALIAS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+      - name: Vérifier la signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | head -3
+          cp android/app/build/outputs/apk/release/app-release.apk KORA.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab KORA.aab
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: KORA ${{ env.KORA_VERSION_NAME }}
+          make_latest: true
+          body: |
+            Version officielle de l'application KORA (${{ env.KORA_VERSION_NAME }}), signée avec la clé définitive.
+            KORA.apk : à installer directement sur un téléphone Android.
+            KORA.aab : fichier à envoyer sur Google Play Console.
+          files: |
+            KORA.apk
+            KORA.aab
