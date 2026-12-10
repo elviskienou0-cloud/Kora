@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://www.koratalent.online", "https://koratalent.online",
+  "https://www.koratalent.online", "https://koratalent.online", "https://app.koratalent.online",
   "https://kora-one-black.vercel.app", "https://localhost",
   "capacitor://localhost", "http://localhost", "http://localhost:5173",
   "http://localhost:4173", "http://127.0.0.1:5173",
@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile } = await admin.from("profiles").select("name").eq("id", user.id).maybeSingle();
     const reference = payment.reference || payment.transaction_reference || `KORA-${crypto.randomUUID()}`;
     // Retour vers l'origine qui a lancé le paiement (site, préversion, app), si elle est autorisée.
-    const returnOrigin = origin && isAllowedOrigin(origin) && origin.startsWith("https://") && origin !== "https://localhost"
+    const returnOrigin = origin && isAllowedOrigin(origin) && origin.startsWith("https://") && origin !== "https://localhost" && origin !== "https://app.koratalent.online"
       ? origin
       : "https://www.koratalent.online";
     const returnUrl = `${returnOrigin}/manager/subscription?payment=return`;
