@@ -55,7 +55,7 @@ function Inbox({ userId, onOpen }) {
   return (
     <Screen tabs>
       <div className="ka-stack">
-        <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Messages", "Messages")}</h1>
+        <h1 className="ka-h1">{tx("Messages", "Messages")}</h1>
         <label className="ka-search">
           <Search size={18} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("Rechercher une conversation", "Search conversations")} aria-label={tx("Rechercher une conversation", "Search conversations")} />

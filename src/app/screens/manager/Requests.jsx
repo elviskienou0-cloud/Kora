@@ -50,7 +50,7 @@ export default function ManagerRequests() {
   return (
     <Screen tabs>
       <div className="ka-stack ka-stagger">
-        <h1 className="ka-h1" style={{ fontSize: 26 }}>{tx("Demandes", "Requests")}</h1>
+        <h1 className="ka-h1">{tx("Demandes", "Requests")}</h1>
         <div className="ka-scroll-x">
           {FILTERS.map(([k, fr, en]) => (
             <button key={k} type="button" className={`ka-chip${filter === k ? " on" : ""}`} onClick={() => setFilter(k)}>

@@ -156,7 +156,7 @@ export default function Account() {
       {tab === "profile" && (
         <div className="ka-stack">
           {isManager && (
-            <button type="button" onClick={() => coverRef.current?.click()} style={{ height: 120, borderRadius: 18, border: "1px dashed var(--ka-gold-line)", background: profile.cover_url ? `center/cover no-repeat url("${profile.cover_url}")` : "var(--ka-ph-dash)", color: "var(--ka-gold-text)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <button type="button" onClick={() => coverRef.current?.click()} style={{ height: 120, borderRadius: 18, border: 0, background: profile.cover_url ? `center/cover no-repeat url("${profile.cover_url}")` : "var(--ka-surface)", color: "var(--ka-gold-text)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               {!profile.cover_url && <><Camera size={20} />{uploading === "cover" ? tx("Envoi…", "Uploading…") : tx("Photo de couverture", "Cover photo")}</>}
             </button>
           )}

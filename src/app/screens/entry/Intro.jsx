@@ -81,7 +81,7 @@ function Visual({ kind }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 8 }}>
           {["var(--ka-ph)", "var(--ka-ph-2)"].map((c) => <div key={c} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0", borderRadius: 14, background: "var(--ka-surface-2)" }}><span className="ka-avatar ring" style={{ width: 44, height: 44, background: c }} /><span className="ka-small">Talent</span></div>)}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 14, border: "1px dashed var(--ka-gold-line)", color: "var(--ka-gold)" }}><Plus size={20} /><span className="ka-small" style={{ color: "inherit" }}>{tx("Ajouter", "Add")}</span></div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 14, border: 0, color: "var(--ka-gold)" }}><Plus size={20} /><span className="ka-small" style={{ color: "inherit" }}>{tx("Ajouter", "Add")}</span></div>
         </div>
         <div className="ka-row ka-push" style={{ background: "var(--ka-surface-2)", borderRadius: 14, padding: "12px 14px" }}><BadgeCheck size={18} className="ka-ic-gold" /><span className="ka-small ka-grow">{tx("Profil publié · visible par les clients", "Profile live · visible to clients")}</span></div>
       </div>
