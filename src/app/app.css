@@ -413,3 +413,12 @@ html.ka-native, html.ka-native body { overscroll-behavior-y: none; }
 .ka-ticks.read { color: #0a4fb5; }
 .ka-conv .ka-ticks { margin: 0 4px 0 0; }
 .ka-conv .ka-ticks.read { color: #3b8cff; }
+
+/* Tableau manager : bloc « aujourd'hui », un chiffre principal et deux secondaires. */
+.ka-today { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 20px; }
+.ka-today-main { display: flex; flex-direction: column; gap: 4px; }
+.ka-today-main b { font-family: Sora, Inter, sans-serif; font-size: 56px; line-height: 1; letter-spacing: -0.04em; }
+.ka-today-main span { font-size: 15px; color: var(--ka-muted); }
+.ka-today-side { display: flex; flex-direction: column; gap: 10px; text-align: right; padding-bottom: 2px; }
+.ka-today-side span { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-size: 13px; color: var(--ka-muted); }
+.ka-today-side b { font-family: Sora, Inter, sans-serif; font-size: 20px; color: var(--ka-text); letter-spacing: -0.02em; }

@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom"
-import { BarChart3, Bell, ChevronRight, CreditCard, Inbox, Plus, Share2, UserPlus } from "lucide-react"
+import { BarChart3, Bell, ChevronRight, CreditCard, Plus, Share2, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { buildTalentShareUrl } from "@/lib/talentShare"
 
 import { useAuth } from "@/lib/AuthContext"
 import { useRequestsQuery } from "@/hooks/queries/useRequestsQuery"
 import { formatDay, talentName, useTx } from "../../tx"
-import { Avatar, CountUp, Empty, Meter, Screen, SectionHead, Skeletons } from "../../ui"
+import { Avatar, CountUp, Screen, SectionHead } from "../../ui"
 import { useBadges, useMySubscription, useMyTalents, useProfilesByIds, useTalentsByIds } from "../../lib/data"
 import { subscriptionState } from "../../lib/managerTalents"
 import { isPendingStatus, useRequestDecision } from "./decision"
@@ -64,16 +64,23 @@ export default function ManagerDashboard() {
     } catch { /* partage annulé */ }
   }
   const accepted = rows.filter((r) => ["accepted", "completed"].includes(String(r.status).toLowerCase())).length
+  const sub = subscriptionState(subscription.data, myTalents.length)
+  const subUrgent = !subscription.isLoading && (sub.expired || (sub.daysLeft != null && sub.daysLeft <= 7))
+  const weakest = toImprove[0]
+  const days = (n) => tx(`${n} jour${n > 1 ? "s" : ""} restant${n > 1 ? "s" : ""}`, `${n} day${n > 1 ? "s" : ""} left`)
 
   return (
     <Screen tabs>
-      <div className="ka-stack" style={{ gap: 20 }}>
+      <div className="ka-stack" style={{ gap: 24 }}>
         <header className="ka-header">
           <div className="ka-welcome">
             <span className="ka-overline">{new Date().toLocaleDateString(language === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
             <h1 className="ka-h1">{new Date().getHours() < 18 ? tx("Bonjour", "Hello") : tx("Bonsoir", "Good evening")}{user?.name ? ` ${String(user.name).split(" ")[0]}` : ""}</h1>
           </div>
           <div className="ka-header-actions">
+            {sub.canCreate !== false && (
+              <Link to="/manager/talents/nouveau" className="ka-icon-btn" style={{ background: "var(--ka-gold)", color: "var(--ka-on-gold)" }} aria-label={tx("Ajouter un talent", "Add a talent")}><Plus size={22} strokeWidth={2.4} /></Link>
+            )}
             <Link to="/notifications" className="ka-icon-btn" aria-label={tx("Notifications", "Notifications")}>
               <Bell size={20} />
               {badges?.notifications > 0 && <span className="ka-dot" />}
@@ -81,58 +88,64 @@ export default function ManagerDashboard() {
           </div>
         </header>
 
-        {pending.length > 0 ? (
-          <Link to="/manager/requests" className="ka-card gold tap ka-row">
+        {subUrgent && <SubscriptionCard subscription={subscription.data} talentCount={myTalents.length} compact />}
+
+        <Link to="/manager/requests" className="ka-card tap ka-today">
+          <span className="ka-today-main">
+            <b className={pending.length > 0 ? "ka-gold" : undefined}><CountUp value={pending.length} /></b>
+            <span>{pending.length > 1 ? tx("demandes en attente", "pending requests") : tx("demande en attente", "pending request")}</span>
+          </span>
+          <span className="ka-today-side">
+            <span><b><CountUp value={myTalents.length} /></b>{tx("talents", "talents")}</span>
+            <span><b><CountUp value={accepted} /></b>{tx("acceptées", "accepted")}</span>
+          </span>
+        </Link>
+
+        {pending.length > 0 && (
+          <section className="ka-stack" style={{ gap: 12 }}>
+            <SectionHead title={tx("À traiter", "To handle")} to={pending.length > 3 ? "/manager/requests" : undefined} />
+            {pending.slice(0, 3).map((r) => <RequestCard key={r.id} r={r} talent={talentMap[r.talent_id]} client={clients[r.client_id]} decision={decision} />)}
+          </section>
+        )}
+
+        {!talents.isLoading && myTalents.length === 0 ? (
+          <Link to="/manager/talents/nouveau" className="ka-card tap ka-row">
+            <span className="ka-mi-icon"><UserPlus size={18} /></span>
             <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="ka-title">{tx(`${pending.length} demande${pending.length > 1 ? "s" : ""} en attente`, `${pending.length} pending request${pending.length > 1 ? "s" : ""}`)}</span>
-              <span className="ka-small">{tx("Accepte ou refuse avant que le client ne parte ailleurs.", "Accept or decline before the client looks elsewhere.")}</span>
+              <span className="ka-title">{tx("Ajoute ton premier talent", "Add your first talent")}</span>
+              <span className="ka-small">{tx("Les clients ne voient que les profils publiés.", "Clients only see published profiles.")}</span>
             </span>
-            <ChevronRight size={20} className="ka-ic-gold" />
+            <ChevronRight size={18} className="ka-ic-dim" />
           </Link>
         ) : (
-          <p className="ka-sub" style={{ marginTop: -8 }}>{tx("Aucune demande en attente. Partage le profil de tes talents pour en recevoir.", "No pending requests. Share your talents' profiles to get some.")}</p>
-        )}
-
-        {subscription.isLoading ? <Skeletons count={1} height={92} /> : <SubscriptionCard subscription={subscription.data} talentCount={myTalents.length} />}
-
-        <div className="ka-stats">
-          <Link to="/manager/requests" className="ka-stat"><b className="ka-gold"><CountUp value={pending.length} /></b><span className="ka-small">{tx("En attente", "Pending")}</span></Link>
-          <Link to="/manager/talents" className="ka-stat"><b><CountUp value={myTalents.length} /></b><span className="ka-small">{tx("Talents", "Talents")}</span></Link>
-          <Link to="/manager/analytics" className="ka-stat"><b><CountUp value={accepted} /></b><span className="ka-small">{tx("Acceptées", "Accepted")}</span></Link>
-        </div>
-
-        <div className="ka-quick">
-          <Link to="/manager/talents/nouveau" className="ka-press"><UserPlus size={22} />{tx("Ajouter", "Add")}</Link>
-          <button type="button" className="ka-press" onClick={shareFirst}><Share2 size={22} />{tx("Partager", "Share")}</button>
-          <Link to="/manager/analytics" className="ka-press"><BarChart3 size={22} />{tx("Stats", "Stats")}</Link>
-          <Link to="/manager/subscription" className="ka-press"><CreditCard size={22} />{tx("Formule", "Plan")}</Link>
-        </div>
-
-        <SectionHead title={tx("Demandes à traiter", "Requests to handle")} to="/manager/requests" />
-        {requests.isLoading ? <Skeletons count={2} height={110} />
-          : pending.length === 0 ? <Empty icon={Inbox} title={tx("Tout est à jour", "All caught up")} text={tx("Aucune demande en attente.", "No pending requests.")} />
-          : pending.slice(0, 5).map((r) => <RequestCard key={r.id} r={r} talent={talentMap[r.talent_id]} client={clients[r.client_id]} decision={decision} />)}
-
-        {toImprove.length > 0 && (
-          <>
-            <SectionHead title={tx("Profils à compléter", "Profiles to complete")} to="/manager/talents" />
-            <div className="ka-list">
-              {toImprove.map(({ t, score }) => (
-                <Link key={t.id} to={`/manager/talents/${t.id}/modifier`}>
-                  <Avatar src={t.avatar_url} name={talentName(t)} size={40} ring />
-                  <span className="ka-grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    <span style={{ fontWeight: 600 }} className="ka-ellipsis">{talentName(t)}</span>
-                    <span className="ka-small">{t.status !== "published" ? tx("Pas encore publié", "Not published yet") : tx("Un profil complet reçoit plus de demandes", "Complete profiles get more requests")}</span>
-                  </span>
-                  <Meter value={score} />
-                </Link>
-              ))}
-            </div>
-          </>
-        )}
-
-        {!talents.isLoading && myTalents.length === 0 && (
-          <Link to="/manager/talents/nouveau" className="ka-btn ghost block"><Plus size={18} />{tx("Ajouter mon premier talent", "Add my first talent")}</Link>
+          <div className="ka-list">
+            {weakest && (
+              <Link to={`/manager/talents/${weakest.t.id}/modifier`}>
+                <Avatar src={weakest.t.avatar_url} name={talentName(weakest.t)} size={30} />
+                <span className="ka-grow ka-ellipsis">{tx(`Compléter le profil de ${talentName(weakest.t)}`, `Complete ${talentName(weakest.t)}'s profile`)}</span>
+                <span className="ka-small">{weakest.score} %</span>
+                <ChevronRight size={16} className="ka-ic-dim" />
+              </Link>
+            )}
+            <button type="button" onClick={shareFirst}>
+              <span className="ka-mi-icon"><Share2 size={16} /></span>
+              <span className="ka-grow">{tx("Partager un profil", "Share a profile")}</span>
+              <ChevronRight size={16} className="ka-ic-dim" />
+            </button>
+            <Link to="/manager/analytics">
+              <span className="ka-mi-icon"><BarChart3 size={16} /></span>
+              <span className="ka-grow">{tx("Statistiques", "Statistics")}</span>
+              <ChevronRight size={16} className="ka-ic-dim" />
+            </Link>
+            {!subUrgent && (
+              <Link to="/manager/subscription">
+                <span className="ka-mi-icon"><CreditCard size={16} /></span>
+                <span className="ka-grow">{tx("Abonnement", "Subscription")} {sub.plan}</span>
+                {sub.daysLeft != null && <span className="ka-small">{days(sub.daysLeft)}</span>}
+                <ChevronRight size={16} className="ka-ic-dim" />
+              </Link>
+            )}
+          </div>
         )}
       </div>
       {decision.sheet}
