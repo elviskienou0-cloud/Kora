@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
 
@@ -21,6 +21,7 @@ import { Loading, OfflineBanner, TabBar } from "./ui"
 import { useAppRealtime, useBadges } from "./lib/data"
 import Doc from "./screens/common/Doc"
 import AdminNotice from "./screens/common/AdminNotice"
+import Splash from "./Splash"
 import { useAppTheme, useSyncSiteTheme } from "./theme"
 
 const Start = lazy(() => import("./screens/entry/Start"))
@@ -121,14 +122,30 @@ function HomeRedirect() {
   return <Navigate to={homeFor(user)} replace />
 }
 
+/** Comportement d'app : pas de rebond ni d'étirement en fin de page, pas de zoom à deux doigts. */
+function useAppViewport() {
+  useEffect(() => {
+    document.documentElement.classList.add("ka-native")
+    const meta = document.querySelector('meta[name="viewport"]')
+    const previous = meta?.getAttribute("content")
+    meta?.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover")
+    return () => {
+      document.documentElement.classList.remove("ka-native")
+      if (meta && previous) meta.setAttribute("content", previous)
+    }
+  }, [])
+}
+
 export default function NativeApp() {
   const { effective } = useAppTheme()
   useSyncSiteTheme(effective)
+  useAppViewport()
 
   return (
     <div className={`ka-app${effective === "light" ? " ka-light" : ""}`}>
       <ScrollToTop />
       <NativeBridge />
+      <Splash />
       <OfflineBanner />
       <Toaster position="top-center" theme={effective} richColors closeButton={false} toastOptions={{ style: { marginTop: "env(safe-area-inset-top)" } }} />
       <MaintenanceGate>
