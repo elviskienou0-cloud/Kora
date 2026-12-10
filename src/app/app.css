@@ -394,7 +394,7 @@
 }
 
 /* Comportement d'app : pas de rebond, pas de sélection de texte ni de menu au toucher long. */
-html.ka-native, html.ka-native body { overscroll-behavior: none; overflow-x: hidden; background: #000; }
+html.ka-native, html.ka-native body { overscroll-behavior-y: none; }
 .ka-app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ka-app :is(input, textarea, [contenteditable="true"], .ka-bubble) { -webkit-user-select: text; user-select: text; }
 .ka-chat-body, .ka-sheet, .ka-scroll-x { overscroll-behavior: contain; }
