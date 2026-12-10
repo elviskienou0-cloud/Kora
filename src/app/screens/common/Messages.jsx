@@ -29,7 +29,7 @@ function ConversationRow({ item, userId, onOpen }) {
         {item.title && <span className="ka-gold ka-ellipsis" style={{ fontSize: 12 }}>{item.title}</span>}
         <span className="ka-between" style={{ gap: 8 }}>
           <span className="ka-ellipsis" style={{ fontSize: 14, fontWeight: unread ? 600 : 400, color: unread ? "var(--ka-text)" : "var(--ka-muted)" }}>
-            {last?.sender_id === userId && <Ticks read={Boolean(last.read_at)} delivered={online} />}{last ? ` ${last.body}` : tx("Nouvelle conversation", "New conversation")}
+            {last?.sender_id === userId && <Ticks read={Boolean(last.read_at)} delivered={Boolean(last.delivered_at) || online} />}{last ? ` ${last.body}` : tx("Nouvelle conversation", "New conversation")}
           </span>
           {unread && <span className="ka-badge">{item.unreadCount}</span>}
         </span>
@@ -78,7 +78,7 @@ function Inbox({ userId, onOpen }) {
   )
 }
 
-/** Coches façon WhatsApp : une = envoyé, deux grises = le destinataire a l'app ouverte, deux bleues = lu. */
+/** Coches façon WhatsApp : une = envoyé, deux grises = distribué (le destinataire a ouvert l'app), deux bleues = lu. */
 function Ticks({ read, delivered }) {
   const { tx } = useTx()
   const state = read ? "read" : delivered ? "delivered" : "sent"
@@ -169,7 +169,7 @@ function Conversation({ conversationId, userId, onBack }) {
             : (
               <div key={m.id} className={`ka-bubble ${m.sender_id === userId ? "out" : "in"}`}>
                 {m.body}
-                <time dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString(language === "en" ? "en-GB" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId && <Ticks read={Boolean(m.read_at)} delivered={participantOnline} />}</time>
+                <time dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString(language === "en" ? "en-GB" : "fr-FR", { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId && <Ticks read={Boolean(m.read_at)} delivered={Boolean(m.delivered_at) || participantOnline} />}</time>
               </div>
             ))}
       </div>
