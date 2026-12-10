@@ -50,3 +50,6 @@ android/.idea/
 android/captures/
 android/.externalNativeBuild/
 android/.cxx/
+
+# Clés de signature Android : jamais dans Git
+*.jks
