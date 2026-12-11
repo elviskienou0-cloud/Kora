@@ -56,8 +56,8 @@ export default function Landing() {
         <HomeHero />
         <HomeCategories />
         <HomeSteps />
-        <HomeFeatures />
         <HomeTalents />
+        <HomeFeatures />
         <HomePricing />
         <HomeFaq />
         <HomeFinal />

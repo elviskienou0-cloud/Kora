@@ -1,39 +1,13 @@
-import { useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, BadgeCheck, CalendarDays, MapPin, MessageCircle, ShieldCheck, Wallet } from "lucide-react"
+import { ArrowRight, BadgeCheck, ShieldCheck, Wallet } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 
-// Haut de page : titre animé mot par mot, cartes d'interface qui flottent et
-// suivent légèrement la souris. Les cartes sont des illustrations génériques
-// (aucun nom, chiffre ou avis inventé).
+// Haut de page éditorial : titre serif animé mot par mot, aperçu « feed »
+// générique (aucun nom, chiffre ou avis inventé).
 export default function HomeHero() {
   const navigate = useNavigate()
   const { language } = useI18n()
   const en = language === "en"
-  const stageRef = useRef(null)
-
-  useEffect(() => {
-    const stage = stageRef.current
-    if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined
-    if (window.matchMedia("(pointer: coarse)").matches) return undefined
-    let frame = 0
-    const onMove = (event) => {
-      if (frame) return
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        const rect = stage.getBoundingClientRect()
-        const x = (event.clientX - rect.left) / rect.width - 0.5
-        const y = (event.clientY - rect.top) / rect.height - 0.5
-        stage.style.setProperty("--mx", x.toFixed(3))
-        stage.style.setProperty("--my", y.toFixed(3))
-      })
-    }
-    window.addEventListener("pointermove", onMove, { passive: true })
-    return () => {
-      window.removeEventListener("pointermove", onMove)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [])
 
   const words = en
     ? [["Your", false], ["talents", false], ["deserve", false], ["a", false], ["professional", true], ["showcase.", true]]
@@ -41,8 +15,8 @@ export default function HomeHero() {
 
   return (
     <section className="kh-hero" aria-labelledby="kora-hero-title">
-      <div className="kh-aurora" aria-hidden="true"><i /><i /><i /></div>
-      <div className="kh-grain" aria-hidden="true" />
+      <div className="kh-hero-rule" aria-hidden="true" />
+      <div className="kh-hero-glow" aria-hidden="true" />
       <div className="kh-container kh-hero-grid">
         <div className="kh-hero-copy">
           <p className="kh-pill kh-enter" style={{ "--kh-i": 0 }}>
@@ -78,36 +52,19 @@ export default function HomeHero() {
           </ul>
         </div>
 
-        <div className="kh-stage" ref={stageRef} aria-label={en ? "Illustration of the KORA manager space" : "Illustration de l'espace manager KORA"} role="img">
-          <div className="kh-orbit" aria-hidden="true" />
-          <article className="kh-card kh-card-profile" aria-hidden="true">
-            <div className="kh-card-cover" />
-            <div className="kh-card-body">
-              <span className="kh-avatar">K</span>
-              <div>
-                <p className="kh-card-title">{en ? "Your talent" : "Votre talent"}</p>
-                <p className="kh-card-sub">{en ? "Public profile · shareable link" : "Fiche publique · lien partageable"}</p>
-              </div>
-            </div>
-            <div className="kh-chips"><span>{en ? "Portfolio" : "Portfolio"}</span><span>{en ? "Fee hidden" : "Cachet masqué"}</span><span><MapPin size={12} aria-hidden="true" />{en ? "City" : "Ville"}</span></div>
-          </article>
-
-          <article className="kh-card kh-card-request" aria-hidden="true">
-            <p className="kh-card-kicker"><span className="kh-live-dot" />{en ? "New request" : "Nouvelle demande"}</p>
-            <div className="kh-fields">
-              <p><CalendarDays size={14} aria-hidden="true" />{en ? "Dates" : "Dates"}<i /></p>
-              <p><MapPin size={14} aria-hidden="true" />{en ? "Location" : "Lieu"}<i /></p>
-              <p><Wallet size={14} aria-hidden="true" />{en ? "Budget" : "Budget"}<i /></p>
-            </div>
-            <div className="kh-card-actions"><span>{en ? "Accept" : "Accepter"}</span><span>{en ? "Reply" : "Répondre"}</span></div>
-          </article>
-
-          <article className="kh-card kh-card-chat" aria-hidden="true">
-            <p className="kh-card-kicker"><MessageCircle size={14} aria-hidden="true" />{en ? "Messages" : "Messagerie"}</p>
-            <div className="kh-bubble kh-bubble-in"><i /><i /></div>
-            <div className="kh-bubble kh-bubble-out"><i /></div>
-            <div className="kh-typing"><span /><span /><span /></div>
-          </article>
+        <div className="kh-stage kh-enter" style={{ "--kh-i": 6 }} role="img" aria-label={en ? "Illustration of a talent profile on KORA" : "Illustration d'une fiche talent sur KORA"}>
+          <div className="kh-stage-row" aria-hidden="true">
+            <span className="kh-stage-dot">K</span>
+            <span className="kh-stage-lines"><i /><i /></span>
+          </div>
+          <div className="kh-stage-grid" aria-hidden="true">
+            <span className="kh-stage-tile" /><span className="kh-stage-tile" /><span className="kh-stage-tile" />
+            <span className="kh-stage-tile" /><span className="kh-stage-tile" /><span className="kh-stage-tile" />
+          </div>
+          <div className="kh-stage-bar" aria-hidden="true">
+            <span className="kh-stage-chip is-fill">{en ? "Portfolio" : "Portfolio"}</span>
+            <span className="kh-stage-chip">{en ? "Fee on request" : "Cachet sur demande"}</span>
+          </div>
         </div>
       </div>
       <a href="#kh-steps" className="kh-scroll-hint" aria-label={en ? "Scroll to how it works" : "Descendre vers le fonctionnement"}><span /></a>
