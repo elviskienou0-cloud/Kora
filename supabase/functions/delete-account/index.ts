@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 const ALLOWED_ORIGINS = new Set([
   "https://www.koratalent.online",
-  "https://koratalent.online",
+  "https://koratalent.online", "https://app.koratalent.online",
   "https://kora-one-black.vercel.app",
   "https://localhost",
   "capacitor://localhost",
