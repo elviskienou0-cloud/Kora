@@ -3,6 +3,7 @@ import { Navigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
 import MaintenancePage from "@/pages/Maintenance.jsx"
+import { adminHomeFor } from "@/lib/adminRoutes.js"
 
 const ADMIN_ROLES = new Set(["admin", "superadmin"])
 const ANONYMOUS_AUTH_PATHS = new Set([
@@ -75,7 +76,7 @@ export default function MaintenanceGate({ children }) {
 
   if (isAdmin) {
     if (location.pathname === "/maintenance") {
-      return <Navigate to={role === "superadmin" ? "/lesid-01/ceo" : "/lesid-01"} replace />
+      return <Navigate to={adminHomeFor(role)} replace />
     }
     return children
   }

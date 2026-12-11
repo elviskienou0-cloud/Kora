@@ -4,12 +4,13 @@ import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/lib/AuthContext.jsx"
 import { supabase } from "@/lib/supabase"
 import { getReturnTo } from "@/lib/authReturnTo.js"
+import { ADMIN_HOME, SUPERADMIN_HOME } from "@/lib/adminRoutes.js"
 
 const ROLE_DASHBOARDS = {
   client: "/home",
   manager: "/manager/dashboard",
-  admin: "/lesid-01",
-  superadmin: "/lesid-01/ceo",
+  admin: ADMIN_HOME,
+  superadmin: SUPERADMIN_HOME,
 }
 
 export default function AuthCallback() {

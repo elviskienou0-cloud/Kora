@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/AuthContext"
 import { getReturnTo } from "@/lib/authReturnTo.js"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { APP_PARAMS } from "@/lib/app-params"
+import { ADMIN_HOME, SUPERADMIN_HOME } from "@/lib/adminRoutes.js"
 import koraLogo from "@/assets/kora-logo.svg"
 
 export default function Login() {
@@ -67,9 +68,9 @@ export default function Login() {
 
       const destination =
         connectedUser?.role === "superadmin"
-          ? "/lesid-01/ceo"
+          ? SUPERADMIN_HOME
           : connectedUser?.role === "admin"
-          ? "/lesid-01"
+          ? ADMIN_HOME
           : connectedUser?.role === "manager"
           ? "/manager/dashboard"
           : "/home"

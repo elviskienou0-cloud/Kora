@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils.js"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { lazy, Suspense } from "react"
+import { ADMIN_HOME, SUPERADMIN_HOME } from "@/lib/adminRoutes.js"
 
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
@@ -58,8 +59,8 @@ export default function RoleGuard({ allowedRoles = [], hideWhenDenied = false, c
 
   if (!safeAllowedRoles.includes(currentRole)) {
     if (hideWhenDenied && !["admin", "superadmin"].includes(currentRole)) return <Hidden />
-    if (currentRole === "superadmin") return <Navigate to="/lesid-01/ceo" replace />
-    if (currentRole === "admin") return <Navigate to="/lesid-01" replace />
+    if (currentRole === "superadmin") return <Navigate to={SUPERADMIN_HOME} replace />
+    if (currentRole === "admin") return <Navigate to={ADMIN_HOME} replace />
     if (currentRole === "manager") return <Navigate to="/manager/dashboard" replace />
     return <Navigate to="/home" replace />
   }

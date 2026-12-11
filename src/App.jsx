@@ -53,7 +53,6 @@ const Messages = lazy(() => import("@/pages/Messages.jsx"))
 
 import ProtectedRoute from "@/components/ProtectedRoute.jsx"
 import RoleGuard from "@/components/RoleGuard.jsx"
-import KoraLayout from "@/components/KoraLayout.jsx"
 import ManagerFeatureGate from "@/components/ManagerFeatureGate.jsx"
 
 // =========================
@@ -97,6 +96,9 @@ const MOBILE_BUILD = import.meta.env.VITE_KORA_TARGET === "mobile"
 const AdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminPanel.jsx"))
 const SuperAdminPanel = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/SuperAdminPanel.jsx"))
 const AdminSecurity = MOBILE_BUILD ? null : lazy(() => import("@/pages/admin/AdminSecurity.jsx"))
+// La navigation d'administration contient l'adresse non publique de l'admin :
+// on l'exclut du build mobile en l'important en différé derrière MOBILE_BUILD.
+const KoraLayout = MOBILE_BUILD ? null : lazy(() => import("@/components/KoraLayout.jsx"))
 
 
 const APP_MODE = isAppMode()
