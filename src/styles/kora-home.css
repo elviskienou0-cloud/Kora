@@ -104,15 +104,21 @@ html.dark .kh-page{
 .kh-marquee-item:hover svg{color:#17140f}
 
 /* ---------- Étapes ---------- */
-.kh-steps{--kh-progress:0}
-.kh-steps-list{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0;padding:0;list-style:none}
-.kh-steps-line{position:absolute;left:34px;right:34px;top:34px;height:2px;background:var(--kh-line)}
-.kh-steps-line span{position:absolute;inset:0;background:linear-gradient(90deg,var(--kh-gold-2),var(--kh-gold));transform:scaleX(var(--kh-progress));transform-origin:left}
-.kh-step{position:relative;padding:0 6px}
-.kh-step-icon{position:relative;z-index:1;display:grid;place-items:center;width:68px;height:68px;border-radius:22px;background:var(--kh-ink-2);color:var(--kh-gold);box-shadow:0 0 0 8px var(--kh-ivory)}
-.kh-step-num{margin:22px 0 4px;font-family:"Plus Jakarta Sans";font-weight:800;font-size:14px;color:var(--kh-gold-ink)}
-.kh-step h3{margin:0;font-size:26px}
-.kh-step p:last-child{margin:10px 0 0;font-size:16px;line-height:1.65;color:var(--kh-muted)}
+/* Cartes empilées : sticky CSS pur. Le parent .kh-page est en overflow-x:clip
+   (pas hidden), donc le sticky reste relatif au viewport. */
+.kh-cmm-pile{list-style:none;margin:0;padding:0 0 24px}
+.kh-cmm-carte{position:sticky;top:calc(96px + var(--i) * 22px);display:flex;gap:clamp(16px,3vw,30px);align-items:flex-start;min-height:230px;margin-bottom:38px;padding:clamp(28px,4vw,44px);border-radius:32px;border:1px solid var(--kh-line);background:var(--kh-card);box-shadow:0 30px 70px -45px rgba(14,12,8,.7);transform-origin:center top;will-change:transform}
+.kh-cmm-num{flex:none;font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(56px,10vw,92px);line-height:.8;-webkit-text-stroke:2px var(--kh-gold);color:transparent}
+.kh-cmm-body{flex:1 1 auto;min-width:0}
+.kh-cmm-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--kh-ink-2);color:var(--kh-gold)}
+.kh-cmm-carte h3{margin:16px 0 0;font-size:clamp(22px,3vw,28px)}
+.kh-cmm-carte p{margin:12px 0 0;font-size:16px;line-height:1.65;color:var(--kh-muted);max-width:46em}
+.kh-cmm-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.kh-cmm-tags li{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--kh-line);color:var(--kh-text)}
+.kh-cmm-tags li:first-child{background:var(--kh-gold);color:#17140f;border-color:transparent}
+@media (prefers-reduced-motion:reduce){
+  .kh-cmm-carte{position:static;transform:none!important;opacity:1!important}
+}
 
 /* ---------- Avantages ---------- */
 .kh-features{background:var(--kh-sand)}
@@ -212,9 +218,8 @@ html.dark .kh-page{
   .kh-card-profile{width:82%;left:0;top:0}
   .kh-card-request{width:78%;right:0;top:190px}
   .kh-card-chat{width:64%;left:0;bottom:0}
-  .kh-steps-list{grid-template-columns:1fr;gap:34px}
-  .kh-steps-line{left:33px;right:auto;top:34px;bottom:34px;width:2px;height:auto}
-  .kh-steps-line span{transform:scaleY(var(--kh-progress));transform-origin:top}
+  .kh-cmm-carte{top:calc(84px + var(--i) * 14px);padding:26px;min-height:0}
+  .kh-cmm-num{-webkit-text-stroke-width:1.5px;font-size:clamp(48px,16vw,64px)}
   .kh-bento,.kh-talent-grid,.kh-plans{grid-template-columns:1fr}
   .kh-bento-item.is-wide{grid-column:auto}
   .kh-sticky-cta{display:block}
@@ -248,8 +253,8 @@ html.dark .kh-page{
 
   .kh-marquee-track{animation:khMarquee 38s linear infinite}
 
-  .kh-step-icon{transition:transform .5s var(--kh-ease)}
-  .kh-step:hover .kh-step-icon{transform:rotate(-6deg) scale(1.06)}
+  .kh-cmm-icon{transition:transform .5s var(--kh-ease)}
+  .kh-cmm-carte:hover .kh-cmm-icon{transform:rotate(-6deg) scale(1.06)}
 
   .kh-plan.is-featured::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.16) 50%,transparent 60%);transform:translateX(-120%);animation:khSheen 6s ease-in-out 2s infinite}
   .kh-faq-item[open] p{animation:khRise .45s var(--kh-ease)}
