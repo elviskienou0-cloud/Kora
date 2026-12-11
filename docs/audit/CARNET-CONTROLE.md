@@ -85,6 +85,22 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - MFA admin : `admin_mfa_ok()` ne bloque RIEN tant que app_settings.admin_mfa_required = false. Vérifier à chaque
   contrôle : `select value from app_settings where key='admin_mfa_required'` + nb d'admins avec facteur vérifié
   (`auth.mfa_factors status='verified'`, compter seulement).
+- (11/12) Piège des tests enchaînés : après `reset role`, `request.jwt.claims` reste celui du dernier utilisateur
+  usurpé. Un `set local role anon` hérite alors de son auth.uid() et voit SES fichiers (faux positif « anon liste les
+  buckets privés »). Toujours refaire `set_config('request.jwt.claims','{"role":"anon"}',true)` avant de tester anon.
+- (11/12) anon voit les médias (talent-profile-media, talent-portfolio) et la fiche des talents PUBLIÉS
+  (politiques « Read published… » / « talent_portfolio_public_select » via is_talent_public) : voulu par le schéma.
+  Seul point ouvert : cohérence avec la décision « compte obligatoire » (à trancher par Elvis, pas une faille).
+- (11/12) Messagerie : messages sans politique UPDATE/DELETE, colonnes insérables = conversation_id/sender_id/body
+  seulement ; read_at/delivered_at passent par mark_messages_read / mark_messages_delivered (relue, saine).
+  manager_team_members/invitations : aucun GRANT à authenticated (« permission denied ») → accès RPC seulement.
+  Il n'existe PAS encore de bucket pour photos/vocaux de messagerie : à auditer dès qu'il apparaît.
+- Edge Functions : vérifier qu'un correctif fusionné est bien DÉPLOYÉ via list_edge_functions.updated_at
+  (create-payment v17 déployée le 11/12 09:26 UTC, après les 3 × 403 OPTIONS de 09:22).
+- Le statut « Vercel failure / GitHub couldn't verify an account » sur les PR d'audit = prévisualisation bloquée
+  (auteur du commit non reconnu par Vercel), pas un échec de build.
+- Bundle mobile : `VITE_KORA_TARGET=mobile npx vite build --outDir <tmp>` puis `grep -rl lesid-01` doit donner 0
+  (vérifié 0 le 11/12 après #159). Le bundle web contient /lesid-01 : normal (admin web).
 
 ## Points à surveiller
 
@@ -98,8 +114,8 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - Supabase Auth : « Leaked password protection » désactivée (réglage du tableau de bord, action manuelle d'Elvis).
 - projects_update : un client peut encore modifier titre/budget/description de son projet après acceptation
   (statut et manager protégés par trigger). À évaluer côté métier, pas une faille prouvée.
-- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 10/12, 4,8 j, seul en attente) :
-  vérifier qu'il est traité.
+- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 11/12, 5,8 j, seul en attente,
+  cible signalée une seule fois) : à traiter par Elvis.
 - (08/12) MFA admin NON imposé : admin_mfa_required = false et le seul superadmin n'a AUCUN facteur MFA vérifié ;
   avec « Leaked password protection » désactivée, le compte superadmin ne tient qu'au mot de passe. Action manuelle
   d'Elvis : activer le code à 6 chiffres sur son compte puis l'imposer depuis /lesid-01.
@@ -107,10 +123,15 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   en est l'auteur et de l'ajouter à supabase/migrations ; le mot de passe du rôle mon_coeur doit rester hors du dépôt.
 - (08/12) Écart métier mineur : `manager_has_feature('notifications')` = vrai pour FREE alors que la grille des plans
   la réserve à Pro. À trancher par Elvis (pas une faille).
-- App mobile (#138, #140-#146) fusionnée le 09-10/12 : contrôle rapide fait le 10/12 (pas de dangerouslySetInnerHTML,
-  liens externes via openExternal). PR #156 (origine app.koratalent.online pour create-payment) ouverte : relue, saine
-  (l'origine app est exclue de return_url). PR #137 et #147 ouvertes, hors production.
-- (08/12, toujours vrai le 10/12) admin_mfa_required = false, 0 admin avec MFA vérifié.
+- App mobile fusionnée le 09-10/12, #156 fusionnée et create-payment redéployée le 11/12. PR #137 et #147 ouvertes,
+  hors production.
+- (08/12, toujours vrai le 11/12) admin_mfa_required = false, 0 admin avec MFA vérifié.
+- (11/12) PR #160 fusionnée sur main mais migration `20261211120000_masquer_cachet_et_nettoyer_grant` NON appliquée
+  (attend « publie »). Aujourd'hui 0 talent n'a de cachet masqué lisible par anon, donc rien d'exposé. Après
+  application : vérifier list_migrations. Elle recoupe #136 (retrait GRANT anon sur admin_login_events, déjà
+  `has_table_privilege('anon',…,'SELECT') = false` en base le 11/12).
+- (11/12) #136 et #139 toujours sans conflit avec main ; skills toujours modifiables par tout manager actif
+  (politiques inchangées), contrainte portfolio_items_url_safe absente, Detail.jsx:541/559 toujours href={item.url}.
 
 ## Rotation des domaines approfondis
 
@@ -121,9 +142,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-08 | (f) logique métier (RPC demandes/projets/transactions/abonnements/messagerie/avis) + schéma mon_coeur + MFA |
 | 2026-12-09 | (aucun contrôle trouvé dans le carnet) |
 | 2026-12-10 | (d) Edge Functions (6) + (e) front de l'app mobile fusionnée + (g) npm audit = 0 |
+| 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
 
-Prochains : (a) RLS en lecture par rôle (tables messages/delivered_at, notifications, manager_team_*), (c) Storage
-(médias des messages : photos et vocaux), puis (f).
+Prochains : (f) logique métier sur les RPC modifiées depuis le 08/12 (comparer pg_get_functiondef), (a) RLS des tables
+financières (kora_transactions, kora_payouts, payments) rôle par rôle, (c) bucket messagerie dès qu'il existe.
 
 ## Améliorations proposées du contrôle
 
@@ -146,6 +168,9 @@ Prochains : (a) RLS en lecture par rôle (tables messages/delivered_at, notifica
 - (10/12) Le contrôle du 09/12 manque dans l'historique : vérifier que la tâche a bien tourné (liste des exécutions).
 - (10/12) Remplacer définitivement le test d'écriture par une fonction `audit_rls_probe()` (service_role) : trois
   contrôles de suite sans pouvoir prouver une faille d'écriture.
+- (11/12) Ajouter à l'étape 1 « migrations du dépôt non appliquées en base » (ex. #160) en plus de l'inverse : une PR
+  fusionnée dont la migration n'est pas appliquée laisse la faille ouverte alors que main semble corrigé.
+- (11/12) Dans l'étape 3, préciser de réinitialiser request.jwt.claims avant chaque test anon (piège constaté).
 
 ## Historique des contrôles
 
@@ -155,3 +180,4 @@ Prochains : (a) RLS en lecture par rôle (tables messages/delivered_at, notifica
 | 2026-12-07 | Prod saine ; Storage : profile-media listable par anon (prouvé) ; XSS possible via lien portfolio javascript: (schéma + code, test à rejouer) | #139 |
 | 2026-12-08 | Prod saine (0 erreur) ; logique métier saine (tests lecture OK) ; MFA admin non imposé (superadmin sans MFA) ; schéma mon_coeur ajouté hors dépôt, bien cloisonné | aucune |
 | 2026-12-10 | Prod saine (0 erreur Vercel, 4 × 403 logout bénins) ; Edge Functions saines ; npm audit 0 ; #139 et #136 remises à jour sur main (app sans CSP → filtre openExternal) ; test d'écriture encore expiré | aucune (#139, #136 mises à jour) |
+| 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans /lesid-01 ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
