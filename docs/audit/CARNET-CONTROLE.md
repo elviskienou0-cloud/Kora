@@ -99,6 +99,16 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   (create-payment v17 déployée le 11/12 09:26 UTC, après les 3 × 403 OPTIONS de 09:22).
 - Le statut « Vercel failure / GitHub couldn't verify an account » sur les PR d'audit = prévisualisation bloquée
   (auteur du commit non reconnu par Vercel), pas un échec de build.
+- (12/12) Tables financières (payments, subscriptions, kora_transactions, kora_payouts) : aucun droit INSERT/UPDATE/DELETE
+  pour authenticated (ni table ni colonne), SELECT limité au propriétaire ou à l'admin ; saspay_webhook_events fermée
+  à anon ET authenticated. Test lecture par rôle (client, manager FREE, manager PRO) : 0 ligne d'autrui. Les écritures
+  passent par RPC (admin_validate_payment → admin_require_permission, create_subscription_payment → rôle manager +
+  SasPay + prix lu en base). Empreintes md5(prosrc) notées pour repérer un changement : requête
+  `select proname, md5(prosrc) from pg_proc where pronamespace='public'::regnamespace and prosecdef and prosrc ~* '(payments|subscriptions|kora_transactions|kora_payouts)'`
+  (admin_validate_payment 96a90f79, create_subscription_payment f5f99a60, attach_payment_proof 1f81d499,
+  create_kora_transaction 9c5357b7, activate_free_plan eaad8dbf).
+- Si main n'a pas bougé depuis la veille (`git log origin/main --since=<veille>` vide), sauter front/edge/bundle :
+  appliqué le 12/12.
 - Bundle mobile : `VITE_KORA_TARGET=mobile npx vite build --outDir <tmp>` puis `grep -rl lesid-01` doit donner 0
   (vérifié 0 le 11/12 après #159). Le bundle web contient /lesid-01 : normal (admin web).
 
@@ -130,6 +140,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   (attend « publie »). Aujourd'hui 0 talent n'a de cachet masqué lisible par anon, donc rien d'exposé. Après
   application : vérifier list_migrations. Elle recoupe #136 (retrait GRANT anon sur admin_login_events, déjà
   `has_table_privilege('anon',…,'SELECT') = false` en base le 11/12).
+- (12/12) Rien n'a bougé depuis le 11/12 : main inchangée, #160 toujours non appliquée, #136/#139 sans conflit,
+  skills toujours modifiables par tout manager, MFA admin non imposé (0 facteur), signalement du 05/12 ouvert (6,8 j).
+  Supabase : 66 fonctions SECURITY DEFINER exécutables par authenticated (65 avant) → identifier la nouvelle demain
+  (aucune migration nouvelle en base, donc probablement un écart de comptage du linter).
 - (11/12) #136 et #139 toujours sans conflit avec main ; skills toujours modifiables par tout manager actif
   (politiques inchangées), contrainte portfolio_items_url_safe absente, Detail.jsx:541/559 toujours href={item.url}.
 
@@ -142,10 +156,11 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-08 | (f) logique métier (RPC demandes/projets/transactions/abonnements/messagerie/avis) + schéma mon_coeur + MFA |
 | 2026-12-09 | (aucun contrôle trouvé dans le carnet) |
 | 2026-12-10 | (d) Edge Functions (6) + (e) front de l'app mobile fusionnée + (g) npm audit = 0 |
+| 2026-12-12 | (a) RLS des tables financières rôle par rôle (lecture) + RPC de paiement/abonnement |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
 
-Prochains : (f) logique métier sur les RPC modifiées depuis le 08/12 (comparer pg_get_functiondef), (a) RLS des tables
-financières (kora_transactions, kora_payouts, payments) rôle par rôle, (c) bucket messagerie dès qu'il existe.
+Prochains : (f) logique métier sur les RPC modifiées depuis le 08/12 (comparer md5(prosrc)), (a) RLS requests/projects/
+reviews par rôle, (c) bucket messagerie dès qu'il existe.
 
 ## Améliorations proposées du contrôle
 
@@ -170,6 +185,8 @@ financières (kora_transactions, kora_payouts, payments) rôle par rôle, (c) bu
   contrôles de suite sans pouvoir prouver une faille d'écriture.
 - (11/12) Ajouter à l'étape 1 « migrations du dépôt non appliquées en base » (ex. #160) en plus de l'inverse : une PR
   fusionnée dont la migration n'est pas appliquée laisse la faille ouverte alors que main semble corrigé.
+- (12/12) Prévoir un tableau d'empreintes md5(prosrc) de TOUTES les fonctions SECURITY DEFINER dans le carnet : une
+  seule requête suffirait alors à repérer une fonction changée sans relire le code.
 - (11/12) Dans l'étape 3, préciser de réinitialiser request.jwt.claims avant chaque test anon (piège constaté).
 
 ## Historique des contrôles
@@ -181,3 +198,4 @@ financières (kora_transactions, kora_payouts, payments) rôle par rôle, (c) bu
 | 2026-12-08 | Prod saine (0 erreur) ; logique métier saine (tests lecture OK) ; MFA admin non imposé (superadmin sans MFA) ; schéma mon_coeur ajouté hors dépôt, bien cloisonné | aucune |
 | 2026-12-10 | Prod saine (0 erreur Vercel, 4 × 403 logout bénins) ; Edge Functions saines ; npm audit 0 ; #139 et #136 remises à jour sur main (app sans CSP → filtre openExternal) ; test d'écriture encore expiré | aucune (#139, #136 mises à jour) |
 | 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans /lesid-01 ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
+| 2026-12-12 | Prod saine (0 erreur Vercel, 9 erreurs auth bénignes) ; tables financières saines par rôle ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160 toujours en attente | aucune |
