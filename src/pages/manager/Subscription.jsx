@@ -78,6 +78,8 @@ export default function ManagerSubscription() {
   const [proofFiles, setProofFiles] = useState({})
   const [uploadingProofId, setUploadingProofId] = useState(null)
   const [acceptedCgv, setAcceptedCgv] = useState(false)
+  // Recours « preuve de paiement » activable/désactivable par l'admin (app_settings).
+  const [proofEnabled, setProofEnabled] = useState(true)
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!managerId) return
@@ -103,6 +105,13 @@ export default function ManagerSubscription() {
   }, [managerId])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    let active = true
+    supabase.from("app_settings").select("value").eq("key", "payment_proof_enabled").maybeSingle()
+      .then(({ data }) => { if (active) setProofEnabled(data?.value !== false && data?.value !== "false") })
+    return () => { active = false }
+  }, [])
 
   const hasPendingSasPay = payments.some((payment) =>
     payment.provider === "saspay" && payment.status === "pending"
@@ -324,8 +333,8 @@ export default function ManagerSubscription() {
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {language === "en"
-                    ? "KORA is waiting for SasPay's secure payment confirmation. Your subscription activates automatically once SasPay confirms. If nothing happens after 30 minutes, you can send a payment proof from the history below."
-                    : "KORA attend la confirmation sécurisée du paiement par SasPay. Votre abonnement s'active automatiquement dès cette confirmation. Si rien ne se passe après 30 minutes, vous pouvez envoyer une preuve depuis l'historique ci-dessous."}
+                    ? `KORA is waiting for SasPay's secure payment confirmation. Your subscription activates automatically once SasPay confirms.${proofEnabled ? " If nothing happens after 30 minutes, you can send a payment proof from the history below." : ""}`
+                    : `KORA attend la confirmation sécurisée du paiement par SasPay. Votre abonnement s'active automatiquement dès cette confirmation.${proofEnabled ? " Si rien ne se passe après 30 minutes, vous pouvez envoyer une preuve depuis l'historique ci-dessous." : ""}`}
                 </p>
                 {pendingPayment.reference && (
                   <p className="mt-2 text-xs font-semibold text-muted-foreground">
@@ -518,7 +527,7 @@ export default function ManagerSubscription() {
                         <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700">{language === "en" ? "Sent" : "Envoyée"}</Badge>
                       ) : payment.status === "pending" && payment.provider === "saspay" && nowMs - new Date(payment.created_at).getTime() < SASPAY_PROOF_DELAY_MS ? (
                         <span className="text-xs text-muted-foreground">{language === "en" ? "Waiting for SasPay confirmation" : "En attente de confirmation SasPay"}</span>
-                      ) : payment.status === "pending" ? (
+                      ) : payment.status === "pending" && proofEnabled ? (
                         <div className="min-w-[220px] space-y-2">
                           <input
                             key={proofFiles[payment.id]?.name || payment.id}
