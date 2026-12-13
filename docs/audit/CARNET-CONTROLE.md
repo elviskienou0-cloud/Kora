@@ -112,6 +112,17 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - Bundle mobile : `VITE_KORA_TARGET=mobile npx vite build --outDir <tmp>` puis `grep -rl lesid-01` doit donner 0
   (vérifié 0 le 11/12 après #159). Le bundle web contient /lesid-01 : normal (admin web).
 
+- (13/12) Réglages app_settings ajoutés par le front (ex. payment_proof_enabled, #167) : vérifier que la RPC
+  concernée les lit aussi (`position('<clé>' in prosrc)`), sinon le réglage ne se contrôle que dans l'interface.
+  Vérifier aussi que l'écran équivalent de l'app mobile (`src/app/screens/…`) suit : #167 n'avait touché que le web.
+- (13/12) anon n'a AUCUN droit sur requests/projects/profiles (« permission denied ») : entourer chaque requête anon d'un
+  `begin … exception when others` dans les blocs DO, sinon le bloc s'arrête au premier refus.
+- (13/12) Empreinte globale des fonctions SECURITY DEFINER de public (101 le 13/12) :
+  `select count(*), md5(string_agg(proname||md5(prosrc),',' order by proname,oid)) from pg_proc where pronamespace='public'::regnamespace and prosecdef`
+  → daecf7bc8d156d2ebf600b7099f30177. Si elle change, relire les fonctions modifiées.
+- (13/12) Les erreurs HTTP Supabase : grouper edge_logs/function_edge_logs par `response.status_code` sans filtre numérique
+  (le filtre `toInt32OrZero(...) >= 400` a renvoyé 0 ligne alors que la requête groupée marche).
+
 ## Points à surveiller
 
 - PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
@@ -147,6 +158,12 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (11/12) #136 et #139 toujours sans conflit avec main ; skills toujours modifiables par tout manager actif
   (politiques inchangées), contrainte portfolio_items_url_safe absente, Detail.jsx:541/559 toujours href={item.url}.
 
+- (13/12) PR #168 ouverte (brouillon) : attach_payment_proof doit respecter payment_proof_enabled + écran app. Migration
+  à appliquer après validation. #136 (mergeable, CI « unstable » = prévisualisation Vercel) et #139 (clean) toujours en
+  attente ; #160 toujours NON appliquée ; MFA admin toujours non imposé (0 facteur) ; signalement du 05/12 ouvert (7,8 j).
+- (13/12) Base de test minuscule (5 profils, 1 demande, 1 projet, 1 avis) : les tests de lecture par rôle prouvent peu ;
+  refaire les tests requests/projects/reviews quand il y aura plus de données.
+
 ## Rotation des domaines approfondis
 
 | Date | Domaine approfondi |
@@ -157,10 +174,11 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-09 | (aucun contrôle trouvé dans le carnet) |
 | 2026-12-10 | (d) Edge Functions (6) + (e) front de l'app mobile fusionnée + (g) npm audit = 0 |
 | 2026-12-12 | (a) RLS des tables financières rôle par rôle (lecture) + RPC de paiement/abonnement |
+| 2026-12-13 | (a) RLS requests/projects/reviews par rôle (client, manager FREE/PRO, anon) + (f) changements du 13/12 (#164 create-payment, #167 réglage preuve) |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
 
-Prochains : (f) logique métier sur les RPC modifiées depuis le 08/12 (comparer md5(prosrc)), (a) RLS requests/projects/
-reviews par rôle, (c) bucket messagerie dès qu'il existe.
+Prochains : (b) fonctions SECURITY DEFINER hors public (mon_coeur, storage) + identifier la 66e fonction authenticated,
+(c) bucket messagerie dès qu'il existe, (e) front complet de l'app mobile.
 
 ## Améliorations proposées du contrôle
 
@@ -187,6 +205,8 @@ reviews par rôle, (c) bucket messagerie dès qu'il existe.
   fusionnée dont la migration n'est pas appliquée laisse la faille ouverte alors que main semble corrigé.
 - (12/12) Prévoir un tableau d'empreintes md5(prosrc) de TOUTES les fonctions SECURITY DEFINER dans le carnet : une
   seule requête suffirait alors à repérer une fonction changée sans relire le code.
+- (13/12) Ajouter à l'étape 3 : « pour chaque commit de main du jour qui touche une règle métier, vérifier que la règle
+  est appliquée en base ET dans les deux interfaces (web + app) ». C'est ce qui a trouvé le constat du 13/12.
 - (11/12) Dans l'étape 3, préciser de réinitialiser request.jwt.claims avant chaque test anon (piège constaté).
 
 ## Historique des contrôles
@@ -199,3 +219,4 @@ reviews par rôle, (c) bucket messagerie dès qu'il existe.
 | 2026-12-10 | Prod saine (0 erreur Vercel, 4 × 403 logout bénins) ; Edge Functions saines ; npm audit 0 ; #139 et #136 remises à jour sur main (app sans CSP → filtre openExternal) ; test d'écriture encore expiré | aucune (#139, #136 mises à jour) |
 | 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans /lesid-01 ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
 | 2026-12-12 | Prod saine (0 erreur Vercel, 9 erreurs auth bénignes) ; tables financières saines par rôle ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160 toujours en attente | aucune |
+| 2026-12-13 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; RLS requests/projects/reviews saines par rôle ; npm audit 0 ; réglage « preuve de paiement » (#167) seulement côté interface (FAIBLE, corrigé) | #168 |
