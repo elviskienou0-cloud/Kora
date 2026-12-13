@@ -31,13 +31,17 @@ export default function Subscription() {
     queryKey: ["app", "subscription-page", managerId],
     enabled: Boolean(managerId),
     queryFn: async () => {
-      const [plans, sub, payments] = await Promise.all([
+      const [plans, sub, payments, proofSetting] = await Promise.all([
         supabase.from("plans").select("id, name, price, currency, duration_months, talent_limit, features, trial_days, is_active").eq("is_active", true).order("price"),
         supabase.rpc("get_my_subscription"),
         supabase.from("payments").select("id, reference, provider, plan_id, amount, currency, status, proof_url, paid_at, created_at").eq("user_id", managerId).order("created_at", { ascending: false }).limit(20),
+        supabase.from("app_settings").select("value").eq("key", "payment_proof_enabled").maybeSingle(),
       ])
       if (plans.error) throw plans.error
-      return { plans: plans.data || [], subscription: sub.data?.[0] || null, payments: payments.data || [] }
+      // Réglage admin « Preuve de paiement » : absent ou illisible = activé (même règle que le site).
+      const proofValue = proofSetting.error ? undefined : proofSetting.data?.value
+      const proofEnabled = proofValue !== false && proofValue !== "false"
+      return { plans: plans.data || [], subscription: sub.data?.[0] || null, payments: payments.data || [], proofEnabled }
     },
   })
 
@@ -52,7 +56,7 @@ export default function Subscription() {
 
   if (query.isLoading) return <Loading />
   if (query.isError) return <Screen><TopBar title={tx("Abonnement", "Subscription")} /><ErrorBlock error={query.error} onRetry={() => query.refetch()} /></Screen>
-  const { plans, subscription, payments } = query.data
+  const { plans, subscription, payments, proofEnabled } = query.data
   const currentId = String(subscription?.plan_id || subscription?.plan || "FREE").toUpperCase()
   const active = ["trialing", "active"].includes(subscription?.status)
   const refreshAll = () => [["app", "subscription-page"], ["app", "subscription"]].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
@@ -158,7 +162,7 @@ export default function Subscription() {
           <div className="ka-list">
             {payments.map((p) => {
               const [kind, fr, en] = PAY_STATUS[String(p.status).toLowerCase()] || ["done", p.status, p.status]
-              const canProof = p.status === "pending" && !p.proof_url && (p.provider !== "saspay" || Date.now() - new Date(p.created_at).getTime() >= PROOF_DELAY_MS)
+              const canProof = proofEnabled && p.status === "pending" && !p.proof_url && (p.provider !== "saspay" || Date.now() - new Date(p.created_at).getTime() >= PROOF_DELAY_MS)
               return (
                 <div key={p.id} style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
                   <div className="ka-between">
