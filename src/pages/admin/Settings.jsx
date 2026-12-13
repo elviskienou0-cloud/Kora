@@ -11,10 +11,12 @@ import { supabase } from "@/lib/supabase"
 const DEFAULTS = {
   maintenance_mode: false,
   default_theme: "system",
+  payment_proof_enabled: true,
 }
 
 const SECTIONS = [
   { title: "Plateforme", description: "Contrôles opérationnels de KORA.", keys: ["maintenance_mode", "default_theme"] },
+  { title: "Paiements", description: "Options liées aux paiements d'abonnement.", keys: ["payment_proof_enabled"] },
 ]
 
 const LABELS = {
@@ -27,6 +29,7 @@ const LABELS = {
   registrations_enabled: "Nouvelles inscriptions",
   talent_auto_publish: "Publication automatique des talents",
   default_theme: "Thème par défaut",
+  payment_proof_enabled: "Preuve de paiement (recours manuel)",
 }
 
 const DESCRIPTION = {
@@ -34,11 +37,12 @@ const DESCRIPTION = {
   registrations_enabled: "Autorise ou bloque les nouvelles inscriptions.",
   talent_auto_publish: "Contrôle la publication automatique des nouveaux talents.",
   default_theme: "Thème appliqué aux nouveaux visiteurs et utilisateurs sans préférence locale.",
+  payment_proof_enabled: "Autorise le manager à envoyer une capture de preuve de paiement (vérifiée ensuite par un administrateur) si SasPay ne confirme pas automatiquement. Désactivé : seule l’activation automatique SasPay reste possible.",
 }
 
 function parseValue(key, value) {
   if (value === undefined || value === null) return DEFAULTS[key]
-  if (["maintenance_mode", "registrations_enabled", "talent_auto_publish"].includes(key)) return value === true || value === "true"
+  if (["maintenance_mode", "registrations_enabled", "talent_auto_publish", "payment_proof_enabled"].includes(key)) return value === true || value === "true"
   if (key === "default_theme") return ["light", "dark", "system"].includes(value) ? value : "system"
   return String(value)
 }
@@ -88,8 +92,8 @@ export default function AdminSettings({ canEdit = false }) {
       setSaved(key)
       window.setTimeout(() => setSaved((current) => current === key ? "" : current), 2500)
     } catch (err) {
-      if (key === "maintenance_mode") {
-        setSettings((current) => ({ ...current, maintenance_mode: !Boolean(overrideValue) }))
+      if (typeof DEFAULTS[key] === "boolean") {
+        setSettings((current) => ({ ...current, [key]: !Boolean(overrideValue) }))
       }
       setError(err?.message || "Impossible d'enregistrer ce paramètre.")
     } finally {
@@ -107,7 +111,7 @@ export default function AdminSettings({ canEdit = false }) {
     }
 
     updateLocal(key, nextValue)
-    if (key === "maintenance_mode") {
+    if (typeof DEFAULTS[key] === "boolean") {
       void save(key, nextValue)
     }
   }
@@ -211,12 +215,12 @@ export default function AdminSettings({ canEdit = false }) {
                             />
                           )}
 
-                          {canEdit && key === "maintenance_mode" && (
+                          {canEdit && isBoolean && (
                             <span className="min-w-[110px] text-right text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">
                               {saving === key ? "Application…" : saved === key ? "Appliqué" : value ? "Activé" : "Désactivé"}
                             </span>
                           )}
-                          {canEdit && key !== "maintenance_mode" && (
+                          {canEdit && !isBoolean && (
                             <Button type="button" size="sm" onClick={() => save(key)} disabled={saving === key} className="shrink-0 gap-2">
                               {saving === key ? <Loader2 className="h-4 w-4 animate-spin" /> : saved === key ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                               {saved === key ? "Enregistré" : "Enregistrer"}
