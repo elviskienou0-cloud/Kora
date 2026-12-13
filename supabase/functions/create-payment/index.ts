@@ -114,9 +114,18 @@ Deno.serve(async (req: Request) => {
       return respond(req, { error: "Montant du paiement KORA invalide." }, 409);
     }
 
-    // Reuse an already-created hosted checkout URL instead of creating another session.
+    // Réutiliser une session SasPay seulement si elle est très récente (anti
+    // double-clic). Une session hébergée expire vite : au-delà, resservir son
+    // lien afficherait « Cette session de paiement a expiré ». On recrée alors
+    // une session fraîche sur le MÊME paiement — le webhook retrouve le paiement
+    // via metadata.kora_payment_id, pas via l'id de session, donc sans risque.
+    const FRESH_SESSION_MS = 2 * 60 * 1000;
+    const sessionAgeMs = payment.updated_at
+      ? Date.now() - new Date(payment.updated_at).getTime()
+      : Number.POSITIVE_INFINITY;
     if (payment.checkout_url && payment.provider_payment_id &&
-        /^https:\/\/(checkout|pay|link)\.saspay\.me\//i.test(payment.checkout_url)) {
+        /^https:\/\/(checkout|pay|link)\.saspay\.me\//i.test(payment.checkout_url) &&
+        Number.isFinite(sessionAgeMs) && sessionAgeMs >= 0 && sessionAgeMs < FRESH_SESSION_MS) {
       return respond(req, {
         success: true, payment_id: payment.id, reference: payment.reference,
         provider: "saspay", status: "pending", validation_mode: "automatic_saspay_webhook",
