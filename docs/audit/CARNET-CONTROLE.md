@@ -122,6 +122,25 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   → daecf7bc8d156d2ebf600b7099f30177. Si elle change, relire les fonctions modifiées.
 - (13/12) Les erreurs HTTP Supabase : grouper edge_logs/function_edge_logs par `response.status_code` sans filtre numérique
   (le filtre `toInt32OrZero(...) >= 400` a renvoyé 0 ligne alors que la requête groupée marche).
+- (14/12) Schéma mon_coeur relu : 16 fonctions SECURITY DEFINER (search_path=""), dont 12 exécutables par le seul rôle
+  mon_coeur et toutes appelant `_verifier_appelant()` (session_user='mon_coeur') ; 3 internes (_journaliser, _regler,
+  _verifier_appelant) ; hook_verification_mot_de_passe exécutable par supabase_auth_admin seulement (n'enregistre que
+  user_id). Contrôle rapide : `select proname, proacl::text, prosrc ~ '_verifier_appelant' from pg_proc where pronamespace='mon_coeur'::regnamespace`.
+  Les 3 fonctions SECURITY DEFINER du schéma storage (*_lifecycle_state) sont celles de Supabase : ignorer.
+- (14/12) Le trigger `mon_coeur_inscriptions_fermees` laisse passer `raw_user_meta_data.kora_admin_invitation = true`
+  (donnée fournie par l'inscrit). Ce n'est PAS un contournement tant que `validate_public_registration_consents` exige une
+  invitation admin `pending` pour l'adresse. Si cette fonction change, revérifier la fermeture des inscriptions.
+  `registrations_enabled` est absent de app_settings (= inscriptions ouvertes).
+- (14/12) Liens portfolio hors http(s) : les lignes où `url = storage_path` sont des fichiers stockés, acceptés par la
+  contrainte de #139. Requête : `select coalesce(substring(lower(url) from '^([a-z][a-z0-9+.-]*):'),'(sans schéma)'),
+  storage_path is not null and url = storage_path from portfolio_items where url !~* '^https?://'` (3 lignes, toutes OK, le 14/12).
+- (14/12) Les 66 fonctions SECURITY DEFINER exécutables par authenticated (alerte linter) sont listées par
+  `select json_agg(proname order by proname) from pg_proc where pronamespace='public'::regnamespace and prosecdef and has_function_privilege('authenticated',oid,'EXECUTE')`.
+  Le 14/12 : 66, cohérent avec le linter ; l'écart 65 → 66 du 12/12 est antérieur à l'empreinte du 13/12, inchangée depuis.
+- (14/12) Empreintes de politiques (pour repérer un changement sans relire) : public 89 politiques
+  `md5(string_agg(tablename||policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by tablename,policyname))`
+  = ba7b6b618bdcb02cdb63daf679a30b0c ; storage `md5(string_agg(policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by policyname))`
+  = ede7003007799812946335ab5df3be6e.
 
 ## Points à surveiller
 
@@ -161,6 +180,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (13/12) PR #168 ouverte (brouillon) : attach_payment_proof doit respecter payment_proof_enabled + écran app. Migration
   à appliquer après validation. #136 (mergeable, CI « unstable » = prévisualisation Vercel) et #139 (clean) toujours en
   attente ; #160 toujours NON appliquée ; MFA admin toujours non imposé (0 facteur) ; signalement du 05/12 ouvert (7,8 j).
+- (14/12) Rien n'a bougé depuis le 13/12 : main inchangée (dernier commit #167), dernière migration en base 20261210003710,
+  #136 (unstable = prévisualisation), #139 et #168 (clean) en attente, #160 toujours NON appliquée, skills toujours
+  modifiables par tout manager actif, attach_payment_proof ne lit toujours pas payment_proof_enabled (#168), MFA admin
+  non imposé (0 facteur), Leaked password protection désactivée, signalement du 05/12 ouvert (8,8 j).
 - (13/12) Base de test minuscule (5 profils, 1 demande, 1 projet, 1 avis) : les tests de lecture par rôle prouvent peu ;
   refaire les tests requests/projects/reviews quand il y aura plus de données.
 
@@ -176,9 +199,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-12 | (a) RLS des tables financières rôle par rôle (lecture) + RPC de paiement/abonnement |
 | 2026-12-13 | (a) RLS requests/projects/reviews par rôle (client, manager FREE/PRO, anon) + (f) changements du 13/12 (#164 create-payment, #167 réglage preuve) |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
+| 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
-Prochains : (b) fonctions SECURITY DEFINER hors public (mon_coeur, storage) + identifier la 66e fonction authenticated,
-(c) bucket messagerie dès qu'il existe, (e) front complet de l'app mobile.
+Prochains : (e) front complet de l'app mobile (src/app/screens, liens et contrôles d'accès côté interface),
+(c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
 
 ## Améliorations proposées du contrôle
 
@@ -208,6 +232,10 @@ Prochains : (b) fonctions SECURITY DEFINER hors public (mon_coeur, storage) + id
 - (13/12) Ajouter à l'étape 3 : « pour chaque commit de main du jour qui touche une règle métier, vérifier que la règle
   est appliquée en base ET dans les deux interfaces (web + app) ». C'est ce qui a trouvé le constat du 13/12.
 - (11/12) Dans l'étape 3, préciser de réinitialiser request.jwt.claims avant chaque test anon (piège constaté).
+- (14/12) Quand main et la base n'ont pas bougé (2e jour de suite), le contrôle se réduit à : santé prod, signalements,
+  empreintes (fonctions + politiques, notées dans les Règles apprises), npm audit, état des PR. Le domaine approfondi
+  reste utile, mais les 4 PR/migrations en attente (#136, #139, #160, #168) pèsent plus que toute nouvelle recherche :
+  envisager un rappel hebdomadaire séparé à Elvis pour ces validations.
 
 ## Historique des contrôles
 
@@ -220,3 +248,4 @@ Prochains : (b) fonctions SECURITY DEFINER hors public (mon_coeur, storage) + id
 | 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans /lesid-01 ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
 | 2026-12-12 | Prod saine (0 erreur Vercel, 9 erreurs auth bénignes) ; tables financières saines par rôle ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160 toujours en attente | aucune |
 | 2026-12-13 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; RLS requests/projects/reviews saines par rôle ; npm audit 0 ; réglage « preuve de paiement » (#167) seulement côté interface (FAIBLE, corrigé) | #168 |
+| 2026-12-14 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; schéma mon_coeur et fermeture des inscriptions sains ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160/#168 toujours en attente | aucune |
