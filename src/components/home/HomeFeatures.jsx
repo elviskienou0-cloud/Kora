@@ -31,7 +31,7 @@ export default function HomeFeatures() {
   return (
     <section className="kh-section kh-features kh-dark" aria-labelledby="kh-features-title">
       <div className="kh-container">
-        <Reveal className="kh-head">
+        <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">{en ? "Why managers choose KORA" : "Pourquoi KORA"}</p>
           <h2 id="kh-features-title" className="kh-title">{en ? "Everything you need to represent your talents." : "Tout pour représenter vos talents, rien de superflu."}</h2>
         </Reveal>

@@ -25,7 +25,7 @@ export default function HomeFaq() {
   return (
     <section id="faq-managers" className="kh-section kh-faq kh-light" aria-labelledby="kh-faq-title">
       <div className="kh-container kh-faq-grid">
-        <Reveal className="kh-head">
+        <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">FAQ</p>
           <h2 id="kh-faq-title" className="kh-title">{en ? "Your questions, straight answers." : "Vos questions, des réponses franches."}</h2>
         </Reveal>

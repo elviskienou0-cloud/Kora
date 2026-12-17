@@ -44,7 +44,7 @@ html.dark .kh-page{
 .kh-section{padding:clamp(56px,8vw,96px) 0}
 .kh-head{max-width:720px;margin-bottom:44px}
 .kh-head-center{margin-inline:auto;text-align:center}
-.kh-head-row{max-width:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.kh-head-row{max-width:none;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .kh-eyebrow{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--kh-gold-ink)}
 .kh-eyebrow-gold{color:var(--kh-gold)}
 .kh-title{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.08;font-weight:800}
@@ -128,7 +128,7 @@ html.dark .kh-page{
 /* ---------- Étapes ---------- */
 /* Cartes empilées : sticky CSS pur. Le parent .kh-page est en overflow-x:clip
    (pas hidden), donc le sticky reste relatif au viewport. */
-.kh-cmm-pile{list-style:none;margin:0;padding:0 0 24px}
+.kh-cmm-pile{list-style:none;max-width:900px;margin:0 auto;padding:0 0 24px}
 .kh-cmm-carte{position:sticky;top:calc(96px + var(--i) * 22px);display:flex;gap:clamp(16px,3vw,30px);align-items:flex-start;min-height:190px;margin-bottom:30px;padding:clamp(22px,3vw,34px);border-radius:28px;border:1px solid var(--kh-line);background:var(--kh-card);box-shadow:0 30px 70px -45px rgba(14,12,8,.7);transform-origin:center top;will-change:transform}
 .kh-cmm-num{flex:none;font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(46px,7vw,70px);line-height:.8;-webkit-text-stroke:2px var(--kh-gold);color:transparent}
 .kh-cmm-body{flex:1 1 auto;min-width:0}
@@ -169,7 +169,7 @@ html.dark .kh-page{
 
 /* ---------- Tarifs ---------- */
 .kh-pricing{background:var(--kh-sand)}
-.kh-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.kh-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;max-width:1080px;margin-inline:auto}
 /* Cellule = animation d'apparition ; carte = inclinaison 3D et lumière, sans conflit de transform. */
 .kh-plan-cell{display:flex}
 .kh-plan-cell>.kh-plan{flex:1}
@@ -202,7 +202,8 @@ html.dark .kh-page{
 .kh-fineprint{margin:22px 0 0;text-align:center;font-size:14px;color:var(--kh-muted)}
 
 /* ---------- FAQ ---------- */
-.kh-faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.kh-faq-grid{display:block}
+.kh-faq-list{max-width:780px;margin-inline:auto}
 .kh-faq-list{display:grid;gap:12px}
 .kh-faq-item{border-radius:20px;background:var(--kh-card);border:1px solid var(--kh-line);transition:border-color .3s}
 .kh-faq-item[open]{border-color:var(--kh-gold)}
@@ -213,7 +214,7 @@ html.dark .kh-page{
 .kh-faq-item p{margin:0;padding:0 20px 18px;font-size:15px;line-height:1.65;color:var(--kh-muted)}
 
 /* ---------- Appel final ---------- */
-.kh-final{padding:20px 0 110px}
+.kh-final{padding:20px 0 88px}
 .kh-final-card{position:relative;isolation:isolate;overflow:hidden;padding:clamp(44px,6vw,72px) clamp(22px,5vw,64px);border-radius:32px;background:var(--kh-ink);color:#f4efe3;text-align:center}
 .kh-final-rings{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none}
 .kh-final-rings i{position:absolute;border-radius:50%;border:1px solid rgba(212,166,80,.22)}
@@ -221,9 +222,9 @@ html.dark .kh-page{
 .kh-final-rings i:nth-child(2){width:560px;height:560px;border-color:rgba(212,166,80,.14)}
 .kh-final-rings i:nth-child(3){width:820px;height:820px;border-color:rgba(212,166,80,.08)}
 .kh-final-title{max-width:760px;margin:0 auto 26px;font-size:clamp(28px,4vw,46px);line-height:1.04;font-weight:800}
-.kh-client-band{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px;padding:20px 24px;border-radius:22px;border:1px dashed var(--kh-line)}
+.kh-client-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;max-width:880px;margin:20px auto 0;padding:20px 24px;border-radius:22px;border:1px dashed var(--kh-line)}
 .kh-client-band>svg{color:var(--kh-gold-2)}
-.kh-client-band p{flex:1 1 320px;margin:0;font-size:16px;color:var(--kh-muted)}
+.kh-client-band p{flex:0 1 auto;margin:0;font-size:16px;color:var(--kh-muted)}
 .kh-client-band strong{color:var(--kh-text)}
 
 /* ---------- Barre de lecture et bouton mobile ---------- */
@@ -239,10 +240,13 @@ html.dark .kh-page{
   .kh-stage{height:470px;max-width:560px;width:100%;margin-inline:auto}
   .kh-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kh-talent-grid,.kh-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kh-faq-grid{grid-template-columns:1fr;gap:12px}
+  .kh-plans>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:100%;max-width:calc(50% - 9px)}
+  .kh-hero-copy{text-align:center}
+  .kh-hero-copy .kh-hero-lead{margin-inline:auto}
+  .kh-hero-copy .kh-hero-actions,.kh-hero-copy .kh-proof{justify-content:center}
 }
 @media (max-width:767px){
-  .kh-hero{padding:108px 0 68px;text-align:left}
+  .kh-hero{padding:108px 0 68px}
   .kh-hero-actions .kh-btn{width:100%}
   .kh-stage{height:540px}
   .kh-orbit{display:none}
@@ -252,6 +256,7 @@ html.dark .kh-page{
   .kh-cmm-carte{top:calc(84px + var(--i) * 14px);padding:26px;min-height:0}
   .kh-cmm-num{-webkit-text-stroke-width:1.5px;font-size:clamp(42px,13vw,54px)}
   .kh-bento,.kh-talent-grid,.kh-plans{grid-template-columns:1fr}
+  .kh-plans>:last-child:nth-child(odd){max-width:none}
   .kh-bento-item.is-wide{grid-column:auto}
   .kh-sticky-cta{display:block}
   .kh-page footer{padding-bottom:84px}
