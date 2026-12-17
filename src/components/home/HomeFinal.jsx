@@ -9,7 +9,7 @@ export default function HomeFinal() {
   const en = language === "en"
 
   return (
-    <section className="kh-final" aria-labelledby="orientation-title">
+    <section className="kh-final kh-light" aria-labelledby="orientation-title">
       <div className="kh-container">
         <Reveal className="kh-final-card">
           <div className="kh-final-rings" aria-hidden="true"><i /><i /><i /></div>

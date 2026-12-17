@@ -38,7 +38,7 @@ export default function HomeTalents() {
   if (talents.length === 0) return null
 
   return (
-    <section className="kh-section kh-talents" aria-labelledby="kh-talents-title">
+    <section className="kh-section kh-talents kh-light" aria-labelledby="kh-talents-title">
       <div className="kh-container">
         <Reveal className="kh-head kh-head-row">
           <div>
