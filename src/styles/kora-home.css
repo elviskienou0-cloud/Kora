@@ -17,11 +17,27 @@ html.dark .kh-page{
   --kh-ivory:#0f0d09; --kh-sand:#15120c; --kh-line:#2b251a;
   --kh-text:#f4efe3; --kh-muted:#b4aa96; --kh-card:#18140d; --kh-gold-ink:#dcb15e;
 }
-/* Sections qui restent claires même en mode sombre : alternance noir / blanc. */
-.kh-light{background:var(--kh-ivory);color:var(--kh-text)}
-html.dark .kh-page .kh-light{
+/* Alternance fixe, identique en mode clair et sombre :
+   noir = hero, fonctionnalités, abonnements, pied de page ;
+   clair = bandeau, étapes, talents, FAQ, appel final. */
+.kh-page .kh-light{
   --kh-ivory:#fbf8f1; --kh-sand:#f8f1e1; --kh-line:#e8dfcb;
   --kh-text:#17140f; --kh-muted:#5e5647; --kh-card:#ffffff; --kh-gold-ink:#8a5d0b;
+  background:var(--kh-ivory); color:var(--kh-text);
+}
+.kh-page .kh-dark{
+  --kh-ivory:#0e0c08; --kh-sand:#110e09; --kh-line:#2e2719;
+  --kh-text:#f4efe3; --kh-muted:#b4aa96; --kh-card:#1a160f; --kh-gold-ink:#dcb15e;
+  background:var(--kh-sand); color:var(--kh-text);
+}
+.kh-dark .kh-bento-item:nth-child(1){background:linear-gradient(160deg,#2a2112,#17140f);border-color:rgba(212,166,80,.35)}
+.kh-dark .kh-plan.is-featured{background:linear-gradient(#221d14,#221d14) padding-box,conic-gradient(from var(--kh-angle,0deg),rgba(212,166,80,.22),#ecc97a 12%,rgba(212,166,80,.22) 28%,rgba(212,166,80,.22) 62%,#d4a650 76%,rgba(212,166,80,.22)) border-box}
+.kh-page .kora-public-footer{
+  --background:36 27% 4%; --foreground:43 41% 92%;
+  --card:36 27% 4%; --card-foreground:43 41% 92%;
+  --muted-foreground:39 15% 65%; --border:39 27% 14%;
+  --primary:39 60% 57%;
+  background:#0e0c08; color:#f4efe3;
 }
 .kh-page h1,.kh-page h2,.kh-page h3{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;letter-spacing:-.025em}
 .kh-container{width:min(1200px,100% - 40px);margin-inline:auto}
@@ -101,7 +117,7 @@ html.dark .kh-page .kh-light{
 .kh-scroll-hint span{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:99px;background:var(--kh-gold)}
 
 /* ---------- Bandeau des catégories ---------- */
-.kh-marquee{overflow:hidden;background:#fff;border-block:1px solid #e8dfcb}
+.kh-marquee{overflow:hidden;background:#f8f1e1;border-block:1px solid #e8dfcb}
 .kh-marquee-track{display:flex;gap:12px;width:max-content;padding:18px 0}
 .kh-marquee:hover .kh-marquee-track{animation-play-state:paused}
 .kh-marquee-item{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #e8dfcb;color:#17140f;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .3s,color .3s}
