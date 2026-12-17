@@ -23,7 +23,7 @@ export default function HomeFaq() {
       ]
 
   return (
-    <section id="faq-managers" className="kh-section kh-faq" aria-labelledby="kh-faq-title">
+    <section id="faq-managers" className="kh-section kh-faq kh-light" aria-labelledby="kh-faq-title">
       <div className="kh-container kh-faq-grid">
         <Reveal className="kh-head">
           <p className="kh-eyebrow">FAQ</p>

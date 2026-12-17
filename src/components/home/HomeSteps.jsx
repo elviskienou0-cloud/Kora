@@ -55,7 +55,7 @@ export default function HomeSteps() {
       ]
 
   return (
-    <section id="kh-steps" className="kh-section kh-cmm" aria-labelledby="kh-steps-title">
+    <section id="kh-steps" className="kh-section kh-cmm kh-light" aria-labelledby="kh-steps-title">
       <div className="kh-container">
         <Reveal className="kh-head">
           <p className="kh-eyebrow">{en ? "How it works" : "Comment ça marche"}</p>

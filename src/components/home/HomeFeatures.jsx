@@ -29,7 +29,7 @@ export default function HomeFeatures() {
       ]
 
   return (
-    <section className="kh-section kh-features" aria-labelledby="kh-features-title">
+    <section className="kh-section kh-features kh-dark" aria-labelledby="kh-features-title">
       <div className="kh-container">
         <Reveal className="kh-head">
           <p className="kh-eyebrow">{en ? "Why managers choose KORA" : "Pourquoi KORA"}</p>

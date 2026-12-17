@@ -83,7 +83,7 @@ export default function HomePricing() {
   const ctas = { FREE: en ? "Start the free trial" : "Commencer l'essai gratuit", PRO: en ? "Choose Pro" : "Choisir Pro", BUSINESS: en ? "Choose Business" : "Choisir Business" }
 
   return (
-    <section id="pricing" className="kh-section kh-pricing" aria-labelledby="kh-pricing-title">
+    <section id="pricing" className="kh-section kh-pricing kh-dark" aria-labelledby="kh-pricing-title">
       <div className="kh-container">
         <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">{en ? "Pricing" : "Tarifs"}</p>
