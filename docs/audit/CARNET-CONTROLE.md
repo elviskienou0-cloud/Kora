@@ -144,6 +144,12 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 
 ## Points à surveiller
 
+- (17/12) Rien n'a bougé depuis le 13/12 : main inchangée (dernier commit #167, déploiement READY), dernière migration en
+  base 20261210003710, empreintes fonctions/politiques identiques. En attente : #136, #139, #168 (PR) et #160 (migration
+  NON appliquée). Sur main, `openExternal` de l'app (src/app/lib/links.js) n'est toujours PAS filtré : le correctif est
+  dans #139 ; aujourd'hui 0 lien hors http(s) en base. MFA admin non imposé (0 facteur), Leaked password protection
+  désactivée, signalement du 05/12 ouvert (11,8 j). Contrôles des 15 et 16/12 absents du carnet : vérifier les exécutions.
+
 - PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
   `portfolio_items_url_safe` + `safeExternalUrl` et fermeture du listing de profile-media/avatars. Plus urgente depuis
   l'app mobile (pas de CSP). 0 ligne actuelle ne bloque la contrainte. Test d'écriture XSS à rejouer.
@@ -187,6 +193,14 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (13/12) Base de test minuscule (5 profils, 1 demande, 1 projet, 1 avis) : les tests de lecture par rôle prouvent peu ;
   refaire les tests requests/projects/reviews quand il y aura plus de données.
 
+- (17/12) Deux 409 sur POST /rest/v1/subscription_notification_events (cron de notifications d'abonnement) : doublon
+  refusé par contrainte d'unicité = idempotence voulue, pas une erreur.
+- (17/12) App mobile (src/app) : les `src={…}` de données (avatars, médias) ne sont pas un vecteur XSS (img/video
+  n'exécutent pas javascript:) ; les seuls sinks de navigation sont openExternal (liens talent, Talent.jsx:135),
+  la redirection SasPay (URL renvoyée par create-payment) et les notifications système (chemins internes fixes).
+  Les comptes admin/superadmin sont renvoyés vers AdminNotice (NativeApp.jsx:88). Requête de contrôle :
+  `grep -rn "dangerouslySetInnerHTML\|window.open(\|location.assign\|location.href *=" src`.
+
 ## Rotation des domaines approfondis
 
 | Date | Domaine approfondi |
@@ -199,10 +213,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-12 | (a) RLS des tables financières rôle par rôle (lecture) + RPC de paiement/abonnement |
 | 2026-12-13 | (a) RLS requests/projects/reviews par rôle (client, manager FREE/PRO, anon) + (f) changements du 13/12 (#164 create-payment, #167 réglage preuve) |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
+| 2026-12-17 | (e) front de l'app mobile : sinks de navigation, src/href, garde admin, bundle mobile sans /lesid-01, secrets |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
-Prochains : (e) front complet de l'app mobile (src/app/screens, liens et contrôles d'accès côté interface),
-(c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
+Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
 
 ## Améliorations proposées du contrôle
 
@@ -237,6 +251,12 @@ Prochains : (e) front complet de l'app mobile (src/app/screens, liens et contrô
   reste utile, mais les 4 PR/migrations en attente (#136, #139, #160, #168) pèsent plus que toute nouvelle recherche :
   envisager un rappel hebdomadaire séparé à Elvis pour ces validations.
 
+- (17/12) Main, base et PR figées depuis 4 jours : le contrôle quotidien ne trouve plus rien de neuf et répète les mêmes
+  4 validations en attente. Proposition : passer en mode léger (santé prod + signalements + empreintes + npm audit) tant
+  que `git log origin/main` et `list_migrations` n'ont pas bougé, et réserver le domaine approfondi aux jours de changement.
+- (17/12) Les contrôles des 15 et 16/12 n'apparaissent pas dans le carnet : vérifier qu'ils ont tourné, ou que le push
+  sur audit/carnet n'a pas échoué.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -249,3 +269,4 @@ Prochains : (e) front complet de l'app mobile (src/app/screens, liens et contrô
 | 2026-12-12 | Prod saine (0 erreur Vercel, 9 erreurs auth bénignes) ; tables financières saines par rôle ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160 toujours en attente | aucune |
 | 2026-12-13 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; RLS requests/projects/reviews saines par rôle ; npm audit 0 ; réglage « preuve de paiement » (#167) seulement côté interface (FAIBLE, corrigé) | #168 |
 | 2026-12-14 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; schéma mon_coeur et fermeture des inscriptions sains ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160/#168 toujours en attente | aucune |
+| 2026-12-17 | Prod saine (0 erreur Vercel, 2 × 409 Supabase bénins) ; app mobile relue (sinks de navigation, garde admin), rien de neuf ; npm audit 0 ; #136/#139/#160/#168 toujours en attente | aucune |
