@@ -10,6 +10,7 @@ import HomePricing from "@/components/home/HomePricing.jsx"
 import HomeFaq from "@/components/home/HomeFaq.jsx"
 import HomeFinal from "@/components/home/HomeFinal.jsx"
 import { LandingScrollProgress, LandingStickyTrialCta } from "@/components/home/HomeMotion.jsx"
+import CursorGlow from "@/components/home/CursorGlow.jsx"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import "@/styles/kora-home.css"
 
@@ -51,6 +52,7 @@ export default function Landing() {
   return (
     <div id="top" className="kh-page">
       <LandingScrollProgress />
+      <CursorGlow />
       <LandingHeader />
       <main>
         <HomeHero />

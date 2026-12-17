@@ -1,11 +1,15 @@
+import { useRef } from "react"
 import { BarChart3, EyeOff, Link2, MessagesSquare, Percent, Users } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import Reveal from "./Reveal.jsx"
+import useSpotlight from "./useSpotlight.js"
 
 // Avantages concrets, tous disponibles aujourd'hui dans KORA.
 export default function HomeFeatures() {
   const { language } = useI18n()
   const en = language === "en"
+  const bentoRef = useRef(null)
+  useSpotlight(bentoRef)
   const items = en
     ? [
         [Link2, "A profile you can share", "Each talent gets a public page with gallery and portfolio, ready to send to a client.", "wide"],
@@ -31,9 +35,9 @@ export default function HomeFeatures() {
           <p className="kh-eyebrow">{en ? "Why managers choose KORA" : "Pourquoi KORA"}</p>
           <h2 id="kh-features-title" className="kh-title">{en ? "Everything you need to represent your talents." : "Tout pour représenter vos talents, rien de superflu."}</h2>
         </Reveal>
-        <div className="kh-bento">
+        <div className="kh-bento" ref={bentoRef}>
           {items.map(([Icon, title, text, size], index) => (
-            <Reveal key={title} className={`kh-bento-item ${size === "wide" ? "is-wide" : ""}`} delay={(index % 3) * 0.08}>
+            <Reveal key={title} className={`kh-bento-item ${size === "wide" ? "is-wide" : ""}`} delay={(index % 3) * 0.08} data-spot>
               <span className="kh-bento-icon"><Icon size={22} aria-hidden="true" /></span>
               <h3>{title}</h3>
               <p>{text}</p>
