@@ -37,7 +37,7 @@ html.dark .kh-page{
   --card:36 27% 4%; --card-foreground:43 41% 92%;
   --muted-foreground:39 15% 65%; --border:39 27% 14%;
   --primary:39 60% 57%;
-  background:#0e0c08; color:#f4efe3;
+  background:#0e0c08 !important; /* écrase le gris #171717 imposé en !important par index.css */
 }
 .kh-page h1,.kh-page h2,.kh-page h3{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;letter-spacing:-.025em}
 .kh-container{width:min(1200px,100% - 40px);margin-inline:auto}
