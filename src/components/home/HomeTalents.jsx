@@ -43,7 +43,7 @@ export default function HomeTalents() {
         <Reveal className="kh-head kh-head-row">
           <div>
             <p className="kh-eyebrow">{en ? "Already on KORA" : "Déjà sur KORA"}</p>
-            <h2 id="kh-talents-title" className="kh-title">{en ? "Published talent profiles" : "Des profils publiés par leurs managers"}</h2>
+            <h2 id="kh-talents-title" className="kh-title">{en ? <>Published <em className="kh-accent">talent</em> profiles</> : <>Des profils publiés par leurs <em className="kh-accent">managers</em></>}</h2>
           </div>
           <Link to="/categories" className="kh-link">{en ? "Browse all profiles" : "Voir tous les profils"} <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>

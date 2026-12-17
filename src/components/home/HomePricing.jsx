@@ -87,7 +87,7 @@ export default function HomePricing() {
       <div className="kh-container">
         <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">{en ? "Pricing" : "Tarifs"}</p>
-          <h2 id="kh-pricing-title" className="kh-title">{en ? "Start free. Upgrade when you grow." : "Commencez gratuitement, évoluez quand vous grandissez."}</h2>
+          <h2 id="kh-pricing-title" className="kh-title">{en ? <>Start <em className="kh-accent">free</em>. Upgrade when you grow.</> : <>Commencez <em className="kh-accent">gratuitement</em>, évoluez quand vous grandissez.</>}</h2>
           <p className="kh-lead">{en ? "Monthly subscription, no automatic renewal, no commission on your bookings." : "Abonnement mensuel, sans renouvellement automatique ni commission sur vos prestations."}</p>
         </Reveal>
         <div className="kh-plans" ref={plansRef} aria-busy={loading}>

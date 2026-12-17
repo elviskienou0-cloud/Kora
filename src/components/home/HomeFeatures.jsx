@@ -33,7 +33,7 @@ export default function HomeFeatures() {
       <div className="kh-container">
         <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">{en ? "Why managers choose KORA" : "Pourquoi KORA"}</p>
-          <h2 id="kh-features-title" className="kh-title">{en ? "Everything you need to represent your talents." : "Tout pour représenter vos talents, rien de superflu."}</h2>
+          <h2 id="kh-features-title" className="kh-title">{en ? <>Everything you need to represent your <em className="kh-accent">talents</em>.</> : <>Tout pour représenter vos <em className="kh-accent">talents</em>, rien de superflu.</>}</h2>
         </Reveal>
         <div className="kh-bento" ref={bentoRef}>
           {items.map(([Icon, title, text, size], index) => (

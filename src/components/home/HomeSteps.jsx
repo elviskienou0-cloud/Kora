@@ -59,7 +59,7 @@ export default function HomeSteps() {
       <div className="kh-container">
         <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">{en ? "How it works" : "Comment ça marche"}</p>
-          <h2 id="kh-steps-title" className="kh-title">{en ? "From the profile to the booking, in three steps." : "De la fiche à la réservation, en trois étapes."}</h2>
+          <h2 id="kh-steps-title" className="kh-title">{en ? <>From the profile to the <em className="kh-accent">booking</em>, in three steps.</> : <>De la fiche à la <em className="kh-accent">réservation</em>, en trois étapes.</>}</h2>
         </Reveal>
         <ol className="kh-cmm-pile" ref={pileRef}>
           {steps.map(([Icon, title, text, tags], index) => (

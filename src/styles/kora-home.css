@@ -45,7 +45,15 @@ html.dark .kh-page{
 .kh-head{max-width:720px;margin-bottom:44px}
 .kh-head-center{margin-inline:auto;text-align:center}
 .kh-head-row{max-width:none;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.kh-eyebrow{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--kh-gold-ink)}
+.kh-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:6px 14px;border-radius:999px;border:1px solid var(--kh-line);background:var(--kh-card);font-size:13px;font-weight:700;color:var(--kh-text)}
+.kh-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--kh-gold)}
+.kh-dark .kh-eyebrow,.kh-final-card .kh-eyebrow{border-color:rgba(212,166,80,.35);background:rgba(212,166,80,.08);color:#dcb15e}
+/* Mot mis en avant dans les titres : italique à empattements, entouré d'un trait pointillé. */
+.kh-accent{display:inline-block;padding:0 .26em;border:1.5px dotted var(--kh-gold-2);border-radius:999px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0;line-height:1.08}
+.kh-dark .kh-accent,.kh-final-card .kh-accent{color:var(--kh-gold);border-color:rgba(212,166,80,.6)}
+.kh-hero-title .kh-gold-text{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.kh-btn-gold svg{flex:none;width:30px;height:30px;margin-right:-14px;padding:7px;border-radius:50%;background:#17140f;color:var(--kh-gold)}
+.kh-light .kh-cmm-carte,.kh-light .kh-faq-item,.kh-light .kh-talent-card{box-shadow:0 1px 0 rgba(23,20,15,.04),0 14px 32px -20px rgba(23,20,15,.28)}
 .kh-eyebrow-gold{color:var(--kh-gold)}
 .kh-title{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.08;font-weight:800}
 .kh-lead{margin:14px 0 0;font-size:16.5px;line-height:1.65;color:var(--kh-muted)}
@@ -129,7 +137,7 @@ html.dark .kh-page{
 /* Cartes empilées : sticky CSS pur. Le parent .kh-page est en overflow-x:clip
    (pas hidden), donc le sticky reste relatif au viewport. */
 .kh-cmm-pile{list-style:none;max-width:900px;margin:0 auto;padding:0 0 24px}
-.kh-cmm-carte{position:sticky;top:calc(96px + var(--i) * 22px);display:flex;gap:clamp(16px,3vw,30px);align-items:flex-start;min-height:190px;margin-bottom:30px;padding:clamp(22px,3vw,34px);border-radius:28px;border:1px solid var(--kh-line);background:var(--kh-card);box-shadow:0 30px 70px -45px rgba(14,12,8,.7);transform-origin:center top;will-change:transform}
+.kh-cmm-carte{position:sticky;top:calc(96px + var(--i) * 22px);display:flex;gap:clamp(16px,3vw,30px);align-items:flex-start;min-height:190px;margin-bottom:30px;padding:clamp(22px,3vw,34px);border-radius:32px;border:1px solid var(--kh-line);background:var(--kh-card);box-shadow:0 30px 70px -45px rgba(14,12,8,.7);transform-origin:center top;will-change:transform}
 .kh-cmm-num{flex:none;font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(46px,7vw,70px);line-height:.8;-webkit-text-stroke:2px var(--kh-gold);color:transparent}
 .kh-cmm-body{flex:1 1 auto;min-width:0}
 .kh-cmm-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--kh-ink-2);color:var(--kh-gold)}

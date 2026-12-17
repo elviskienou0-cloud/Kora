@@ -27,7 +27,7 @@ export default function HomeFaq() {
       <div className="kh-container kh-faq-grid">
         <Reveal className="kh-head kh-head-center">
           <p className="kh-eyebrow">FAQ</p>
-          <h2 id="kh-faq-title" className="kh-title">{en ? "Your questions, straight answers." : "Vos questions, des réponses franches."}</h2>
+          <h2 id="kh-faq-title" className="kh-title">{en ? <>Your questions, <em className="kh-accent">straight</em> answers.</> : <>Vos questions, des réponses <em className="kh-accent">franches</em>.</>}</h2>
         </Reveal>
         <div className="kh-faq-list">
           {items.map(([question, answer], index) => (

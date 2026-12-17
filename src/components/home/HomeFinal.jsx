@@ -14,7 +14,7 @@ export default function HomeFinal() {
         <Reveal className="kh-final-card">
           <div className="kh-final-rings" aria-hidden="true"><i /><i /><i /></div>
           <p className="kh-eyebrow kh-eyebrow-gold">{en ? "30-day free trial · 0% commission" : "Essai gratuit 30 jours · 0 % de commission"}</p>
-          <h2 id="orientation-title" className="kh-final-title">{en ? "Your talents are ready. Give them their stage." : "Vos talents sont prêts. Donnez-leur leur scène."}</h2>
+          <h2 id="orientation-title" className="kh-final-title">{en ? <>Your talents are ready. Give them their <em className="kh-accent">stage</em>.</> : <>Vos talents sont prêts. Donnez-leur leur <em className="kh-accent">scène</em>.</>}</h2>
           <button type="button" className="kh-btn kh-btn-gold kh-btn-lg" onClick={() => navigate("/register?role=manager")}>
             {en ? "Create my manager space" : "Créer mon espace manager"} <ArrowRight size={18} aria-hidden="true" />
           </button>
