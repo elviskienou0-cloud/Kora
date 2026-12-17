@@ -220,6 +220,12 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 
 ## Améliorations proposées du contrôle
 
+> 17/12 : la tâche a été mise à jour. Intégré : lectures d'abord et plus de test d'écriture sans `audit_rls_probe()`,
+> réinitialisation des claims avant anon, dérive de migrations dans les deux sens, empreintes, mode léger, réglages Auth
+> (MFA, mots de passe fuités), signalements groupés par cible, schémas hors public, nouveaux buckets, bundle mobile,
+> règle métier vérifiée en base + web + app, carnet obligatoire avec vérification du push, notification et rappel du lundi.
+> Reste à faire par Elvis : créer `audit_rls_probe()`. Les propositions ci-dessous sont l'historique.
+
 - (07/12) Deux jours de suite, AUCUN test d'écriture n'a pu être prouvé (confirmation requise). Priorité : la fonction
   `audit_rls_probe()` (service_role, lève une exception avec les résultats) ou l'autorisation préalable d'execute_sql.
   Tant que ce n'est pas fait, la règle « ne retenir que ce qui est prouvé » écarte à tort des failles lisibles dans le schéma.
