@@ -75,13 +75,13 @@ html.dark .kh-page{
 .kh-btn-lg{min-height:52px;padding:0 26px;font-size:16px}
 
 /* ---------- Haut de page ---------- */
-.kh-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--kh-ink);color:#f4efe3;padding:128px 0 88px}
+.kh-hero{position:relative;isolation:isolate;overflow:hidden;background:#000;color:#f4efe3;padding:128px 0 88px}
 .kh-aurora{position:absolute;inset:-20% -10% auto;height:120%;z-index:-2;pointer-events:none}
-.kh-aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.kh-aurora i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.18}
 .kh-aurora i:nth-child(1){width:560px;height:560px;left:52%;top:4%;background:radial-gradient(circle,#d4a650,transparent 65%)}
-.kh-aurora i:nth-child(2){width:460px;height:460px;left:-6%;top:40%;background:radial-gradient(circle,#b8860b,transparent 65%);opacity:.35}
-.kh-aurora i:nth-child(3){width:380px;height:380px;left:72%;top:52%;background:radial-gradient(circle,#ffe7a3,transparent 60%);opacity:.25}
-.kh-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1px);background-size:3px 3px}
+.kh-aurora i:nth-child(2){width:460px;height:460px;left:-6%;top:40%;background:radial-gradient(circle,#b8860b,transparent 65%);opacity:.1}
+.kh-aurora i:nth-child(3){width:380px;height:380px;left:72%;top:52%;background:radial-gradient(circle,#ffe7a3,transparent 60%);opacity:.08}
+.kh-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.04;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1px);background-size:3px 3px}
 .kh-hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
 .kh-pill{display:inline-flex;align-items:center;gap:10px;margin:0 0 26px;padding:9px 16px;border-radius:999px;border:1px solid rgba(212,166,80,.35);background:rgba(212,166,80,.08);font-size:13px;font-weight:700;color:#dcb15e}
 .kh-pill-dot,.kh-live-dot{width:8px;height:8px;border-radius:50%;background:var(--kh-gold);box-shadow:0 0 0 0 rgba(212,166,80,.6)}
@@ -95,7 +95,7 @@ html.dark .kh-page{
 .kh-proof svg{width:17px;height:17px;color:var(--kh-gold)}
 
 /* Scène d'illustration : trois cartes en éventail sous le texte */
-.kh-stage{--mx:0;--my:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);gap:22px;align-items:center;max-width:1000px;margin:64px auto 0;perspective:1400px}
+.kh-stage{--mx:0;--my:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);gap:22px;align-items:center;max-width:1000px;margin:96px auto 0;perspective:1400px}
 .kh-card{position:relative;border-radius:22px;background:rgba(28,24,17,.86);border:1px solid rgba(212,166,80,.18);box-shadow:0 30px 70px -30px rgba(0,0,0,.8);backdrop-filter:blur(14px);color:#f4efe3;transform:translate3d(calc(var(--mx) * var(--depth) * 1px),calc(var(--my) * var(--depth) * 1px),0) rotateY(var(--tilt,0deg));transition:transform .5s var(--kh-ease)}
 .kh-card-profile{--depth:-26;--tilt:14deg;overflow:hidden;transform-origin:right center}
 .kh-card-cover{height:90px;background:linear-gradient(120deg,#3a2c0c,#8a5d0b 50%,#d4a650)}
