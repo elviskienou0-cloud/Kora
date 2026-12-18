@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react"
+import { Link } from "react-router-dom"
+import { ArrowRight, Plus } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import Reveal from "./Reveal.jsx"
 
@@ -25,9 +26,13 @@ export default function HomeFaq() {
   return (
     <section id="faq-managers" className="kh-section kh-faq kh-light" aria-labelledby="kh-faq-title">
       <div className="kh-container kh-faq-grid">
-        <Reveal className="kh-head kh-head-center">
+        <Reveal className="kh-faq-aside">
           <p className="kh-eyebrow">FAQ</p>
           <h2 id="kh-faq-title" className="kh-title">{en ? <>Your questions, <em className="kh-accent">straight</em> answers.</> : <>Vos questions, des réponses <em className="kh-accent">franches</em>.</>}</h2>
+          <div className="kh-faq-contact">
+            <p><strong>{en ? "Another question?" : "Une autre question ?"}</strong> {en ? "The KORA team answers by email or phone." : "L'équipe KORA répond par email ou par téléphone."}</p>
+            <Link to="/contact" className="kh-link">{en ? "Contact us" : "Nous écrire"} <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
         </Reveal>
         <div className="kh-faq-list">
           {items.map(([question, answer], index) => (

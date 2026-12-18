@@ -85,10 +85,15 @@ export default function HomePricing() {
   return (
     <section id="pricing" className="kh-section kh-pricing kh-dark" aria-labelledby="kh-pricing-title">
       <div className="kh-container">
-        <Reveal className="kh-head kh-head-center">
-          <p className="kh-eyebrow">{en ? "Pricing" : "Tarifs"}</p>
-          <h2 id="kh-pricing-title" className="kh-title">{en ? <>Start <em className="kh-accent">free</em>. Upgrade when you grow.</> : <>Commencez <em className="kh-accent">gratuitement</em>, évoluez quand vous grandissez.</>}</h2>
-          <p className="kh-lead">{en ? "Monthly subscription, no automatic renewal, no commission on your bookings." : "Abonnement mensuel, sans renouvellement automatique ni commission sur vos prestations."}</p>
+        <Reveal className="kh-head kh-head-split">
+          <div>
+            <p className="kh-eyebrow">{en ? "Pricing" : "Tarifs"}</p>
+            <h2 id="kh-pricing-title" className="kh-title">{en ? <>Start <em className="kh-accent">free</em>. Upgrade when you grow.</> : <>Commencez <em className="kh-accent">gratuitement</em>, évoluez quand vous grandissez.</>}</h2>
+          </div>
+          <div>
+            <p className="kh-lead">{en ? "Monthly subscription, no automatic renewal, no commission on your bookings." : "Abonnement mensuel, sans renouvellement automatique ni commission sur vos prestations."}</p>
+            <p className="kh-fineprint">{en ? "Paid plans activate automatically once SasPay confirms the payment." : "Les formules payantes s'activent automatiquement dès que SasPay confirme le paiement."}</p>
+          </div>
         </Reveal>
         <div className="kh-plans" ref={plansRef} aria-busy={loading}>
           {loading
@@ -117,7 +122,6 @@ export default function HomePricing() {
                 )
               })}
         </div>
-        <p className="kh-fineprint">{en ? "Paid plans activate automatically once SasPay confirms the payment." : "Les formules payantes s'activent automatiquement dès que SasPay confirme le paiement."}</p>
       </div>
     </section>
   )

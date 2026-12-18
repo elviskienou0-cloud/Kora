@@ -6,7 +6,8 @@ import { resolveTalentProfileMediaBatch } from "@/lib/talentMedia"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import Reveal from "./Reveal.jsx"
 
-// Profils réellement publiés. La section disparaît s'il n'y en a aucun.
+// Profils réellement publiés, en bandeau horizontal à faire glisser.
+// La section disparaît s'il n'y en a aucun.
 export default function HomeTalents() {
   const { language } = useI18n()
   const en = language === "en"
@@ -40,14 +41,14 @@ export default function HomeTalents() {
   return (
     <section className="kh-section kh-talents kh-light" aria-labelledby="kh-talents-title">
       <div className="kh-container">
-        <Reveal className="kh-head kh-head-row">
+        <Reveal className="kh-head kh-head-split kh-head-link">
           <div>
             <p className="kh-eyebrow">{en ? "Already on KORA" : "Déjà sur KORA"}</p>
             <h2 id="kh-talents-title" className="kh-title">{en ? <>Published <em className="kh-accent">talent</em> profiles</> : <>Des profils publiés par leurs <em className="kh-accent">managers</em></>}</h2>
           </div>
           <Link to="/categories" className="kh-link">{en ? "Browse all profiles" : "Voir tous les profils"} <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>
-        <div className="kh-talent-grid">
+        <div className="kh-talent-strip">
           {talents.map((talent, index) => {
             const name = `${talent.first_name || ""} ${talent.last_name || ""}`.trim() || (en ? "Talent" : "Talent")
             const place = [talent.city, talent.countries?.name].filter(Boolean).join(", ")

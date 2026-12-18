@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react"
-import { BellRing, Handshake, UserRoundPen } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { ArrowRight, BellRing, Handshake, UserRoundPen } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import Reveal from "./Reveal.jsx"
 
-// Parcours manager en trois étapes, présenté en cartes empilées (sticky CSS pur).
+// Parcours manager : texte fixe à gauche, cartes empilées à droite (sticky CSS pur).
 // Le JS n'ajoute qu'un léger effet de profondeur ; le contenu reste lisible sans lui.
 export default function HomeSteps() {
+  const navigate = useNavigate()
   const { language } = useI18n()
   const en = language === "en"
   const pileRef = useRef(null)
@@ -57,25 +59,31 @@ export default function HomeSteps() {
   return (
     <section id="kh-steps" className="kh-section kh-cmm kh-light" aria-labelledby="kh-steps-title">
       <div className="kh-container">
-        <Reveal className="kh-head kh-head-center">
-          <p className="kh-eyebrow">{en ? "How it works" : "Comment ça marche"}</p>
-          <h2 id="kh-steps-title" className="kh-title">{en ? <>From the profile to the <em className="kh-accent">booking</em>, in three steps.</> : <>De la fiche à la <em className="kh-accent">réservation</em>, en trois étapes.</>}</h2>
-        </Reveal>
-        <ol className="kh-cmm-pile" ref={pileRef}>
-          {steps.map(([Icon, title, text, tags], index) => (
-            <li className="kh-cmm-carte" style={{ "--i": index }} key={title}>
-              <span className="kh-cmm-num" aria-hidden="true">{index + 1}</span>
-              <div className="kh-cmm-body">
-                <span className="kh-cmm-icon"><Icon size={22} aria-hidden="true" /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <ul className="kh-cmm-tags">
-                  {tags.map((tag) => <li key={tag}>{tag}</li>)}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="kh-cmm-grid">
+          <Reveal className="kh-cmm-aside">
+            <p className="kh-eyebrow">{en ? "How it works" : "Comment ça marche"}</p>
+            <h2 id="kh-steps-title" className="kh-title">{en ? <>From the profile to the <em className="kh-accent">booking</em>, in three steps.</> : <>De la fiche à la <em className="kh-accent">réservation</em>, en trois étapes.</>}</h2>
+            <p className="kh-lead">{en ? "Everything happens in the same manager space, on the web or in the Android app." : "Tout se passe dans le même espace manager, sur le web ou dans l'app Android."}</p>
+            <button type="button" className="kh-btn kh-btn-gold" onClick={() => navigate("/register?role=manager")}>
+              {en ? "Create my manager space" : "Créer mon espace manager"} <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </Reveal>
+          <ol className="kh-cmm-pile" ref={pileRef}>
+            {steps.map(([Icon, title, text, tags], index) => (
+              <li className="kh-cmm-carte" style={{ "--i": index }} key={title}>
+                <span className="kh-cmm-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <div className="kh-cmm-body">
+                  <span className="kh-cmm-icon"><Icon size={22} aria-hidden="true" /></span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  <ul className="kh-cmm-tags">
+                    {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   )
