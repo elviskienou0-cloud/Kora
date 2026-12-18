@@ -39,6 +39,7 @@ html.dark .kh-page{
   background:#0e0c08 !important; /* écrase le gris #171717 imposé en !important par index.css */
 }
 .kh-page h1,.kh-page h2,.kh-page h3{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;letter-spacing:-.025em}
+.kh-page h3{font-weight:800}
 .kh-container{width:min(1200px,100% - 40px);margin-inline:auto}
 .kh-section{padding:clamp(56px,8vw,96px) 0}
 .kh-head{max-width:720px;margin-bottom:44px}
@@ -189,7 +190,7 @@ html.dark .kh-page{
 
 /* ---------- Tarifs ---------- */
 .kh-pricing{background:var(--kh-sand)}
-.kh-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start;padding-top:18px}
+.kh-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;padding-top:18px}
 .kh-plan-cell:has(.is-featured){margin-top:-18px}
 /* Cellule = animation d'apparition ; carte = inclinaison 3D et lumière, sans conflit de transform. */
 .kh-plan-cell{display:flex}
@@ -252,7 +253,6 @@ html.dark .kh-page{
 .kh-final-points li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:rgba(244,239,227,.85)}
 .kh-final-points svg{flex:none;color:var(--kh-gold)}
 .kh-client-card{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(28px,4vw,44px);border-radius:32px;border:1px solid var(--kh-line);background:var(--kh-card)}
-.kh-client-icon{display:grid;place-items:center;width:52px;height:52px;margin-bottom:22px;border-radius:16px;background:#17140f;color:var(--kh-gold)}
 .kh-client-card h3{margin:0;font-size:clamp(22px,2.4vw,28px)}
 .kh-client-card>p:not(.kh-eyebrow){margin:12px 0 26px;font-size:15.5px;line-height:1.6;color:var(--kh-muted)}
 .kh-client-card .kh-btn{margin-top:auto}

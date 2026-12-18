@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, Check, Search } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import Reveal from "./Reveal.jsx"
 
@@ -27,7 +27,6 @@ export default function HomeFinal() {
           </button>
         </Reveal>
         <Reveal className="kh-client-card" delay={0.1}>
-          <span className="kh-client-icon"><Search size={22} aria-hidden="true" /></span>
           <p className="kh-eyebrow">{en ? "For clients" : "Pour les clients"}</p>
           <h3>{en ? "Looking for a talent?" : "Vous cherchez un talent ?"}</h3>
           <p>{en ? "Browse published profiles, contact their manager and send a booking request, free of charge." : "Parcourez les profils publiés, contactez leur manager et envoyez une demande de réservation, gratuitement."}</p>
