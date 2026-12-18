@@ -142,13 +142,26 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   = ba7b6b618bdcb02cdb63daf679a30b0c ; storage `md5(string_agg(policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by policyname))`
   = ede7003007799812946335ab5df3be6e.
 
+- (18/12) Empreinte complète du schéma mon_coeur (TOUTES ses fonctions, ACL comprise) :
+  `select count(*), md5(string_agg(proname||md5(prosrc)||coalesce(proacl::text,''),',' order by proname)) from pg_proc where pronamespace='mon_coeur'::regnamespace`
+  → 17 / 95cf678edd12ccd6e3b708822e7cb881 (16 SECURITY DEFINER + 1 non definer). Si elle change, relire.
+- (18/12) Requête unique « état » qui donne d'un coup les 3 empreintes, mon_coeur, buckets, schémas, admin_mfa_required,
+  admins avec MFA, présence de audit_rls_probe et liens portfolio suspects : la réutiliser telle quelle (voir contrôle du 18/12,
+  ~1 s). Liens portfolio suspects = `url !~* '^https?://' and not (storage_path is not null and url = storage_path)` → 0.
+- (18/12) Erreurs HTTP Supabase : filtrer `log_attributes['response.status_code'] not in ('200','201','204','206','304')`
+  marche (renvoie le 101 du websocket Realtime, bénin) ; plus lisible que la requête groupée complète.
+- (18/12) Commits « Landing » (#169, #170 : src/components/home, kora-home.css) = visuel seul, sans donnée de la base ni
+  sink de navigation : un `git diff --stat` + grep des sinks sur le diff suffit, pas de relecture approfondie.
+- Sinks de navigation sur main : `grep -rn "dangerouslySetInnerHTML\|window.open(\|location.assign\|location.href *=" src | wc -l`
+  = 10 le 18/12 (référence : si le nombre monte, relire les nouveaux).
+
 ## Points à surveiller
 
-- (17/12) Rien n'a bougé depuis le 13/12 : main inchangée (dernier commit #167, déploiement READY), dernière migration en
-  base 20261210003710, empreintes fonctions/politiques identiques. En attente : #136, #139, #168 (PR) et #160 (migration
-  NON appliquée). Sur main, `openExternal` de l'app (src/app/lib/links.js) n'est toujours PAS filtré : le correctif est
-  dans #139 ; aujourd'hui 0 lien hors http(s) en base. MFA admin non imposé (0 facteur), Leaked password protection
-  désactivée, signalement du 05/12 ouvert (11,8 j). Contrôles des 15 et 16/12 absents du carnet : vérifier les exécutions.
+- (18/12) Main a bougé le 17/12 au soir (#169, #170 : landing seulement, déployée READY, 0 erreur Vercel) ; base, migrations
+  (dernière 20261210003710), empreintes fonctions/politiques/storage et Edge Functions inchangées. En attente : #136
+  (unstable = prévisualisation), #139 et #168 (clean), #160 (migration NON appliquée). `openExternal` de l'app toujours non
+  filtré sur main (correctif dans #139) ; 0 lien hors http(s) en base. MFA admin non imposé (1 admin, 0 facteur), Leaked
+  password protection désactivée, signalement du 05/12 ouvert (12,8 j). PR #171 (landing, non audit) ouverte.
 
 - PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
   `portfolio_items_url_safe` + `safeExternalUrl` et fermeture du listing de profile-media/avatars. Plus urgente depuis
@@ -214,6 +227,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-13 | (a) RLS requests/projects/reviews par rôle (client, manager FREE/PRO, anon) + (f) changements du 13/12 (#164 create-payment, #167 réglage preuve) |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
 | 2026-12-17 | (e) front de l'app mobile : sinks de navigation, src/href, garde admin, bundle mobile sans /lesid-01, secrets |
+| 2026-12-18 | mode léger + revue rapide du front landing (#169, #170) et bundle mobile |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
@@ -262,6 +276,9 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   que `git log origin/main` et `list_migrations` n'ont pas bougé, et réserver le domaine approfondi aux jours de changement.
 - (17/12) Les contrôles des 15 et 16/12 n'apparaissent pas dans le carnet : vérifier qu'ils ont tourné, ou que le push
   sur audit/carnet n'a pas échoué.
+- (18/12) Préciser le mode léger : un main qui ne bouge QUE sur des fichiers visuels (src/components/home, *.css) devrait
+  compter comme « inchangé ». Ajouter à la tâche la requête « état » unique (empreintes + MFA + buckets + probe) pour
+  remplacer 5 requêtes. `audit_rls_probe()` toujours absente : sans elle, #136 (skills) reste non prouvée depuis 12 jours.
 
 ## Historique des contrôles
 
@@ -276,3 +293,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-13 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; RLS requests/projects/reviews saines par rôle ; npm audit 0 ; réglage « preuve de paiement » (#167) seulement côté interface (FAIBLE, corrigé) | #168 |
 | 2026-12-14 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; schéma mon_coeur et fermeture des inscriptions sains ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-17 | Prod saine (0 erreur Vercel, 2 × 409 Supabase bénins) ; app mobile relue (sinks de navigation, garde admin), rien de neuf ; npm audit 0 ; #136/#139/#160/#168 toujours en attente | aucune |
+| 2026-12-18 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main = landing seulement (#169/#170), empreintes inchangées, npm audit 0, bundle mobile sans /lesid-01 ; #136/#139/#160/#168 toujours en attente | aucune |
