@@ -104,7 +104,7 @@ export default function AdminPlans({ canEdit = false }) {
       </CardHeader>
       <CardContent className="space-y-6">
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {!canEdit && <p className="text-sm text-muted-foreground">Lecture seule : seul le Super Admin peut modifier les formules.</p>}
+        {!canEdit && <p className="text-sm text-muted-foreground">Lecture seule : seul le CEO peut modifier les formules.</p>}
         {loading ? (
           <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
         ) : drafts.length === 0 ? (

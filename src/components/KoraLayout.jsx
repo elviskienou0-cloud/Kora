@@ -455,7 +455,7 @@ function getRoleLabels(t) {
       badge: "bg-red-500",
     },
     superadmin: {
-      label: "SuperAdmin / CEO",
+      label: "CEO",
       badge: "bg-gold",
     },
   }
@@ -665,7 +665,7 @@ export default function KoraLayout() {
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
-                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "superadmin" ? "SUPERADMIN" : "Talent · Opportunité · Réussite"}</span>
+                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "superadmin" ? "CEO" : "Talent · Opportunité · Réussite"}</span>
               </span>
             </>
           ) : (
@@ -793,7 +793,7 @@ export default function KoraLayout() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-white">KORA Admin</span>
-                <span className="mt-0.5 block truncate text-[10px] text-white/65">Super administrateur</span>
+                <span className="mt-0.5 block truncate text-[10px] text-white/65">CEO</span>
               </span>
               <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-[#111]" aria-label="En ligne" />
               <ChevronDown className={cn("h-4 w-4 shrink-0 text-white/60 transition-transform", menuOpen && "rotate-180")} />
@@ -1004,7 +1004,7 @@ export default function KoraLayout() {
                 <div className="relative">
                   <button type="button" onClick={() => setAdminTopbarMenuOpen((open) => !open)} aria-expanded={adminTopbarMenuOpen} className="kora-admin-account-trigger">
                     <span className="kora-admin-avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</span>
-                    <span>{role === "superadmin" ? "SuperAdmin" : "Admin"}</span>
+                    <span>{role === "superadmin" ? "CEO" : "Admin"}</span>
                     <ChevronDown className="h-4 w-4" />
                   </button>
                   {adminTopbarMenuOpen && (

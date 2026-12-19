@@ -513,7 +513,7 @@ export default function AdminAdministrators() {
                     }
                   >
                     {admin.access_level === "super_admin"
-                      ? "Super Admin"
+                      ? "CEO"
                       : "Associé"}
                   </Badge>
                 </div>
@@ -549,7 +549,7 @@ export default function AdminAdministrators() {
                   }
                 >
                   {draft.access_level === "super_admin"
-                    ? "Super Admin"
+                    ? "CEO"
                     : "Admin associé"}
                 </Badge>
               </CardTitle>
@@ -560,7 +560,7 @@ export default function AdminAdministrators() {
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                   <div className="flex items-center gap-2 font-semibold">
                     <ShieldCheck className="h-4 w-4" />
-                    Super Admin
+                    CEO
                   </div>
                   <p className="mt-2 text-muted-foreground">
                     Ce compte possède tous les droits CEO. Il n'est pas

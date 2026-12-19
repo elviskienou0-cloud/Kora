@@ -100,7 +100,7 @@ export default function AdminAssociateDashboard() {
     )
   }
 
-  const level = access?.access_level === "super_admin" ? "Super Admin" : "Admin associé"
+  const level = access?.access_level === "super_admin" ? "CEO" : "Admin associé"
 
   return (
     <div className="space-y-6">
@@ -210,7 +210,7 @@ export default function AdminAssociateDashboard() {
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Bell className="h-4 w-4" />
-        Les permissions sont définies par le Super Admin et ne peuvent pas être modifiées depuis cet espace.
+        Les permissions sont définies par le CEO et ne peuvent pas être modifiées depuis cet espace.
       </div>
     </div>
   )

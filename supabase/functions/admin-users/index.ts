@@ -411,7 +411,7 @@ Deno.serve(async (req) => {
       if (accessLevel === "super_admin") {
         return jsonResponse({
             error:
-              "La création d'un Super Admin doit rester une action CEO protégée.",
+              "La création d'un compte CEO doit rester une action protégée.",
           },
           403, req)
       }
@@ -443,7 +443,7 @@ Deno.serve(async (req) => {
       if (callerRole !== "superadmin") {
         return jsonResponse({
             error:
-              "Seul le Super Admin peut inviter un administrateur.",
+              "Seul le CEO peut inviter un administrateur.",
           },
           403, req)
       }
@@ -650,7 +650,7 @@ Deno.serve(async (req) => {
     if (targetIsSuperAdmin) {
       return jsonResponse({
           error:
-            "Un Super Admin/CEO ne peut pas être supprimé depuis cette interface.",
+            "Le compte CEO ne peut pas être supprimé depuis cette interface.",
         },
         403, req)
     }
@@ -662,7 +662,7 @@ Deno.serve(async (req) => {
     ) {
       return jsonResponse({
           error:
-            "Seul le Super Admin (CEO) peut supprimer un autre administrateur.",
+            "Seul le CEO peut supprimer un autre administrateur.",
         },
         403, req)
     }
