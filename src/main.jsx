@@ -14,8 +14,14 @@ import "./index.css"
 import "./styles/workspace-theme.css"
 import "./styles/nuit-doree.css"
 import "./styles/kora-mobile.css"
+import "./styles/kora-landing.css"
+import { removeLandingPrerender } from "@/lib/landingPrerender.js"
+import { isAppMode } from "@/app/appMode"
 
 showConsoleSecurityWarning()
+
+// La copie statique de la landing ne sert que sur « / » dans le navigateur.
+if (window.location.pathname !== "/" || isAppMode()) removeLandingPrerender()
 
 ReactDOM.createRoot(
   document.getElementById("root")

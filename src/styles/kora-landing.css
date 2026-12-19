@@ -1,0 +1,132 @@
+/* KORA — landing manager (décembre 2026).
+   Mobile d'abord, aucune animation ni image lourde : la page doit rester
+   utilisable en 3G sur un Android d'entrée de gamme. Préfixe kl-.
+   Couleurs fixes noir et or, identiques en mode clair et sombre. */
+
+.kl-page{
+  --kl-black:#0b0a08; --kl-black-2:#16130d; --kl-line-d:#2c261b;
+  --kl-ivory:#f8f3e8; --kl-line-l:#e6dcc6;
+  --kl-text-d:#f4efe3; --kl-muted-d:#bdb3a0;
+  --kl-text-l:#17140f; --kl-muted-l:#5c5446;
+  --kl-gold:#d4a650; --kl-gold-dark:#7a520a;
+  background:var(--kl-black); color:var(--kl-text-d);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.6;
+}
+.kl-page h1,.kl-page h2,.kl-page h3{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
+.kl-page a{color:inherit}
+.kl-page :focus-visible{outline:3px solid var(--kl-gold);outline-offset:3px;border-radius:6px}
+.kl-wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.kl-narrow{max-width:760px}
+
+/* En-tête */
+.kl-header{position:sticky;top:0;z-index:40;background:rgba(11,10,8,.96);border-bottom:1px solid var(--kl-line-d)}
+.kl-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.kl-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:17px;text-decoration:none}
+.kl-header-nav{display:flex;align-items:center;gap:8px}
+.kl-lang{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:40px;padding:0 10px;border:1px solid var(--kl-line-d);border-radius:10px;background:transparent;color:var(--kl-text-d);font-size:13px;font-weight:700}
+.kl-header-link{display:none;min-height:44px;align-items:center;padding:0 10px;font-weight:700;text-decoration:none}
+.kl-header-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--kl-gold);color:#17140f !important;font-weight:800;font-size:14px;text-decoration:none}
+
+/* Bouton principal (le même partout) */
+.kl-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:28px;padding:0 24px;border-radius:999px;background:var(--kl-gold);color:#17140f !important;font-weight:800;font-size:16.5px;text-decoration:none;box-shadow:0 10px 28px -12px rgba(212,166,80,.8)}
+.kl-cta:hover{background:#e2b862}
+.kl-cta-note{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--kl-muted-d)}
+
+/* Haut de page */
+.kl-hero{padding:40px 0 56px;background:radial-gradient(120% 70% at 85% 0%,#2a2010 0%,var(--kl-black) 60%)}
+.kl-hero-grid{display:grid;gap:40px}
+.kl-kicker{display:inline-block;margin:0 0 16px;padding:6px 12px;border:1px solid rgba(212,166,80,.4);border-radius:999px;font-size:13px;font-weight:700;color:var(--kl-gold)}
+.kl-hero h1{font-size:clamp(32px,8.5vw,58px);line-height:1.06}
+.kl-lead{margin:16px 0 0;font-size:17px;color:var(--kl-muted-d);max-width:38em}
+
+/* Emplacement de capture à fournir */
+.kl-shot{display:grid;place-content:center;justify-items:center;gap:10px;width:min(280px,80vw);aspect-ratio:9/17;margin:0 auto;padding:20px;border:2px dashed rgba(212,166,80,.55);border-radius:32px;background:var(--kl-black-2);text-align:center}
+.kl-shot-tag{padding:4px 10px;border-radius:6px;background:var(--kl-gold);color:#17140f;font-size:12px;font-weight:800;letter-spacing:.04em}
+.kl-shot figcaption{font-size:14px;line-height:1.5;color:var(--kl-muted-d)}
+
+/* Sections */
+.kl-section{padding:56px 0}
+.kl-section h2,.kl-final h2{font-size:clamp(26px,6.4vw,40px);line-height:1.12}
+.kl-light{background:var(--kl-ivory);color:var(--kl-text-l)}
+.kl-light .kl-lead,.kl-light .kl-cta-note{color:var(--kl-muted-l)}
+.kl-split{display:grid;gap:36px;align-items:center}
+
+/* Aujourd'hui / avec KORA */
+.kl-compare{margin-top:28px;border-top:1px solid var(--kl-line-l)}
+.kl-compare-head{display:none}
+.kl-compare-row{display:grid;gap:8px;padding:18px 0;border-bottom:1px solid var(--kl-line-l)}
+.kl-compare-row p{margin:0}
+.kl-before{font-size:15px;color:var(--kl-muted-l);text-decoration:line-through;text-decoration-color:rgba(92,84,70,.45)}
+.kl-after{display:flex;gap:10px;font-weight:700}
+.kl-after svg,.kl-points svg,.kl-money svg{flex:none;margin-top:3px;color:var(--kl-gold-dark)}
+.kl-section:not(.kl-light) .kl-points svg,.kl-section:not(.kl-light) .kl-money svg{color:var(--kl-gold)}
+
+/* Listes à coches */
+.kl-points,.kl-money{display:grid;gap:12px;margin:24px 0 0;padding:0;list-style:none}
+.kl-points li,.kl-money li{display:flex;gap:10px;font-weight:600}
+
+/* Étapes */
+.kl-steps{display:grid;gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.kl-steps li{display:flex;gap:16px;align-items:flex-start;padding:18px;border:1px solid var(--kl-line-l);border-radius:20px;background:#fff}
+.kl-step-num{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--kl-black);color:var(--kl-gold);font-weight:800}
+.kl-steps h3{font-size:18px}
+.kl-steps p{margin:4px 0 0;color:var(--kl-muted-l)}
+.kl-categories{margin:20px 0 0;font-size:15px;font-weight:600;color:var(--kl-muted-l)}
+
+/* Formules */
+.kl-plans{display:grid;gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.kl-plan{padding:22px;border:1px solid var(--kl-line-d);border-radius:22px;background:var(--kl-black-2)}
+.kl-plan.is-pro{border-color:var(--kl-gold)}
+.kl-plan h3{font-size:20px}
+.kl-price{margin:8px 0 0;font-weight:700;color:var(--kl-muted-d)}
+.kl-price strong{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:32px;color:var(--kl-text-d)}
+.kl-plan-limit{margin:4px 0 0;font-weight:800;color:var(--kl-gold)}
+.kl-plan ul{display:grid;gap:6px;margin:14px 0 0;padding:0 0 0 18px;font-size:15px;color:var(--kl-muted-d)}
+
+/* FAQ */
+.kl-faq{display:grid;gap:10px;margin-top:24px}
+.kl-faq details{border:1px solid var(--kl-line-l);border-radius:16px;background:#fff}
+.kl-faq summary{min-height:48px;padding:14px 18px;font-weight:800;cursor:pointer}
+.kl-faq details[open] summary{color:var(--kl-gold-dark)}
+.kl-faq p{margin:0;padding:0 18px 16px;color:var(--kl-muted-l)}
+.kl-contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:24px 0 0;font-weight:700}
+.kl-contact a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--kl-gold-dark);text-decoration:none}
+
+/* Dernier appel */
+.kl-final{padding:64px 0;text-align:center;background:radial-gradient(90% 80% at 50% 100%,#2a2010 0%,var(--kl-black) 65%)}
+.kl-final .kl-cta{max-width:420px}
+
+/* Pied de page */
+.kl-footer{padding:32px 0 96px;border-top:1px solid var(--kl-line-d);font-size:14px;color:var(--kl-muted-d)}
+.kl-footer-grid{display:grid;gap:14px}
+.kl-footer p{margin:0}
+.kl-footer-brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--kl-text-d)}
+.kl-footer a{display:inline-flex;align-items:center;min-height:40px}
+.kl-footer-links{display:flex;flex-wrap:wrap;gap:0 16px}
+
+/* Bouton fixe en bas sur téléphone, après le haut de page */
+.kl-sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;transform:translateY(140%);transition:transform .25s ease}
+.kl-sticky.is-visible{transform:none}
+.kl-sticky .kl-cta{margin:0;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+
+/* Tablette et ordinateur */
+@media (min-width:640px){
+  .kl-header-link{display:inline-flex}
+  .kl-cta{width:auto}
+  .kl-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:960px){
+  .kl-hero{padding:72px 0 88px}
+  .kl-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center;gap:56px}
+  .kl-section{padding:88px 0}
+  .kl-split{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px}
+  .kl-compare-head{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:14px 0;border-bottom:1px solid var(--kl-line-l);font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--kl-muted-l)}
+  .kl-compare-row{grid-template-columns:1fr 1fr;gap:32px}
+  .kl-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kl-steps li{flex-direction:column}
+  .kl-footer{padding-bottom:32px}
+  .kl-footer-grid{grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+  .kl-sticky{display:none}
+}
+@media (prefers-reduced-motion:reduce){.kl-sticky{transition:none}}

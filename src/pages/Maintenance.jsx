@@ -1,4 +1,6 @@
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
+import { removeLandingPrerender } from "@/lib/landingPrerender.js"
 
 const maintenanceStyles = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -33,6 +35,8 @@ const maintenanceStyles = `
 `
 
 export default function MaintenancePage() {
+  useEffect(() => { removeLandingPrerender() }, [])
+
   return (
     <div className="kora-maintenance-page">
       <style>{maintenanceStyles}</style>
