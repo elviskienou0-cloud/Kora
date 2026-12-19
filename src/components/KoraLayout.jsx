@@ -48,6 +48,7 @@ import AnnouncementTicker from "@/components/AnnouncementTicker.jsx"
 import ThemeToggle from "@/components/ThemeToggle.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 import "@/styles/superadmin-glass.css"
+import "@/styles/dan-shell.css"
 
 function getTabItems(role, language, managerPlanAccess) {
   const en = language === "en"
@@ -660,7 +661,13 @@ export default function KoraLayout() {
     <aside className="kora-workspace-sidebar-content flex flex-col h-full">
       <div className="p-5 border-b border-sidebar-border">
         <Link to={homeHref} className="flex items-center gap-2.5 group">
-          {role === "admin" || role === "dan" ? (
+          {role === "dan" ? (
+            <span className="kora-dan-brand">
+              <img src={koraLogo} alt="" />
+              <span className="kora-dan-word">KORA</span>
+              <span className="kora-dan-chip">DAN</span>
+            </span>
+          ) : role === "admin" ? (
             <>
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
@@ -774,6 +781,12 @@ export default function KoraLayout() {
       )}
 
       <div className="p-3 border-t border-sidebar-border">
+        {role === "dan" && (
+          <div className="kora-dan-tools">
+            <ThemeToggle />
+            <LanguageSwitcher compact />
+          </div>
+        )}
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -792,7 +805,7 @@ export default function KoraLayout() {
                 <Crown className="h-6 w-6" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold text-white">KORA Admin</span>
+                <span className="block truncate text-xs font-semibold text-white">{role === "dan" ? user?.name || "KORA" : "KORA Admin"}</span>
                 <span className="mt-0.5 block truncate text-[10px] text-white/65">DAN</span>
               </span>
               <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-[#111]" aria-label="En ligne" />
@@ -915,8 +928,9 @@ export default function KoraLayout() {
   // ==========================================================
 
   return (
-    <div className={cn("kora-workspace min-h-screen flex", role === "dan" ? "kora-superadmin-glass" : "bg-background")}
-      data-kora-role={role || "client"}>
+    <div className={cn("kora-workspace min-h-screen flex", role === "dan" ? "kora-superadmin-glass kora-dan" : "bg-background")}
+      data-kora-role={role || "client"}
+      data-kora-page={role === "dan" && location.pathname === "/lesid-01/ceo" ? "dan-home" : undefined}>
       {!isMobile && (
         <div className="kora-workspace-sidebar w-64 shrink-0 h-screen sticky top-0 text-sidebar-foreground">
           {renderSidebarContent()}
