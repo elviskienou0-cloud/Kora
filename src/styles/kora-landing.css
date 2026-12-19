@@ -107,7 +107,7 @@
 /* Bouton fixe en bas sur téléphone, après le haut de page */
 .kl-sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;transform:translateY(140%);transition:transform .25s ease}
 .kl-sticky.is-visible{transform:none}
-.kl-sticky .kl-cta{margin:0;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.kl-sticky .kl-cta{width:100%;margin:0;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 
 /* Tablette et ordinateur */
 @media (min-width:640px){

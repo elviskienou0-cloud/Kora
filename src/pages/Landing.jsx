@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import { supabase } from "@/lib/supabase"
@@ -55,7 +55,9 @@ export default function Landing() {
   const en = language === "en"
   const [plans, setPlans] = useState([])
 
-  useEffect(() => {
+  // Avant les effets des enfants : le bouton fixe doit observer la vraie page,
+  // pas la copie pré-rendue qui va disparaître.
+  useLayoutEffect(() => {
     removeLandingPrerender()
   }, [])
 
