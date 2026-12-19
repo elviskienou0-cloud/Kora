@@ -7,6 +7,7 @@ import { BarChart3, ShieldCheck, Users, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useTx } from "../../tx"
 import { Empty, ErrorBlock, Field, Loading, Screen, Switch, TopBar } from "../../ui"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 
 const EMPTY = { can_manage_team: false, members: [], outgoing_invitations: [], incoming_invitations: [], workspaces: [] }
 
@@ -68,7 +69,7 @@ export default function Team() {
         )}
 
         {!c.can_manage_team ? (
-          <Empty icon={Users} title={tx("Travailler en équipe", "Work as a team")} text={tx("La formule Business permet d'inviter des collaborateurs.", "The Business plan lets you invite collaborators.")} action={<Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
+          <Empty icon={Users} title={tx("Travailler en équipe", "Work as a team")} text={PLAY_STORE_BUILD ? tx("Non inclus dans ta formule actuelle.", "Not included in your current plan.") : tx("La formule Business permet d'inviter des collaborateurs.", "The Business plan lets you invite collaborators.")} action={PLAY_STORE_BUILD ? null : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
         ) : (
           <>
             <div className="ka-card ka-stack" style={{ gap: 12 }}>

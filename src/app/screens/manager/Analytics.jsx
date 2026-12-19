@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase"
 import { saveExcel, savePdf } from "@/pages/manager/BusinessAnalytics.jsx"
 import { useTx } from "../../tx"
 import { Empty, Loading, Screen, TopBar } from "../../ui"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 
 export default function Analytics() {
   const { tx, language } = useTx()
@@ -32,7 +33,7 @@ export default function Analytics() {
     return (
       <Screen>
         <TopBar title={tx("Statistiques", "Statistics")} />
-        <Empty icon={BarChart3} title={tx("Statistiques avancées", "Advanced statistics")} text={tx("Disponibles avec la formule Business.", "Available on the Business plan.")} action={<Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
+        <Empty icon={BarChart3} title={tx("Statistiques avancées", "Advanced statistics")} text={PLAY_STORE_BUILD ? tx("Non incluses dans ta formule actuelle.", "Not included in your current plan.") : tx("Disponibles avec la formule Business.", "Available on the Business plan.")} action={PLAY_STORE_BUILD ? null : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
       </Screen>
     )
   }

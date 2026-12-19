@@ -11,6 +11,7 @@ import { useBadges, useMySubscription, useMyTalents, useProfilesByIds, useTalent
 import { subscriptionState } from "../../lib/managerTalents"
 import { isPendingStatus, useRequestDecision } from "./decision"
 import { RequestCard } from "./Requests"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 
 export function SubscriptionCard({ subscription, talentCount, compact = false, linked = true }) {
   const { tx, language } = useTx()
@@ -29,7 +30,7 @@ export function SubscriptionCard({ subscription, talentCount, compact = false, l
         {!compact && sub.end && <span className="ka-small">{sub.expired ? tx("Depuis le", "Since") : tx("Jusqu'au", "Until")} {formatDay(sub.end, language)}</span>}
         {!sub.expired && sub.daysLeft != null && <div className="ka-progress" style={{ marginTop: 6 }}><span style={{ width: `${pct}%` }} /></div>}
       </span>
-      {linked && <span className="ka-btn sm" style={{ height: 40 }}>{sub.expired || (sub.daysLeft != null && sub.daysLeft <= 7) ? tx("Renouveler", "Renew") : tx("Gérer", "Manage")}</span>}
+      {linked && <span className="ka-btn sm" style={{ height: 40 }}>{PLAY_STORE_BUILD ? tx("Détails", "Details") : sub.expired || (sub.daysLeft != null && sub.daysLeft <= 7) ? tx("Renouveler", "Renew") : tx("Gérer", "Manage")}</span>}
     </Wrap>
   )
 }
