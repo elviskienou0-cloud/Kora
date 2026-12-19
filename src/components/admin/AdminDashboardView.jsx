@@ -6,7 +6,7 @@ import { useAdminSiteAnalyticsQuery } from "@/hooks/queries/useAdminSiteAnalytic
 const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
 const money = (value) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " FCFA"
 const dateLabel = (value) => value ? new Date(value).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"
-const roleLabel = (role) => ({ client: "Client", manager: "Manager", admin: "Administrateur", superadmin: "DAN", super_admin: "DAN" }[role] || role || "—")
+const roleLabel = (role) => ({ client: "Client", manager: "Manager", admin: "Administrateur", dan: "DAN" }[role] || role || "—")
 const statusLabel = (status) => ({ pending: "En attente", accepted: "Acceptée", approved: "Approuvé", active: "Actif", in_progress: "En cours", completed: "Terminé", paid: "Payé", failed: "Échoué", cancelled: "Annulé", rejected: "Refusé" }[status] || status || "—")
 const periods = [{value:"today",label:"24 h"},{value:"7d",label:"7 jours"},{value:"30d",label:"30 jours"},{value:"90d",label:"90 jours"},{value:"12m",label:"12 mois"}]
 const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,10)

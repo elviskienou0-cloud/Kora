@@ -125,13 +125,7 @@ function normalizeAdminRole(role: unknown) {
   const value =
     typeof role === "string" ? role.trim().toLowerCase() : ""
 
-  if (
-    value === "superadmin" ||
-    value === "super_admin" ||
-    value === "super-admin"
-  ) {
-    return "superadmin"
-  }
+  if (value === "dan") return "dan"
 
   if (value === "admin") return "admin"
 
@@ -284,7 +278,7 @@ Deno.serve(async (req) => {
 
     if (
       !callerProfile ||
-      !["admin", "superadmin"].includes(
+      !["admin", "dan"].includes(
         callerRole,
       )
     ) {
@@ -363,8 +357,8 @@ Deno.serve(async (req) => {
           : ""
 
       const accessLevel =
-        payload.access_level === "super_admin"
-          ? "super_admin"
+        payload.access_level === "dan"
+          ? "dan"
           : "associate"
 
       const permissions =
@@ -408,7 +402,7 @@ Deno.serve(async (req) => {
           400, req)
       }
 
-      if (accessLevel === "super_admin") {
+      if (accessLevel === "dan") {
         return jsonResponse({
             error:
               "La création d'un compte DAN doit rester une action protégée.",
@@ -440,7 +434,7 @@ Deno.serve(async (req) => {
           400, req)
       }
 
-      if (callerRole !== "superadmin") {
+      if (callerRole !== "dan") {
         return jsonResponse({
             error:
               "Seul le DAN peut inviter un administrateur.",
@@ -638,13 +632,13 @@ Deno.serve(async (req) => {
     )
 
     const isSuperAdmin =
-      callerRole === "superadmin"
+      callerRole === "dan"
 
     const targetIsAdmin =
       targetRole === "admin"
 
     const targetIsSuperAdmin =
-      targetRole === "superadmin"
+      targetRole === "dan"
 
     // Protection absolue du DAN
     if (targetIsSuperAdmin) {

@@ -185,8 +185,8 @@ export default function AdminPanel() {
       case "settings":
         return (
           <div className="space-y-6">
-            <AdminPlans canEdit={adminAccess?.access_level === "super_admin"} />
-            <AdminSettings canEdit={adminAccess?.access_level === "super_admin"} />
+            <AdminPlans canEdit={adminAccess?.access_level === "dan"} />
+            <AdminSettings canEdit={adminAccess?.access_level === "dan"} />
           </div>
         )
       case "administrators":

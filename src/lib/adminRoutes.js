@@ -14,5 +14,5 @@ export const ADMIN_HOME = MOBILE_BUILD ? "/home" : "/lesid-01"
 export const SUPERADMIN_HOME = MOBILE_BUILD ? "/home" : "/lesid-01/ceo"
 
 export function adminHomeFor(role) {
-  return role === "superadmin" ? SUPERADMIN_HOME : ADMIN_HOME
+  return role === "dan" ? SUPERADMIN_HOME : ADMIN_HOME
 }

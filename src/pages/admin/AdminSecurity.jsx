@@ -21,7 +21,7 @@ function deviceFromAgent(ua = "") {
 // Historique des connexions admin (journal alimenté par la base).
 export default function AdminSecurity() {
   const { user } = useAuth()
-  const isSuperAdmin = String(user?.role || "").toLowerCase() === "superadmin"
+  const isSuperAdmin = String(user?.role || "").toLowerCase() === "dan"
   const [events, setEvents] = useState([])
 
   useEffect(() => {

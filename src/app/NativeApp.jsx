@@ -86,7 +86,7 @@ function RequireAuth() {
     setReturnTo(`${location.pathname}${location.search}`)
     return <Navigate to="/" replace />
   }
-  if (["admin", "superadmin"].includes(user.role)) return <AdminNotice />
+  if (["admin", "dan"].includes(user.role)) return <AdminNotice />
   return <Outlet />
 }
 

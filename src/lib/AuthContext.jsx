@@ -47,7 +47,7 @@ const ALL_ROLES = [
   "client",
   "manager",
   "admin",
-  "superadmin",
+  "dan",
 ]
 
 function isValidRole(role) {

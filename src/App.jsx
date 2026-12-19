@@ -505,7 +505,7 @@ export default function App() {
           {!MOBILE_BUILD && (
           <Route
             element={
-              <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
+              <RoleGuard allowedRoles={["admin", "dan"]} hideWhenDenied>
                 <KoraLayout />
               </RoleGuard>
             }
@@ -517,7 +517,7 @@ export default function App() {
             <Route
               path="/lesid-01"
               element={
-                <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
+                <RoleGuard allowedRoles={["admin", "dan"]} hideWhenDenied>
                   <AdminPanel />
                 </RoleGuard>
               }
@@ -531,7 +531,7 @@ export default function App() {
             <Route
               path="/lesid-01/ceo"
               element={
-                <RoleGuard allowedRoles={["superadmin"]} hideWhenDenied>
+                <RoleGuard allowedRoles={["dan"]} hideWhenDenied>
                   <SuperAdminPanel />
                 </RoleGuard>
               }
@@ -540,7 +540,7 @@ export default function App() {
             <Route
               path="/lesid-01/securite"
               element={
-                <RoleGuard allowedRoles={["admin", "superadmin"]} hideWhenDenied>
+                <RoleGuard allowedRoles={["admin", "dan"]} hideWhenDenied>
                   <AdminSecurity />
                 </RoleGuard>
               }

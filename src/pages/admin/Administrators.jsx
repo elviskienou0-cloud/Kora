@@ -187,7 +187,7 @@ export default function AdminAdministrators() {
   }
 
   const save = async () => {
-    if (!selected || !draft || selected.access_level === "super_admin") return
+    if (!selected || !draft || selected.access_level === "dan") return
 
     setSaving(true)
     setMessage("")
@@ -507,12 +507,12 @@ export default function AdminAdministrators() {
 
                   <Badge
                     variant={
-                      admin.access_level === "super_admin"
+                      admin.access_level === "dan"
                         ? "default"
                         : "outline"
                     }
                   >
-                    {admin.access_level === "super_admin"
+                    {admin.access_level === "dan"
                       ? "DAN"
                       : "Associé"}
                   </Badge>
@@ -543,12 +543,12 @@ export default function AdminAdministrators() {
 
                 <Badge
                   variant={
-                    draft.access_level === "super_admin"
+                    draft.access_level === "dan"
                       ? "default"
                       : "outline"
                   }
                 >
-                  {draft.access_level === "super_admin"
+                  {draft.access_level === "dan"
                     ? "DAN"
                     : "Admin associé"}
                 </Badge>
@@ -556,7 +556,7 @@ export default function AdminAdministrators() {
             </CardHeader>
 
             <CardContent className="space-y-6">
-              {selected.access_level === "super_admin" ? (
+              {selected.access_level === "dan" ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                   <div className="flex items-center gap-2 font-semibold">
                     <ShieldCheck className="h-4 w-4" />

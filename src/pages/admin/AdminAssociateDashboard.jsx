@@ -100,7 +100,7 @@ export default function AdminAssociateDashboard() {
     )
   }
 
-  const level = access?.access_level === "super_admin" ? "DAN" : "Admin associé"
+  const level = access?.access_level === "dan" ? "DAN" : "Admin associé"
 
   return (
     <div className="space-y-6">
