@@ -525,7 +525,7 @@ export default function App() {
 
 
             {/* =====================
-                SUPERADMIN / CEO
+                DAN
             ====================== */}
 
             <Route

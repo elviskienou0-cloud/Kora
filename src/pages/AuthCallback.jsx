@@ -50,7 +50,7 @@ export default function AuthCallback() {
 
         if (data?.expired) {
           throw new Error(
-            "Cette invitation administrateur a expiré. Contactez le CEO de KORA."
+            "Cette invitation administrateur a expiré. Contactez le DAN de KORA."
           )
         }
 

@@ -100,7 +100,7 @@ export default function AdminAssociateDashboard() {
     )
   }
 
-  const level = access?.access_level === "super_admin" ? "CEO" : "Admin associé"
+  const level = access?.access_level === "super_admin" ? "DAN" : "Admin associé"
 
   return (
     <div className="space-y-6">
@@ -110,7 +110,7 @@ export default function AdminAssociateDashboard() {
             <p className="text-xs uppercase tracking-[0.18em] text-gold font-semibold">Administration KORA</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight">Espace {level}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Cet espace est séparé du tableau de bord CEO. Les modules affichés correspondent aux permissions accordées à votre compte.
+              Cet espace est séparé du tableau de bord DAN. Les modules affichés correspondent aux permissions accordées à votre compte.
             </p>
           </div>
           <Badge variant="outline" className="w-fit gap-2">
@@ -210,7 +210,7 @@ export default function AdminAssociateDashboard() {
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Bell className="h-4 w-4" />
-        Les permissions sont définies par le CEO et ne peuvent pas être modifiées depuis cet espace.
+        Les permissions sont définies par le DAN et ne peuvent pas être modifiées depuis cet espace.
       </div>
     </div>
   )

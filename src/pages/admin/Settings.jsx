@@ -133,7 +133,7 @@ export default function AdminSettings({ canEdit = false }) {
               </CardDescription>
               {!canEdit && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Mode lecture seule. Seul le CEO peut modifier ces paramètres.
+                  Mode lecture seule. Seul le DAN peut modifier ces paramètres.
                 </p>
               )}
             </div>

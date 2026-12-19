@@ -32,7 +32,7 @@ function formatMoney(value, currency = "XOF") {
 }
 
 // Les fonctionnalités affichées viennent de la table `plans` (source unique,
-// éditable par le CEO), jamais d'une liste écrite dans le code.
+// éditable par le DAN), jamais d'une liste écrite dans le code.
 function getPlanHighlights(plan) {
   return Array.isArray(plan?.features)
     ? plan.features.filter((feature) => typeof feature === "string" && feature.trim())

@@ -1,4 +1,4 @@
--- Renommage visible : « Super Admin » devient « CEO » dans les messages
+-- Renommage visible : « Super Admin » devient « DAN » dans les messages
 -- renvoyés par la base. Seuls les textes des messages changent : rôles,
 -- fonctions, permissions et politiques RLS restent identiques (demande du 19/12/2026).
 
@@ -32,13 +32,13 @@ begin
     raise exception 'Utilisateur introuvable.';
   end if;
 
-  -- Protection absolue du Super Admin / CEO
+  -- Protection absolue du compte DAN
   if v_role in (
     'superadmin',
     'super_admin',
     'super-admin'
   ) then
-    raise exception 'Le compte CEO ne peut pas être supprimé.';
+    raise exception 'Le compte DAN ne peut pas être supprimé.';
   end if;
 
   -- Seul RESTRICT identifié lors de notre audit
@@ -98,7 +98,7 @@ begin
      and not public.is_super_admin() then
 
     raise exception
-      'La réactivation d''un administrateur est réservée au CEO';
+      'La réactivation d''un administrateur est réservée au DAN';
 
   end if;
 
@@ -144,7 +144,7 @@ begin
     select 1 from public.profiles p
     where p.id = auth.uid() and p.role = 'superadmin' and coalesce(p.is_suspended, false) = false
   ) then
-    raise exception 'Réservé au CEO.';
+    raise exception 'Réservé au DAN.';
   end if;
   if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
     raise exception 'Validez d''abord votre code à 6 chiffres dans cette session.';
@@ -205,7 +205,7 @@ begin
      and not public.is_super_admin() then
 
     raise exception
-      'La suspension d''un administrateur est réservée au CEO';
+      'La suspension d''un administrateur est réservée au DAN';
 
   end if;
 
@@ -256,7 +256,7 @@ DECLARE
   v_id text := upper(trim(coalesce(p_plan_id, '')));
 BEGIN
   IF NOT public.is_super_admin() THEN
-    RAISE EXCEPTION 'Réservé au CEO' USING ERRCODE = '42501';
+    RAISE EXCEPTION 'Réservé au DAN' USING ERRCODE = '42501';
   END IF;
 
   SELECT * INTO v_old FROM public.plans WHERE id = v_id FOR UPDATE;
@@ -401,7 +401,7 @@ BEGIN
     END IF;
 
     IF NOT v_actor_is_super_admin THEN
-      RAISE EXCEPTION 'Seul le CEO peut modifier les rôles'
+      RAISE EXCEPTION 'Seul le DAN peut modifier les rôles'
         USING ERRCODE = '42501';
     END IF;
 
@@ -424,18 +424,18 @@ BEGIN
   -- Un compte Super Admin ne peut pas être modifié par un autre compte
   -- via cette RPC. Son propre profil reste modifiable hors changement de rôle.
   IF v_current_role = 'superadmin' AND p_user_id <> auth.uid() THEN
-    RAISE EXCEPTION 'Compte CEO protégé : modification interdite'
+    RAISE EXCEPTION 'Compte DAN protégé : modification interdite'
       USING ERRCODE = '42501';
   END IF;
 
   IF v_current_role = 'superadmin' AND p_patch ? 'role' THEN
-    RAISE EXCEPTION 'Le rôle CEO ne peut pas être modifié par cette fonction'
+    RAISE EXCEPTION 'Le rôle DAN ne peut pas être modifié par cette fonction'
       USING ERRCODE = '42501';
   END IF;
 
   -- Un administrateur associé ne peut modifier aucun compte administrateur.
   IF v_current_role = 'admin' AND NOT v_actor_is_super_admin THEN
-    RAISE EXCEPTION 'La gestion des comptes administrateurs est réservée au CEO'
+    RAISE EXCEPTION 'La gestion des comptes administrateurs est réservée au DAN'
       USING ERRCODE = '42501';
   END IF;
 
@@ -505,7 +505,7 @@ AS $function$
 begin
 
   if not public.is_super_admin() then
-    raise exception 'Accès CEO requis';
+    raise exception 'Accès DAN requis';
   end if;
 
   return query
@@ -565,7 +565,7 @@ DECLARE
   v_value jsonb;
 BEGIN
   IF v_actor IS NULL OR NOT public.is_super_admin() THEN
-    RAISE EXCEPTION 'Accès CEO requis'
+    RAISE EXCEPTION 'Accès DAN requis'
       USING ERRCODE = '42501';
   END IF;
 
@@ -575,7 +575,7 @@ BEGIN
   WHERE p.id = v_actor;
 
   IF NOT FOUND OR v_actor_suspended THEN
-    RAISE EXCEPTION 'Compte CEO suspendu ou introuvable'
+    RAISE EXCEPTION 'Compte DAN suspendu ou introuvable'
       USING ERRCODE = '42501';
   END IF;
 
@@ -694,13 +694,13 @@ begin
 
   if not public.is_super_admin() then
     raise exception
-      'Seul le CEO peut gérer les administrateurs';
+      'Seul le DAN peut gérer les administrateurs';
   end if;
 
   if p_user_id is null
      or p_user_id = auth.uid() then
     raise exception
-      'Le compte CEO actuel ne peut pas être reconfiguré ici';
+      'Le compte DAN actuel ne peut pas être reconfiguré ici';
   end if;
 
   if p_access_level not in (
@@ -776,7 +776,7 @@ declare
   v_setting public.app_settings;
 begin
   if not public.is_super_admin() then
-    raise exception 'Accès CEO requis'
+    raise exception 'Accès DAN requis'
       using errcode = '42501';
   end if;
 

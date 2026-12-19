@@ -95,7 +95,7 @@ Deno.serve(async (req: Request) => {
     if (planError) throw planError;
     if (!plan) return respond(req, { error: "Plan introuvable ou désactivé." }, 404);
 
-    // Le prix vient de la table plans (éditable par le CEO), jamais du code.
+    // Le prix vient de la table plans (éditable par le DAN), jamais du code.
     const planPrice = Number(plan.price);
     if (!Number.isInteger(planPrice) || planPrice <= 0 || plan.currency !== "XOF") {
       return respond(req, { error: "Configuration tarifaire KORA invalide." }, 409);
