@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
-import { Download, Loader2, Search } from "lucide-react"
+import { ChevronRight, Download, Loader2, Search } from "lucide-react"
 import { toast } from "sonner"
 import "@fontsource/sora/latin-600.css"
 import "@fontsource/sora/latin-700.css"
@@ -11,7 +11,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { useAuditFeedQuery, useDanDashboardQuery } from "./dan/useDanDashboardQuery"
+import { useAuditFeedQuery, useDanDashboardQuery, useSecurityScoreQuery } from "./dan/useDanDashboardQuery"
 import { BlockState, CountryBars, Gauge, GrowthChart, KpiCard, Panel, Skeleton, money, number } from "./dan/parts"
 import "./dan/dan-dashboard.css"
 
@@ -84,6 +84,7 @@ export default function SuperAdminDashboardView() {
   const queryClient = useQueryClient()
   const { data, isLoading, error } = useDanDashboardQuery()
   const audit = useAuditFeedQuery()
+  const security = useSecurityScoreQuery()
   const analytics = useAdminSiteAnalyticsQuery({ period: "30d" })
   const [confirming, setConfirming] = useState(null)
   const [validating, setValidating] = useState(false)
@@ -110,10 +111,25 @@ export default function SuperAdminDashboardView() {
   const revenueDelta = delta(totals.payments_month, data?.paymentsPrevMonth)
   const toReview = data ? (data.openReportsCount || 0) + (data.pendingPaymentsCount || 0) : 0
   const totalRequests12m = growth.reduce((sum, point) => sum + point.count, 0)
-  const activeRate = data && Number(totals.managers) > 0 ? (data.activeSubscriptionsCount / Number(totals.managers)) * 100 : 0
   const statusState = data?.maintenance == null ? "unknown" : data.maintenance ? "warn" : "ok"
   const statusLabel = statusState === "ok" ? "Système nominal" : statusState === "warn" ? "Mode maintenance activé" : "État du système indisponible"
   const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
+  const plural = (count, one, many) => `${number(count)} ${count > 1 ? many : one}`
+  const actions = !data ? [] : [
+    data.oldPendingPaymentsCount > 0 && { id: "old-payments", tone: "amber", to: "/lesid-01?view=payments",
+      label: `${plural(data.oldPendingPaymentsCount, "paiement attend", "paiements attendent")} depuis plus de 48 h` },
+    data.oldPendingPaymentsCount === 0 && data.pendingPaymentsCount > 0 && { id: "payments", tone: "turquoise", to: "/lesid-01?view=payments",
+      label: `${plural(data.pendingPaymentsCount, "paiement à valider", "paiements à valider")}` },
+    data.oldReportsCount > 0 && { id: "old-reports", tone: "red", to: "/lesid-01?view=moderation",
+      label: `${plural(data.oldReportsCount, "signalement ouvert", "signalements ouverts")} depuis plus de 5 jours` },
+    data.openReportsCount > data.oldReportsCount && { id: "reports", tone: "amber", to: "/lesid-01?view=moderation",
+      label: `${plural(data.openReportsCount - data.oldReportsCount, "nouveau signalement", "nouveaux signalements")} à traiter` },
+    data.trialsEndingSoon > 0 && { id: "trials", tone: "violet", to: "/lesid-01?view=subscriptions",
+      label: `${plural(data.trialsEndingSoon, "essai FREE se termine", "essais FREE se terminent")} cette semaine` },
+    data.maintenance === true && { id: "maintenance", tone: "amber", to: "/lesid-01?view=settings",
+      label: "Le mode maintenance est activé" },
+  ].filter(Boolean)
 
   const confirmValidation = async () => {
     if (!confirming) return
@@ -184,21 +200,23 @@ export default function SuperAdminDashboardView() {
             </>
           )}
         </Panel>
-        <Panel title="Abonnés actifs" aside="parmi les managers">
-          {isLoading ? <Skeleton height={200} /> : errors.subscriptions ? <BlockState>Abonnements indisponibles.</BlockState> : Number(totals.managers) === 0 ? <BlockState>Aucun manager inscrit.</BlockState> : (
+        <Panel title="Score de sécurité" aside={security.data ? `${security.data.checks.filter((c) => c.ok).length}/${security.data.checks.length} contrôles réussis` : undefined}>
+          {security.isLoading ? <Skeleton height={200} /> : security.error ? <BlockState>Score indisponible.</BlockState> : (
             <>
-              <Gauge percent={activeRate} caption={`${number(data.activeSubscriptionsCount)} abonnement${data.activeSubscriptionsCount > 1 ? "s" : ""} actif${data.activeSubscriptionsCount > 1 ? "s" : ""} pour ${number(totals.managers)} manager${totals.managers > 1 ? "s" : ""}`} />
-              <div className="sa-chips">
-                {data.plans.map((plan, index) => (
-                  <span key={plan.id} className={`sa-chip ${["sa-chip-turquoise", "sa-chip-violet", "sa-chip-amber"][index]}`}>{plan.id.toUpperCase()} {number(plan.count)}</span>
-                ))}
-              </div>
+              <Gauge percent={security.data.score} tone={security.data.score >= 85 ? "turquoise" : security.data.score >= 60 ? "amber" : "red"} />
+              {security.data.checks.some((check) => !check.ok) ? (
+                <ul className="sa-checks">
+                  {security.data.checks.filter((check) => !check.ok).map((check) => (
+                    <li key={check.id}><span aria-hidden="true" />{check.label}{check.value > 1 ? ` (${number(check.value)})` : ""}<small>−{check.points}</small></li>
+                  ))}
+                </ul>
+              ) : <p className="sa-gauge-caption">Tous les contrôles sont au vert.</p>}
             </>
           )}
         </Panel>
       </div>
 
-      <div className="sa-grid sa-row-half">
+      <div className="sa-grid sa-row-3">
         <Panel title="Visiteurs par pays" aside="30 derniers jours">
           {analytics.isLoading ? <Skeleton height={160} /> : analytics.error ? <BlockState>Audience indisponible.</BlockState> : countries.length === 0 ? <BlockState>Aucune visite enregistrée sur 30 jours.</BlockState> : <CountryBars items={countries} />}
         </Panel>
@@ -224,6 +242,21 @@ export default function SuperAdminDashboardView() {
           )}
         </Panel>
 
+        <Panel title="À faire maintenant">
+          {isLoading ? <Skeleton height={160} /> : actions.length === 0 ? <BlockState>Rien d'urgent. Tout est à jour.</BlockState> : (
+            <ul className="sa-actions-list">
+              {actions.map((item) => (
+                <li key={item.id}>
+                  <button type="button" onClick={() => navigate(item.to)}>
+                    <span className={`sa-dot sa-dot-${item.tone}`} aria-hidden="true" />
+                    <span>{item.label}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
 
       <Panel title="Journal d'audit en direct" aside="actualisé toutes les 30 s">

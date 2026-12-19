@@ -4,7 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 export const number = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0))
 export const money = (value) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0))
 
-const TONES = { turquoise: "#2ee6c5", violet: "#8b7bff", amber: "#ffb454", muted: "#8e97b3" }
+const TONES = { turquoise: "#2ee6c5", violet: "#8b7bff", amber: "#ffb454", red: "#ff6b81", muted: "#8e97b3" }
 
 export function Panel({ title, aside, children, className = "", labelledBy }) {
   const id = useId()
@@ -101,7 +101,7 @@ export function GrowthChart({ data }) {
   )
 }
 
-export function Gauge({ percent, caption }) {
+export function Gauge({ percent, caption, tone = "turquoise" }) {
   const radius = 54
   const circumference = 2 * Math.PI * radius
   const safe = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0))
@@ -109,7 +109,7 @@ export function Gauge({ percent, caption }) {
     <div className="sa-gauge">
       <svg viewBox="0 0 140 140" role="img" aria-label={`${Math.round(safe)} %`}>
         <circle cx="70" cy="70" r={radius} fill="none" stroke="rgba(148,163,214,.14)" strokeWidth="11" />
-        <circle cx="70" cy="70" r={radius} fill="none" stroke="#2ee6c5" strokeWidth="11" strokeLinecap="round"
+        <circle cx="70" cy="70" r={radius} fill="none" stroke={TONES[tone]} strokeWidth="11" strokeLinecap="round"
           strokeDasharray={`${(safe / 100) * circumference} ${circumference}`} transform="rotate(-90 70 70)" />
         <text x="70" y="70" textAnchor="middle" dominantBaseline="central" className="sa-gauge-value">{Math.round(safe)}%</text>
       </svg>

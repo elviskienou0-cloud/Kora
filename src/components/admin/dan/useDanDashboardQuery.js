@@ -46,6 +46,7 @@ export function useDanDashboardQuery() {
         reportsResult,
         settingsResult,
         accessResult,
+        oldPendingResult,
       ] = await Promise.all([
         supabase.rpc("admin_dashboard_overview"),
         supabase.from("profiles").select("created_at").eq("role", "manager").gte("created_at", since),
@@ -55,11 +56,14 @@ export function useDanDashboardQuery() {
           .eq("status", "pending")
           .order("created_at", { ascending: true })
           .limit(4),
-        supabase.from("subscriptions").select("plan,plan_id,status,ends_at,current_period_end"),
+        supabase.from("subscriptions").select("plan,plan_id,status,ends_at,current_period_end,trial_end"),
         supabase.from("requests").select("status,created_at"),
         supabase.from("reports").select("status,created_at"),
         supabase.rpc("get_kora_settings"),
         supabase.rpc("get_my_admin_access"),
+        supabase.from("payments").select("id", { count: "exact", head: true })
+          .eq("status", "pending")
+          .lt("created_at", new Date(Date.now() - 48 * 3600_000).toISOString()),
       ])
 
       if (overviewResult.error) throw overviewResult.error
@@ -99,6 +103,14 @@ export function useDanDashboardQuery() {
         count: activeSubscriptions.filter((row) => lower(row.plan_id || row.plan).includes(id)).length,
       }))
 
+      const weekAhead = now + 7 * 86400_000
+      const trialsEndingSoon = activeSubscriptions.filter((row) => {
+        if (!lower(row.plan_id || row.plan).includes("free")) return false
+        const end = new Date(row.trial_end || row.current_period_end || row.ends_at || 0).getTime()
+        return end >= now && end <= weekAhead
+      }).length
+      const reportsOlderThan5Days = openReports.filter((row) => new Date(row.created_at).getTime() < now - 5 * 86400_000).length
+
       const access = Array.isArray(accessResult.data) ? accessResult.data[0] : accessResult.data
       const permissions = Array.isArray(access?.permissions) ? access.permissions : []
       const maintenanceValue = (settingsResult.data || []).find((item) => item.key === "maintenance_mode")?.value
@@ -116,6 +128,9 @@ export function useDanDashboardQuery() {
         waitingRequestsCount: openRequests.filter((row) => WAITING_REQUESTS.includes(lower(row.status))).length,
         reportsSeries: monthlyCounts(reports, months, (row) => row.created_at),
         openReportsCount: openReports.length,
+        oldReportsCount: reportsOlderThan5Days,
+        oldPendingPaymentsCount: oldPendingResult.error ? null : oldPendingResult.count ?? 0,
+        trialsEndingSoon,
         pendingPaymentsCount: pendingResult.error ? null : pendingResult.count ?? pendingRows.length,
         pendingPayments: pendingRows.map((row) => ({ ...row, name: names.get(row.user_id) || "" })),
         activeSubscriptionsCount: activeSubscriptions.length,
@@ -149,6 +164,19 @@ export function useAuditFeedQuery() {
         .limit(8)
       if (error) throw error
       return data || []
+    },
+  })
+}
+
+export function useSecurityScoreQuery() {
+  return useQuery({
+    queryKey: ["dan-dashboard", "security-score"],
+    staleTime: 60_000,
+    refetchInterval: 300_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_security_score")
+      if (error) throw error
+      return data
     },
   })
 }
