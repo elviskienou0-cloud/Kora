@@ -5,8 +5,8 @@ import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/AuthContext"
 import { useTx } from "./tx"
 
-// Annonce publiée depuis l'administration : affichée en plein écran dans
-// l'app, une seule fois par annonce (et à nouveau si l'admin la modifie).
+// Annonce publiée depuis l'administration : petite carte au centre de
+// l'écran dans l'app, une seule fois par annonce (et à nouveau si l'admin la modifie).
 // Le bouton « Retour » la ferme et passe à la suivante s'il y en a une.
 
 function isActive(item) {
@@ -91,15 +91,17 @@ export default function AnnouncementScreen() {
 
   return (
     <div className="ka-announce" role="dialog" aria-modal="true" aria-labelledby="ka-announce-title">
-      <div className="ka-announce-body">
-        <span className="ka-announce-icon"><Megaphone size={26} aria-hidden="true" /></span>
-        <p className="ka-announce-kicker">{tx("Annonce KORA", "KORA announcement")} · {date}</p>
-        <h1 id="ka-announce-title">{current.title}</h1>
-        {current.content ? <p className="ka-announce-text">{current.content}</p> : null}
-      </div>
-      <div className="ka-announce-foot">
-        {queue.length > 1 ? <p className="ka-announce-count">{tx(`${queue.length - 1} autre(s) annonce(s)`, `${queue.length - 1} more announcement(s)`)}</p> : null}
-        <button type="button" className="ka-btn block" onClick={close} autoFocus>{tx("Retour", "Back")}</button>
+      <div className="ka-announce-card">
+        <div className="ka-announce-body">
+          <span className="ka-announce-icon"><Megaphone size={20} aria-hidden="true" /></span>
+          <p className="ka-announce-kicker">{tx("Annonce KORA", "KORA announcement")} · {date}</p>
+          <h1 id="ka-announce-title">{current.title}</h1>
+          {current.content ? <p className="ka-announce-text">{current.content}</p> : null}
+        </div>
+        <div className="ka-announce-foot">
+          {queue.length > 1 ? <p className="ka-announce-count">{tx(`${queue.length - 1} autre(s) annonce(s)`, `${queue.length - 1} more announcement(s)`)}</p> : null}
+          <button type="button" className="ka-btn block sm" onClick={close} autoFocus>{tx("Retour", "Back")}</button>
+        </div>
       </div>
     </div>
   )
