@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
     if (!profile) return json({ error: "Profil utilisateur introuvable." }, 404, req)
 
     const role = String(profile.role || "").trim().toLowerCase()
-    if (role === "admin" || role === "superadmin") {
+    if (role === "admin" || role === "dan") {
       return json({
         error: "La suppression d'un compte administrateur doit passer par le processus administrateur sécurisé.",
       }, 403, req)

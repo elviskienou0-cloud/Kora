@@ -36,7 +36,7 @@ export default function AnnouncementScreen() {
   const { tx, language } = useTx()
   const { user, isAuthenticated } = useAuth()
   const userId = user?.authId || user?.id
-  const isAdmin = ["admin", "superadmin"].includes(String(user?.role || "").toLowerCase())
+  const isAdmin = ["admin", "dan"].includes(String(user?.role || "").toLowerCase())
   const [queue, setQueue] = useState([])
 
   const load = useCallback(async () => {

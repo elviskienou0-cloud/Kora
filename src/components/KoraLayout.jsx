@@ -70,9 +70,9 @@ function getTabItems(role, language, managerPlanAccess) {
       { label: L("Messages", "Messages"), href: "/messages", icon: MessageCircle },
     ]
   }
-  if (role === "admin" || role === "superadmin") {
+  if (role === "admin" || role === "dan") {
     return [
-      { label: L("Accueil", "Home"), href: role === "superadmin" ? "/lesid-01/ceo" : "/lesid-01", icon: LayoutDashboard },
+      { label: L("Accueil", "Home"), href: role === "dan" ? "/lesid-01/ceo" : "/lesid-01", icon: LayoutDashboard },
       { label: L("Comptes", "Users"), href: "/lesid-01?view=users", icon: Users },
       { label: L("Talents", "Talents"), href: "/lesid-01?view=talents", icon: ContactRound },
       { label: L("Paiements", "Payments"), href: "/lesid-01?view=payments", icon: WalletCards },
@@ -202,9 +202,9 @@ function getMenuItems(t) {
       },
     ],
 
-    superadmin: [
+    dan: [
       {
-        label: "Dashboard CEO",
+        label: "Tableau de bord DAN",
         href: "/lesid-01/ceo",
         icon: Crown,
       },
@@ -454,8 +454,8 @@ function getRoleLabels(t) {
       label: t("account.admin"),
       badge: "bg-red-500",
     },
-    superadmin: {
-      label: "SuperAdmin / CEO",
+    dan: {
+      label: "DAN",
       badge: "bg-gold",
     },
   }
@@ -632,7 +632,7 @@ export default function KoraLayout() {
   const roleInfo = roleLabels[role] || roleLabels.client
 
   const homeHref =
-    role === "superadmin"
+    role === "dan"
       ? "/lesid-01/ceo"
       : role === "admin"
         ? "/lesid-01"
@@ -660,12 +660,12 @@ export default function KoraLayout() {
     <aside className="kora-workspace-sidebar-content flex flex-col h-full">
       <div className="p-5 border-b border-sidebar-border">
         <Link to={homeHref} className="flex items-center gap-2.5 group">
-          {role === "admin" || role === "superadmin" ? (
+          {role === "admin" || role === "dan" ? (
             <>
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
-                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "superadmin" ? "SUPERADMIN" : "Talent · Opportunité · Réussite"}</span>
+                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "dan" ? "DAN" : "Talent · Opportunité · Réussite"}</span>
               </span>
             </>
           ) : (
@@ -680,7 +680,7 @@ export default function KoraLayout() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4">
-        {role === "superadmin" ? (
+        {role === "dan" ? (
           <div className="space-y-4">
             {SUPERADMIN_NAV_GROUPS.map((group) => (
               <section key={group.label} className="space-y-1">
@@ -777,23 +777,23 @@ export default function KoraLayout() {
         <button
           type="button"
           aria-expanded={menuOpen}
-          aria-label={role === "admin" || role === "superadmin" ? "Menu KORA Admin" : "Menu du compte"}
+          aria-label={role === "admin" || role === "dan" ? "Menu KORA Admin" : "Menu du compte"}
           className={cn(
             "flex w-full items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors",
-            role === "admin" || role === "superadmin"
+            role === "admin" || role === "dan"
               ? "border border-[#383838] bg-[#111] hover:bg-[#1d1d1d]"
               : "hover:bg-sidebar-accent/50"
           )}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {role === "admin" || role === "superadmin" ? (
+          {role === "admin" || role === "dan" ? (
             <>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#090909] text-[#e5ad25]">
                 <Crown className="h-6 w-6" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-white">KORA Admin</span>
-                <span className="mt-0.5 block truncate text-[10px] text-white/65">Super administrateur</span>
+                <span className="mt-0.5 block truncate text-[10px] text-white/65">DAN</span>
               </span>
               <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-[#111]" aria-label="En ligne" />
               <ChevronDown className={cn("h-4 w-4 shrink-0 text-white/60 transition-transform", menuOpen && "rotate-180")} />
@@ -844,7 +844,7 @@ export default function KoraLayout() {
                       navigate("/manager/settings")
                     } else if (
                       role === "admin" ||
-                      role === "superadmin"
+                      role === "dan"
                     ) {
                       navigate("/lesid-01?view=settings")
                     } else {
@@ -873,7 +873,7 @@ export default function KoraLayout() {
                       navigate("/manager/settings")
                     } else if (
                       role === "admin" ||
-                      role === "superadmin"
+                      role === "dan"
                     ) {
                       navigate("/lesid-01?view=settings")
                     } else {
@@ -915,7 +915,7 @@ export default function KoraLayout() {
   // ==========================================================
 
   return (
-    <div className={cn("kora-workspace min-h-screen flex", role === "superadmin" ? "kora-superadmin-glass" : "bg-background")}
+    <div className={cn("kora-workspace min-h-screen flex", role === "dan" ? "kora-superadmin-glass" : "bg-background")}
       data-kora-role={role || "client"}>
       {!isMobile && (
         <div className="kora-workspace-sidebar w-64 shrink-0 h-screen sticky top-0 text-sidebar-foreground">
@@ -972,7 +972,7 @@ export default function KoraLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="kora-workspace-topbar sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
-          {role === "admin" || role === "superadmin" ? (
+          {role === "admin" || role === "dan" ? (
             <div className="kora-workspace-topbar-inner kora-admin-topbar-inner">
               <div className="kora-admin-breadcrumb">
                 <Link to={homeHref} aria-label="Administration, accueil" className="rounded-lg p-2 text-[#17191f] hover:bg-black/5">
@@ -1004,7 +1004,7 @@ export default function KoraLayout() {
                 <div className="relative">
                   <button type="button" onClick={() => setAdminTopbarMenuOpen((open) => !open)} aria-expanded={adminTopbarMenuOpen} className="kora-admin-account-trigger">
                     <span className="kora-admin-avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</span>
-                    <span>{role === "superadmin" ? "SuperAdmin" : "Admin"}</span>
+                    <span>{role === "dan" ? "DAN" : "Admin"}</span>
                     <ChevronDown className="h-4 w-4" />
                   </button>
                   {adminTopbarMenuOpen && (

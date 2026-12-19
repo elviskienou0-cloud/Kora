@@ -40,7 +40,7 @@ export default function Login() {
     setLoading(true)
     try {
       const user = await login({ email: cleanEmail, password })
-      if (["admin", "superadmin"].includes(user?.role)) {
+      if (["admin", "dan"].includes(user?.role)) {
         navigate("/app", { replace: true })
         return
       }

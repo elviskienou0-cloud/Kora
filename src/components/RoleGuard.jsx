@@ -16,7 +16,7 @@ function Hidden() {
   )
 }
 
-const VALID_ROLES = ["client", "manager", "admin", "superadmin"]
+const VALID_ROLES = ["client", "manager", "admin", "dan"]
 
 // Garde de rôle uniquement. Les droits liés à l'abonnement d'un manager
 // (lecture seule après expiration, fonctionnalités par formule) sont appliqués
@@ -58,8 +58,8 @@ export default function RoleGuard({ allowedRoles = [], hideWhenDenied = false, c
   }
 
   if (!safeAllowedRoles.includes(currentRole)) {
-    if (hideWhenDenied && !["admin", "superadmin"].includes(currentRole)) return <Hidden />
-    if (currentRole === "superadmin") return <Navigate to={SUPERADMIN_HOME} replace />
+    if (hideWhenDenied && !["admin", "dan"].includes(currentRole)) return <Hidden />
+    if (currentRole === "dan") return <Navigate to={SUPERADMIN_HOME} replace />
     if (currentRole === "admin") return <Navigate to={ADMIN_HOME} replace />
     if (currentRole === "manager") return <Navigate to="/manager/dashboard" replace />
     return <Navigate to="/home" replace />

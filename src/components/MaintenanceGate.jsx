@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase"
 import MaintenancePage from "@/pages/Maintenance.jsx"
 import { adminHomeFor } from "@/lib/adminRoutes.js"
 
-const ADMIN_ROLES = new Set(["admin", "superadmin"])
+const ADMIN_ROLES = new Set(["admin", "dan"])
 const ANONYMOUS_AUTH_PATHS = new Set([
   "/login",
   "/forgot-password",

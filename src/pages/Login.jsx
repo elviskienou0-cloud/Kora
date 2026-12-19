@@ -67,7 +67,7 @@ export default function Login() {
       }
 
       const destination =
-        connectedUser?.role === "superadmin"
+        connectedUser?.role === "dan"
           ? SUPERADMIN_HOME
           : connectedUser?.role === "admin"
           ? ADMIN_HOME
