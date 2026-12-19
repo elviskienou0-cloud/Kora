@@ -105,7 +105,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   passent par RPC (admin_validate_payment → admin_require_permission, create_subscription_payment → rôle manager +
   SasPay + prix lu en base). Empreintes md5(prosrc) notées pour repérer un changement : requête
   `select proname, md5(prosrc) from pg_proc where pronamespace='public'::regnamespace and prosecdef and prosrc ~* '(payments|subscriptions|kora_transactions|kora_payouts)'`
-  (admin_validate_payment 96a90f79, create_subscription_payment f5f99a60, attach_payment_proof 1f81d499,
+  (admin_validate_payment f2987a80 depuis le 19/12 [preuve plus obligatoire, #175, relue saine], create_subscription_payment f5f99a60, attach_payment_proof 1f81d499,
   create_kora_transaction 9c5357b7, activate_free_plan eaad8dbf).
 - Si main n'a pas bougé depuis la veille (`git log origin/main --since=<veille>` vide), sauter front/edge/bundle :
   appliqué le 12/12.
@@ -119,7 +119,8 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   `begin … exception when others` dans les blocs DO, sinon le bloc s'arrête au premier refus.
 - (13/12) Empreinte globale des fonctions SECURITY DEFINER de public (101 le 13/12) :
   `select count(*), md5(string_agg(proname||md5(prosrc),',' order by proname,oid)) from pg_proc where pronamespace='public'::regnamespace and prosecdef`
-  → daecf7bc8d156d2ebf600b7099f30177. Si elle change, relire les fonctions modifiées.
+  → daecf7bc8d156d2ebf600b7099f30177 (13/12) ; 9b39c60fdc6940cf55bd87e916433e91 depuis le 19/12 (101 fonctions, seule
+  admin_validate_payment a changé, relue). Si elle change, relire les fonctions modifiées.
 - (13/12) Les erreurs HTTP Supabase : grouper edge_logs/function_edge_logs par `response.status_code` sans filtre numérique
   (le filtre `toInt32OrZero(...) >= 400` a renvoyé 0 ligne alors que la requête groupée marche).
 - (14/12) Schéma mon_coeur relu : 16 fonctions SECURITY DEFINER (search_path=""), dont 12 exécutables par le seul rôle
@@ -153,15 +154,38 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (18/12) Commits « Landing » (#169, #170 : src/components/home, kora-home.css) = visuel seul, sans donnée de la base ni
   sink de navigation : un `git diff --stat` + grep des sinks sur le diff suffit, pas de relecture approfondie.
 - Sinks de navigation sur main : `grep -rn "dangerouslySetInnerHTML\|window.open(\|location.assign\|location.href *=" src | wc -l`
-  = 10 le 18/12 (référence : si le nombre monte, relire les nouveaux).
+  = 10 le 18/12 (référence : si le nombre monte, relire les nouveaux). Toujours 10 le 19/12.
+- (19/12) Les numéros de migration du dépôt et de la base DIFFÈRENT (appliquées via MCP avec un nouvel horodatage) :
+  comparer par NOM (`jq -r '.migrations[]|.version+"_"+.name'`), pas par numéro. Le 19/12 : renommage_role_dan
+  et masquer_cachet_et_nettoyer_grant sont dans le dépôt mais PAS en base.
+- (19/12) Vérifier une migration « renommage » massive sans la lire en entier : extraire chaque fonction recréée,
+  la comparer à `pg_get_functiondef` en base (difflib) ; seules les chaînes de rôle et les messages doivent changer.
+  Chercher aussi les fonctions non recréées qui contiennent la valeur littérale (regex en excluant `is_super_admin()`).
+  Fait pour renommage_role_dan : 19 fonctions + 1 politique, remplacements fidèles, rien d'oublié.
+- (19/12) Deux migrations qui recréent la MÊME fonction (ex. attach_payment_proof dans #168 et dans le renommage) :
+  l'ordre d'application décide laquelle gagne. Vérifier à chaque nouvelle migration de main si une PR d'audit
+  ouverte recrée une de ses fonctions, et renuméroter la migration d'audit pour qu'elle passe après.
+- (19/12) Rôle superadmin renommé `dan` (profiles.role, access_level 'super_admin' → 'dan'). Tant que la migration
+  n'est pas appliquée, la base garde 'superadmin' et le front normalise superadmin → dan (AuthContext.jsx:66).
+  Les Edge Functions admin-users et delete-account de main attendent 'dan' mais les versions DÉPLOYÉES (v36 du 06/12,
+  v12 du 11/12) attendent encore 'superadmin' : migration et redéploiement doivent se faire ensemble. Défense en
+  profondeur vérifiée : admin_delete_user_data / delete_my_account_v2 / delete_user_data_v3 bloquent le compte DAN en
+  base dans les deux états, donc un décalage ne casse que des fonctions, pas la protection du compte.
+- (19/12) Erreurs postgres ponctuelles pendant une session de développement (syntax error, relation « talents »,
+  signature create_request_from_talent_v2 à 9 arguments) : requêtes manuelles, pas des appels de l'app (aucun 404
+  RPC dans edge_logs). Le front appelle bien la signature à 11 arguments, qui existe.
 
 ## Points à surveiller
 
-- (18/12) Main a bougé le 17/12 au soir (#169, #170 : landing seulement, déployée READY, 0 erreur Vercel) ; base, migrations
-  (dernière 20261210003710), empreintes fonctions/politiques/storage et Edge Functions inchangées. En attente : #136
-  (unstable = prévisualisation), #139 et #168 (clean), #160 (migration NON appliquée). `openExternal` de l'app toujours non
-  filtré sur main (correctif dans #139) ; 0 lien hors http(s) en base. MFA admin non imposé (1 admin, 0 facteur), Leaked
-  password protection désactivée, signalement du 05/12 ouvert (12,8 j). PR #171 (landing, non audit) ouverte.
+- (19/12) ÉTAT DU JOUR. Main a beaucoup bougé le 19/12 : #175 (validation de paiement sans preuve + écrans du code
+  à 6 chiffres RETIRÉS du site admin), #177-179 (landing, annonces dans l'app), #180-181 (rôle superadmin → DAN,
+  tableau de bord DAN). Prod READY sur e02ffe4, 0 erreur Vercel. Migration validation_paiement_sans_preuve APPLIQUÉE
+  (20261219102407) ; renommage_role_dan NON appliquée (base : 1 compte 'superadmin'). Edge Functions admin-users et
+  delete-account modifiées sur main mais non redéployées (voir Règles apprises). #168 mise à jour (renumérotée après
+  le renommage). En attente : #136 (unstable = prévisualisation), #139, #168 (clean), #160 et renommage_role_dan
+  (migrations non appliquées). MFA admin : écrans retirés par #175, admin_mfa_required = false, 0 facteur, Leaked
+  password protection désactivée → compte DAN protégé par le seul mot de passe. Signalement du 05/12 ouvert (13,8 j).
+  PR #171 (landing) plus listée ouverte ; #137 et #147 ouvertes, hors audit.
 
 - PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
   `portfolio_items_url_safe` + `safeExternalUrl` et fermeture du listing de profile-media/avatars. Plus urgente depuis
@@ -228,6 +252,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
 | 2026-12-17 | (e) front de l'app mobile : sinks de navigation, src/href, garde admin, bundle mobile sans /lesid-01, secrets |
 | 2026-12-18 | mode léger + revue rapide du front landing (#169, #170) et bundle mobile |
+| 2026-12-19 | (b)+(f) changements du jour : migration renommage DAN comparée fonction par fonction à la base, validation de paiement sans preuve, Edge Functions modifiées, garde admin de l'app et bundle mobile |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
@@ -280,6 +305,12 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   compter comme « inchangé ». Ajouter à la tâche la requête « état » unique (empreintes + MFA + buckets + probe) pour
   remplacer 5 requêtes. `audit_rls_probe()` toujours absente : sans elle, #136 (skills) reste non prouvée depuis 12 jours.
 
+- (19/12) Ajouter à l'étape 1 : « pour chaque migration nouvelle de main, chercher si une PR d'audit ouverte recrée
+  la même fonction » (conflit d'ordre invisible pour git, trouvé avec #168). Et : « si supabase/functions change sur
+  main sans redéploiement, noter l'écart » (cas du renommage DAN).
+- (19/12) La comparaison des migrations par numéro ne marche pas (horodatages réécrits à l'application) : la tâche
+  devrait dire de comparer par nom.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -294,3 +325,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-14 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; schéma mon_coeur et fermeture des inscriptions sains ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-17 | Prod saine (0 erreur Vercel, 2 × 409 Supabase bénins) ; app mobile relue (sinks de navigation, garde admin), rien de neuf ; npm audit 0 ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-18 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main = landing seulement (#169/#170), empreintes inchangées, npm audit 0, bundle mobile sans /lesid-01 ; #136/#139/#160/#168 toujours en attente | aucune |
+| 2026-12-19 | Prod saine (0 erreur Vercel, 6 réponses 4xx Supabase bénignes) ; renommage DAN relu (fidèle, non appliqué, à appliquer avec le redéploiement de 2 Edge Functions) ; paiement sans preuve sain ; MFA admin retiré du site ; #168 renumérotée ; npm audit 0 | aucune (#168 mise à jour) |
