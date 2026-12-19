@@ -413,3 +413,15 @@ html.ka-native, html.ka-native body { overscroll-behavior-y: none; }
 .ka-ticks.read { color: #0a4fb5; }
 .ka-conv .ka-ticks { margin: 0 4px 0 0; }
 .ka-conv .ka-ticks.read { color: #3b8cff; }
+
+/* Annonce de l'administration, en plein écran */
+.ka-announce { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: var(--ka-bg); color: var(--ka-text); padding: calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 18px); animation: ka-announce-in .32s var(--ka-ease); }
+.ka-announce-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.ka-announce-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; background: var(--ka-gold-bg); color: var(--ka-gold-icon); border: 1px solid var(--ka-gold-line); }
+.ka-announce-kicker { margin: 0; font-size: 14px; font-weight: 600; color: var(--ka-gold-text); }
+.ka-announce h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; }
+.ka-announce-text { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ka-soft); white-space: pre-line; }
+.ka-announce-foot { display: grid; gap: 10px; padding-top: 16px; }
+.ka-announce-count { margin: 0; text-align: center; font-size: 14px; color: var(--ka-muted); }
+@keyframes ka-announce-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ka-announce { animation: none; } }
