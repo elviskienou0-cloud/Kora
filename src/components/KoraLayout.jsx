@@ -395,7 +395,7 @@ function getMenuItems(t) {
         superAdminOnly: true,
       },
       {
-        label: "Sécurité du compte",
+        label: "Connexions admin",
         href: "/lesid-01/securite",
         icon: KeyRound,
         view: "securite",
@@ -429,7 +429,7 @@ const SUPERADMIN_NAV_GROUPS = [
     { label: "Administrateurs", href: "/lesid-01?view=administrators", icon: UserCog, view: "administrators" },
     { label: "Annonces", href: "/lesid-01?view=announcements", icon: Megaphone, view: "announcements" },
     { label: "Paramètres globaux", href: "/lesid-01?view=settings", icon: Settings, view: "settings" },
-    { label: "Sécurité du compte", href: "/lesid-01/securite", icon: KeyRound, view: "securite" },
+    { label: "Connexions admin", href: "/lesid-01/securite", icon: KeyRound, view: "securite" },
   ]},
   { label: "Système", icon: ScrollText, items: [
     { label: "Journaux et audit", href: "/lesid-01?view=logs", icon: ScrollText, view: "logs" },
