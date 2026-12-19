@@ -21,6 +21,7 @@ import { Loading, OfflineBanner, TabBar } from "./ui"
 import { useAppRealtime, useBadges } from "./lib/data"
 import Doc from "./screens/common/Doc"
 import AdminNotice from "./screens/common/AdminNotice"
+import AnnouncementScreen from "./AnnouncementScreen"
 import Splash from "./Splash"
 import { useAppTheme, useSyncSiteTheme } from "./theme"
 
@@ -85,7 +86,7 @@ function RequireAuth() {
     setReturnTo(`${location.pathname}${location.search}`)
     return <Navigate to="/" replace />
   }
-  if (["admin", "superadmin"].includes(user.role)) return <AdminNotice />
+  if (["admin", "dan"].includes(user.role)) return <AdminNotice />
   return <Outlet />
 }
 
@@ -233,6 +234,7 @@ export default function NativeApp() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        <AnnouncementScreen />
       </MaintenanceGate>
     </div>
   )

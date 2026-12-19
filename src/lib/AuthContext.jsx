@@ -47,7 +47,7 @@ const ALL_ROLES = [
   "client",
   "manager",
   "admin",
-  "superadmin",
+  "dan",
 ]
 
 function isValidRole(role) {
@@ -59,9 +59,11 @@ function isValidRole(role) {
 function normalizeProfile(profile) {
   if (!profile) return null
 
-  const normalizedRole = String(profile.role || "")
+  const rawRole = String(profile.role || "")
     .trim()
     .toLowerCase()
+  // Ancienne valeur, conservée en base jusqu'à la migration renommage_role_dan.
+  const normalizedRole = rawRole === "superadmin" ? "dan" : rawRole
 
   if (!isValidRole(normalizedRole)) {
     console.error("Rôle KORA invalide :", profile.role)

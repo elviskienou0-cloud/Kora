@@ -125,7 +125,7 @@ export function useConversationsQuery({
       )
 
       // Le nom affiché dans Messages doit être celui de l'artiste concerné,
-      // quel que soit le rôle connecté (client, manager, admin ou superadmin).
+      // quel que soit le rôle connecté (client, manager, admin ou dan).
       // Les conversations créées depuis une fiche Talent possèdent désormais
       // un talent_id. On récupère donc le vrai nom du talent depuis la base.
       const talentIds = [

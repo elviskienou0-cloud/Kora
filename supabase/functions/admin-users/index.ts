@@ -125,13 +125,7 @@ function normalizeAdminRole(role: unknown) {
   const value =
     typeof role === "string" ? role.trim().toLowerCase() : ""
 
-  if (
-    value === "superadmin" ||
-    value === "super_admin" ||
-    value === "super-admin"
-  ) {
-    return "superadmin"
-  }
+  if (value === "dan") return "dan"
 
   if (value === "admin") return "admin"
 
@@ -284,7 +278,7 @@ Deno.serve(async (req) => {
 
     if (
       !callerProfile ||
-      !["admin", "superadmin"].includes(
+      !["admin", "dan"].includes(
         callerRole,
       )
     ) {
@@ -363,8 +357,8 @@ Deno.serve(async (req) => {
           : ""
 
       const accessLevel =
-        payload.access_level === "super_admin"
-          ? "super_admin"
+        payload.access_level === "dan"
+          ? "dan"
           : "associate"
 
       const permissions =
@@ -408,10 +402,10 @@ Deno.serve(async (req) => {
           400, req)
       }
 
-      if (accessLevel === "super_admin") {
+      if (accessLevel === "dan") {
         return jsonResponse({
             error:
-              "La création d'un Super Admin doit rester une action CEO protégée.",
+              "La création d'un compte DAN doit rester une action protégée.",
           },
           403, req)
       }
@@ -440,10 +434,10 @@ Deno.serve(async (req) => {
           400, req)
       }
 
-      if (callerRole !== "superadmin") {
+      if (callerRole !== "dan") {
         return jsonResponse({
             error:
-              "Seul le Super Admin peut inviter un administrateur.",
+              "Seul le DAN peut inviter un administrateur.",
           },
           403, req)
       }
@@ -638,31 +632,31 @@ Deno.serve(async (req) => {
     )
 
     const isSuperAdmin =
-      callerRole === "superadmin"
+      callerRole === "dan"
 
     const targetIsAdmin =
       targetRole === "admin"
 
     const targetIsSuperAdmin =
-      targetRole === "superadmin"
+      targetRole === "dan"
 
-    // Protection absolue du CEO
+    // Protection absolue du DAN
     if (targetIsSuperAdmin) {
       return jsonResponse({
           error:
-            "Un Super Admin/CEO ne peut pas être supprimé depuis cette interface.",
+            "Le compte DAN ne peut pas être supprimé depuis cette interface.",
         },
         403, req)
     }
 
-    // Seul le CEO peut supprimer un autre admin
+    // Seul le DAN peut supprimer un autre admin
     if (
       targetIsAdmin &&
       !isSuperAdmin
     ) {
       return jsonResponse({
           error:
-            "Seul le Super Admin (CEO) peut supprimer un autre administrateur.",
+            "Seul le DAN peut supprimer un autre administrateur.",
         },
         403, req)
     }

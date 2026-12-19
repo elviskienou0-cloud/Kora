@@ -42,7 +42,7 @@ const DEFAULT_MESSAGE = `Bonjour,
 
 Vous êtes invité(e) à rejoindre l'équipe d'administration de KORA.
 
-Votre accès sera configuré par le CEO selon les responsabilités qui vous seront confiées.
+Votre accès sera configuré par le DAN selon les responsabilités qui vous seront confiées.
 
 Bienvenue dans l'équipe KORA.`
 
@@ -187,7 +187,7 @@ export default function AdminAdministrators() {
   }
 
   const save = async () => {
-    if (!selected || !draft || selected.access_level === "super_admin") return
+    if (!selected || !draft || selected.access_level === "dan") return
 
     setSaving(true)
     setMessage("")
@@ -293,7 +293,7 @@ export default function AdminAdministrators() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-gold font-semibold">
-              Contrôle CEO
+              Contrôle DAN
             </p>
             <h1 className="mt-2 text-3xl font-black tracking-tight">
               Admins & associés
@@ -507,13 +507,13 @@ export default function AdminAdministrators() {
 
                   <Badge
                     variant={
-                      admin.access_level === "super_admin"
+                      admin.access_level === "dan"
                         ? "default"
                         : "outline"
                     }
                   >
-                    {admin.access_level === "super_admin"
-                      ? "Super Admin"
+                    {admin.access_level === "dan"
+                      ? "DAN"
                       : "Associé"}
                   </Badge>
                 </div>
@@ -543,27 +543,27 @@ export default function AdminAdministrators() {
 
                 <Badge
                   variant={
-                    draft.access_level === "super_admin"
+                    draft.access_level === "dan"
                       ? "default"
                       : "outline"
                   }
                 >
-                  {draft.access_level === "super_admin"
-                    ? "Super Admin"
+                  {draft.access_level === "dan"
+                    ? "DAN"
                     : "Admin associé"}
                 </Badge>
               </CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
-              {selected.access_level === "super_admin" ? (
+              {selected.access_level === "dan" ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
                   <div className="flex items-center gap-2 font-semibold">
                     <ShieldCheck className="h-4 w-4" />
-                    Super Admin
+                    DAN
                   </div>
                   <p className="mt-2 text-muted-foreground">
-                    Ce compte possède tous les droits CEO. Il n'est pas
+                    Ce compte possède tous les droits DAN. Il n'est pas
                     reconfigurable depuis cette section.
                   </p>
                 </div>
