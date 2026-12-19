@@ -6,6 +6,10 @@
 -- Correctif : attach_payment_proof refuse une nouvelle preuve quand le réglage
 -- vaut false. Clé absente = activé (défaut du site). Les preuves déjà jointes
 -- restent validables par un admin. Aucune politique RLS modifiée.
+--
+-- Mise à jour du 19/12 : fichier renuméroté pour passer APRÈS 20261219123000_renommage_role_dan
+-- (qui recrée aussi attach_payment_proof sans le réglage). Les notifications visent
+-- 'admin' et 'dan', plus 'superadmin' tant que le renommage n'est pas appliqué en base.
 
 create or replace function public.attach_payment_proof(p_payment_id uuid, p_path text)
  returns payments
@@ -52,7 +56,7 @@ begin
   where id = p_payment_id
   returning * into v_payment;
 
-  for v_admin in select id from public.profiles where role in ('admin', 'superadmin', 'super_admin') loop
+  for v_admin in select id from public.profiles where role in ('admin', 'dan', 'superadmin') loop
     insert into public.notifications (user_id, type, title, message, data, is_read, created_at)
     values (v_admin.id, 'payment', 'Preuve de paiement reçue',
             concat('Une preuve a été ajoutée au paiement ', coalesce(v_payment.reference, v_payment.id::text), '.'),
