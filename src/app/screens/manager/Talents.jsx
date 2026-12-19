@@ -9,6 +9,7 @@ import { talentName, useTx } from "../../tx"
 import { Avatar, Empty, ErrorBlock, Screen, Skeletons, StatusPill } from "../../ui"
 import { useMySubscription, useMyTalents } from "../../lib/data"
 import { publishTalent, subscriptionState } from "../../lib/managerTalents"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 
 export default function ManagerTalents() {
   const { tx } = useTx()
@@ -47,11 +48,11 @@ export default function ManagerTalents() {
         {!subscription.isLoading && (
           <div className="ka-card ka-row" style={{ padding: "10px 12px", fontSize: 13 }}>
             <span className="ka-grow" style={{ color: sub.expired || sub.limitReached ? "var(--ka-red)" : "var(--ka-soft)" }}>
-              {sub.expired ? tx("Abonnement expiré : renouvelle-le pour gérer tes talents.", "Subscription expired: renew to manage your talents.")
+              {sub.expired ? (PLAY_STORE_BUILD ? tx("Abonnement expiré.", "Subscription expired.") : tx("Abonnement expiré : renouvelle-le pour gérer tes talents.", "Subscription expired: renew to manage your talents."))
                 : sub.limit === null ? tx(`${talents.length} talent${talents.length > 1 ? "s" : ""} · illimité`, `${talents.length} talent${talents.length > 1 ? "s" : ""} · unlimited`)
                 : tx(`${talents.length} talent${talents.length > 1 ? "s" : ""} sur ${sub.limit} avec ta formule`, `${talents.length} of ${sub.limit} talents on your plan`)}
             </span>
-            <Link to="/manager/subscription" className="ka-link">{sub.expired ? tx("Renouveler", "Renew") : tx("Changer", "Change")}</Link>
+            <Link to="/manager/subscription" className="ka-link">{PLAY_STORE_BUILD ? tx("Détails", "Details") : sub.expired ? tx("Renouveler", "Renew") : tx("Changer", "Change")}</Link>
           </div>
         )}
         <div className="ka-chips">

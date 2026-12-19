@@ -7,7 +7,7 @@ import { Check, Upload } from "lucide-react"
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
 import { getSasPayCheckoutUrl } from "@/lib/saspayCheckout"
-import { isNativeApp } from "@/lib/platform"
+import { PLAY_STORE_BUILD, isNativeApp } from "@/lib/platform"
 import { formatDay, formatMoney, useTx } from "../../tx"
 import { ErrorBlock, Loading, Screen, Sheet, TopBar } from "../../ui"
 import { SubscriptionCard } from "./Dashboard"
@@ -59,7 +59,7 @@ export default function Subscription() {
 
   const pay = async (plan) => {
     const id = String(plan.id).toUpperCase()
-    if (!["PRO", "BUSINESS"].includes(id)) return
+    if (PLAY_STORE_BUILD || !["PRO", "BUSINESS"].includes(id)) return
     if (!cgv) { toast.error(tx("Accepte d'abord les conditions générales de vente.", "Accept the terms of sale first.")); return }
     setBusyPlan(id)
     try {
@@ -117,6 +117,9 @@ export default function Subscription() {
         <SubscriptionCard subscription={subscription} talentCount={0} linked={false} />
         {subscription?.status === "pending" && <p className="ka-note">{tx("Ton paiement est en cours de vérification.", "Your payment is being checked.")}</p>}
 
+        {PLAY_STORE_BUILD ? (
+          <p className="ka-note">{tx("La gestion de l'abonnement n'est pas disponible dans cette version de l'application.", "Subscription management isn't available in this version of the app.")}</p>
+        ) : <>
         <label className="ka-check ka-card" style={{ alignItems: "flex-start" }}>
           <input type="checkbox" checked={cgv} onChange={(e) => setCgv(e.target.checked)} />
           <span style={{ fontSize: 13, lineHeight: 1.5 }}>{tx("J'accepte les", "I accept the")} <Link to="/cgv" className="ka-link" style={{ fontSize: 13 }}>{tx("conditions générales de vente", "terms of sale")}</Link> {tx(": abonnement de 30 jours, sans renouvellement automatique, non remboursable une fois activé.", ": 30-day subscription, no automatic renewal, non-refundable once active.")}</span>
@@ -152,13 +155,14 @@ export default function Subscription() {
             </div>
           )
         })}
+        </>}
 
         <h2 className="ka-h2" style={{ marginTop: 8 }}>{tx("Paiements", "Payments")}</h2>
         {payments.length === 0 ? <p className="ka-sub">{tx("Aucun paiement pour l'instant.", "No payments yet.")}</p> : (
           <div className="ka-list">
             {payments.map((p) => {
               const [kind, fr, en] = PAY_STATUS[String(p.status).toLowerCase()] || ["done", p.status, p.status]
-              const canProof = p.status === "pending" && !p.proof_url && (p.provider !== "saspay" || Date.now() - new Date(p.created_at).getTime() >= PROOF_DELAY_MS)
+              const canProof = !PLAY_STORE_BUILD && p.status === "pending" && !p.proof_url && (p.provider !== "saspay" || Date.now() - new Date(p.created_at).getTime() >= PROOF_DELAY_MS)
               return (
                 <div key={p.id} style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
                   <div className="ka-between">

@@ -10,6 +10,7 @@ import { useTx } from "../../tx"
 import { Empty, Field, Loading, Screen, Steps, Switch, TopBar } from "../../ui"
 import { useCategories, useMySubscription, useMyTalents } from "../../lib/data"
 import { DEFAULT_SKILLS, loadTalentForEdit, saveManagerTalent, subscriptionState } from "../../lib/managerTalents"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 
 const EMPTY = {
   displayName: "", title: "", category: "", location: "", bio: "", skills: [], available: true,
@@ -84,8 +85,10 @@ export default function TalentWizard() {
       <Screen>
         <TopBar close />
         <Empty title={sub.expired ? tx("Abonnement expiré", "Subscription expired") : tx("Limite de talents atteinte", "Talent limit reached")}
-          text={sub.expired ? tx("Renouvelle ton abonnement pour ajouter des talents.", "Renew your subscription to add talents.") : tx(`Ta formule permet ${sub.limit} talent${sub.limit > 1 ? "s" : ""}. Passe à une formule supérieure pour en ajouter.`, `Your plan allows ${sub.limit} talent${sub.limit > 1 ? "s" : ""}. Upgrade to add more.`)}
-          action={<Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
+          text={PLAY_STORE_BUILD
+            ? (sub.expired ? tx("Ton abonnement a expiré.", "Your subscription has expired.") : tx(`Ta formule permet ${sub.limit} talent${sub.limit > 1 ? "s" : ""}.`, `Your plan allows ${sub.limit} talent${sub.limit > 1 ? "s" : ""}.`))
+            : (sub.expired ? tx("Renouvelle ton abonnement pour ajouter des talents.", "Renew your subscription to add talents.") : tx(`Ta formule permet ${sub.limit} talent${sub.limit > 1 ? "s" : ""}. Passe à une formule supérieure pour en ajouter.`, `Your plan allows ${sub.limit} talent${sub.limit > 1 ? "s" : ""}. Upgrade to add more.`))}
+          action={PLAY_STORE_BUILD ? null : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
       </Screen>
     )
   }

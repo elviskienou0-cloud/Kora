@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { PLAY_STORE_BUILD } from "@/lib/platform"
 import { useQuery } from "@tanstack/react-query"
 import { LockKeyhole } from "lucide-react"
 
@@ -27,11 +28,11 @@ export default function FeatureGate({ feature, children }) {
     <Screen>
       <TopBar />
       <Empty icon={LockKeyhole}
-        title={query.isError ? tx("Vérification impossible", "Could not check your plan") : tx(`Disponible avec la formule ${PLAN[feature]}`, `Available on the ${PLAN[feature]} plan`)}
+        title={query.isError ? tx("Vérification impossible", "Could not check your plan") : PLAY_STORE_BUILD ? tx("Non inclus dans ta formule", "Not included in your plan") : tx(`Disponible avec la formule ${PLAN[feature]}`, `Available on the ${PLAN[feature]} plan`)}
         text={query.isError ? tx("Vérifie ta connexion et réessaie.", "Check your connection and try again.") : tx("Cet écran n'est pas inclus dans ta formule.", "This screen isn't included in your plan.")}
         action={query.isError
           ? <button type="button" className="ka-btn sm" onClick={() => query.refetch()}>{tx("Réessayer", "Retry")}</button>
-          : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
+          : PLAY_STORE_BUILD ? null : <Link to="/manager/subscription" className="ka-btn sm">{tx("Voir les formules", "See plans")}</Link>} />
     </Screen>
   )
 }
