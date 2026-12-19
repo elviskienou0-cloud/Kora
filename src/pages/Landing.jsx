@@ -8,12 +8,12 @@ import LandingView, { SIGNUP_PATH } from "@/pages/landing/LandingView.jsx"
 
 const META = {
   fr: {
-    title: "KORA | Gérez vos talents et leurs demandes de réservation, essai gratuit 30 jours",
-    description: "Managers de talents au Burkina Faso : une fiche pro par talent, un lien à partager et les demandes de réservation au même endroit. 0 % de commission, 30 jours gratuits.",
+    title: "KORA | Vos talents et leurs réservations, 30 jours gratuits",
+    description: "Managers de talents au Burkina Faso : une fiche pro par talent, un lien à partager, les demandes de réservation au même endroit. 0 % de commission.",
   },
   en: {
-    title: "KORA | Manage your talents and their booking requests, 30-day free trial",
-    description: "Talent managers in Burkina Faso: a professional profile per talent, one link to share and booking requests in one place. 0% commission, 30 days free.",
+    title: "KORA | Your talents and their bookings, 30 days free",
+    description: "Talent managers in Burkina Faso: a professional profile per talent, one link to share, booking requests in one place. 0% commission.",
   },
 }
 

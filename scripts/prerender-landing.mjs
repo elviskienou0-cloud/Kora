@@ -23,8 +23,8 @@ if (env.VITE_KORA_TARGET === "mobile") {
 
 const SITE = "https://www.koratalent.online"
 const META = {
-  title: "KORA | Gérez vos talents et leurs demandes de réservation, essai gratuit 30 jours",
-  description: "Managers de talents au Burkina Faso : une fiche pro par talent, un lien à partager et les demandes de réservation au même endroit. 0 % de commission, 30 jours gratuits.",
+  title: "KORA | Vos talents et leurs réservations, 30 jours gratuits",
+  description: "Managers de talents au Burkina Faso : une fiche pro par talent, un lien à partager, les demandes de réservation au même endroit. 0 % de commission.",
   image: `${SITE}/og-kora.png`,
 }
 
