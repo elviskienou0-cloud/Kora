@@ -81,7 +81,7 @@
 .kl-float{position:absolute;z-index:3;padding:14px;border-radius:20px;background:rgba(28,24,17,.95);border:1px solid rgba(212,166,80,.24);box-shadow:0 30px 70px -28px rgba(0,0,0,.9)}
 .kl-float p{margin:0}
 .kl-float-title{display:flex;align-items:center;gap:7px;margin-bottom:10px !important;font-size:12.5px;font-weight:800;color:var(--kl-gold)}
-.kl-float-request{right:-6px;top:56px;width:196px}
+.kl-float-request{right:-6px;top:178px;width:182px}
 .kl-float-request p:not(.kl-float-title){display:grid;grid-template-columns:16px 46px 1fr;align-items:center;gap:4px;margin-top:7px;font-size:11.5px;color:var(--kl-muted-d)}
 .kl-float-request svg{color:var(--kl-gold)}
 .kl-float-request i{height:7px;border-radius:99px;background:rgba(244,239,227,.14)}
@@ -215,6 +215,7 @@
   .kl-hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px}
   .kl-scene{height:520px;max-width:480px}
   .kl-phone{width:250px;height:500px;margin-left:-125px}
+  .kl-float-request{top:56px;width:196px}
   .kl-section{padding:100px 0}
   .kl-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
   .kl-steps-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px;align-items:start}
