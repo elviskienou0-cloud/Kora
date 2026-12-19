@@ -3,16 +3,15 @@
    utilisable en 3G sur un Android d'entrée de gamme. Préfixe kl-.
    Couleurs fixes noir et or, identiques en mode clair et sombre. */
 
-.kl-page{
+.kl-page,.kl-sticky{
   --kl-black:#0b0a08; --kl-black-2:#16130d; --kl-line-d:#2c261b;
   --kl-ivory:#f8f3e8; --kl-line-l:#e6dcc6;
   --kl-text-d:#f4efe3; --kl-muted-d:#bdb3a0;
   --kl-text-l:#17140f; --kl-muted-l:#5c5446;
   --kl-gold:#d4a650; --kl-gold-dark:#7a520a;
-  background:var(--kl-black); color:var(--kl-text-d);
-  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:16px; line-height:1.6;
 }
+.kl-page,.kl-sticky{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6}
+.kl-page{background:var(--kl-black);color:var(--kl-text-d)}
 .kl-page h1,.kl-page h2,.kl-page h3{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
 .kl-page a{color:inherit}
 .kl-page :focus-visible{outline:3px solid var(--kl-gold);outline-offset:3px;border-radius:6px}
@@ -41,7 +40,7 @@
 .kl-lead{margin:16px 0 0;font-size:17px;color:var(--kl-muted-d);max-width:38em}
 
 /* Emplacement de capture à fournir */
-.kl-shot{display:grid;place-content:center;justify-items:center;gap:10px;width:min(280px,80vw);aspect-ratio:9/17;margin:0 auto;padding:20px;border:2px dashed rgba(212,166,80,.55);border-radius:32px;background:var(--kl-black-2);text-align:center}
+.kl-shot{display:grid;place-content:center;justify-items:center;gap:10px;width:min(240px,64vw);aspect-ratio:9/16;margin:0 auto;padding:20px;border:2px dashed rgba(212,166,80,.55);border-radius:32px;background:var(--kl-black-2);text-align:center}
 .kl-shot-tag{padding:4px 10px;border-radius:6px;background:var(--kl-gold);color:#17140f;font-size:12px;font-weight:800;letter-spacing:.04em}
 .kl-shot figcaption{font-size:14px;line-height:1.5;color:var(--kl-muted-d)}
 
@@ -82,7 +81,7 @@
 .kl-price{margin:8px 0 0;font-weight:700;color:var(--kl-muted-d)}
 .kl-price strong{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:32px;color:var(--kl-text-d)}
 .kl-plan-limit{margin:4px 0 0;font-weight:800;color:var(--kl-gold)}
-.kl-plan ul{display:grid;gap:6px;margin:14px 0 0;padding:0 0 0 18px;font-size:15px;color:var(--kl-muted-d)}
+.kl-plan ul{display:grid;gap:6px;margin:14px 0 0;padding:0 0 0 18px;list-style:disc;font-size:15px;color:var(--kl-muted-d)}
 
 /* FAQ */
 .kl-faq{display:grid;gap:10px;margin-top:24px}
