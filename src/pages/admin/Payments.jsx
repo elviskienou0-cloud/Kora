@@ -78,11 +78,6 @@ export default function AdminPayments() {
 
   const submit = async () => {
     if (!selected) return
-    if (status === "paid" && (!selected.proof_url || !proofPreviewUrl)) {
-      toast.error("Une preuve de paiement consultable est obligatoire avant validation.")
-      return
-    }
-
     setSaving(true)
     try {
       await validateAdminPayment(selected.id, status, note)
@@ -103,7 +98,7 @@ export default function AdminPayments() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black">Paiements</h1>
-          <p className="text-sm text-muted-foreground">Validation manuelle après contrôle de la preuve.</p>
+          <p className="text-sm text-muted-foreground">Validation manuelle, avec ou sans preuve du manager.</p>
         </div>
         <Button variant="outline" onClick={load} disabled={loading}>
           <RefreshCw className="mr-2 h-4 w-4" /> Actualiser
@@ -113,7 +108,7 @@ export default function AdminPayments() {
       <Card>
         <CardHeader>
           <CardTitle>Transactions</CardTitle>
-          <CardDescription>Un abonnement n'est activé qu'après validation manuelle d'une preuve consultable.</CardDescription>
+          <CardDescription>Un paiement passé en « Payé » active l'abonnement pour 30 jours. La preuve, si le manager en a envoyé une, s'affiche à la validation.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -177,7 +172,7 @@ export default function AdminPayments() {
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Preuve de paiement</Label>
+              <Label>Preuve de paiement (facultative)</Label>
               {loadingProof ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement de la preuve…</div>
               ) : proofPreviewError ? (
@@ -191,8 +186,8 @@ export default function AdminPayments() {
                   <img src={proofPreviewUrl} alt="Capture de paiement fournie par le manager" className="max-h-72 w-full rounded-xl border border-border object-contain" />
                 )
               ) : (
-                <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-700">
-                  Aucune preuve transmise. Le paiement ne peut pas être validé.
+                <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+                  Aucune preuve transmise. Vérifiez le paiement par un autre moyen avant de le passer en « Payé ».
                 </p>
               )}
             </div>
@@ -217,7 +212,7 @@ export default function AdminPayments() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelected(null)}>Annuler</Button>
-            <Button onClick={submit} disabled={saving || (status === "paid" && (!selected?.proof_url || !proofPreviewUrl))}>
+            <Button onClick={submit} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Confirmer
             </Button>
