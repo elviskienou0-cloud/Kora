@@ -53,3 +53,5 @@ android/.cxx/
 
 # Clés de signature Android : jamais dans Git
 *.jks
+dist-play/
+app-bundle/

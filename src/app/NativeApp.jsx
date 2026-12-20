@@ -24,6 +24,8 @@ import AdminNotice from "./screens/common/AdminNotice"
 import AnnouncementScreen from "./AnnouncementScreen"
 import Splash from "./Splash"
 import { useAppTheme, useSyncSiteTheme } from "./theme"
+import { useTx } from "./tx"
+import { useLiveUpdates } from "./lib/liveUpdate"
 
 const Start = lazy(() => import("./screens/entry/Start"))
 const Intro = lazy(() => import("./screens/entry/Intro"))
@@ -139,8 +141,10 @@ function useAppViewport() {
 
 export default function NativeApp() {
   const { effective } = useAppTheme()
+  const { tx } = useTx()
   useSyncSiteTheme(effective)
   useAppViewport()
+  useLiveUpdates(tx)
 
   return (
     <div className={`ka-app${effective === "light" ? " ka-light" : ""}`}>

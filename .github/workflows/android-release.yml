@@ -42,11 +42,15 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kora-release.keystore"
           echo "KORA_RELEASE_KEYSTORE=$RUNNER_TEMP/kora-release.keystore" >> "$GITHUB_ENV"
       - run: npm ci
+      - name: Numéro de la version web
+        run: echo "VITE_KORA_BUNDLE_VERSION=$(date -u +%s)" >> "$GITHUB_ENV"
       # Bundle Google Play : sans paiement ni lien vers un paiement (règle Paiements de Google Play).
       - name: Site pour Google Play
         env:
           VITE_KORA_STORE: play
-        run: npx vite build
+        run: |
+          npx vite build
+          node scripts/app-bundle.mjs stamp dist play
       - run: npx cap sync android
       - name: Construire le bundle Play Store
         working-directory: android
@@ -58,7 +62,9 @@ jobs:
           ./gradlew bundleRelease --no-daemon --stacktrace
       # APK à installer hors Play Store : garde l'abonnement SasPay.
       - name: Site pour l'APK direct
-        run: npx vite build
+        run: |
+          npx vite build
+          node scripts/app-bundle.mjs stamp dist direct
       - run: npx cap sync android
       - name: Construire l'APK
         working-directory: android
