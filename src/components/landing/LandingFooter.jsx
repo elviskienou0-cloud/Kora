@@ -22,6 +22,7 @@ export default function LandingFooter() {
       { label: "CGV", href: "/cgv" },
       { label: en ? "Useful information" : "Informations utiles", href: "/conditions" },
       { label: en ? "Browse categories" : "Parcourir les catégories", href: "/categories" },
+      { label: en ? "Android app" : "Application Android", href: "/#app" },
     ]},
   ]
 

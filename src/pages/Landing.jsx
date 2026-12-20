@@ -9,6 +9,7 @@ import HomeTalents from "@/components/home/HomeTalents.jsx"
 import HomePricing from "@/components/home/HomePricing.jsx"
 import HomeFaq from "@/components/home/HomeFaq.jsx"
 import HomeFinal from "@/components/home/HomeFinal.jsx"
+import HomeApp from "@/components/home/HomeApp.jsx"
 import { LandingScrollProgress, LandingStickyTrialCta } from "@/components/home/HomeMotion.jsx"
 import CursorGlow from "@/components/home/CursorGlow.jsx"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
@@ -24,6 +25,7 @@ export default function Landing() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     root.style.scrollBehavior = reduce ? "auto" : "smooth"
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" })
+    else window.setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView(), 60)
     return () => { root.style.scrollBehavior = previous }
   }, [])
 
@@ -61,6 +63,7 @@ export default function Landing() {
         <HomeFeatures />
         <HomeTalents />
         <HomePricing />
+        <HomeApp />
         <HomeFaq />
         <HomeFinal />
       </main>
