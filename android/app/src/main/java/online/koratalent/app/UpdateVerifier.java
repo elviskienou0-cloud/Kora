@@ -25,7 +25,7 @@ final class UpdateVerifier {
 
     /** Clé publique ECDSA P-256 ; la clé privée correspondante n'existe que dans les secrets GitHub. */
     static final String PUBLIC_KEY_B64 =
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd9+X7Odd3vMTX+WHFQW2AvvA0sx/MLDRZVxLaoSgp4yo3dtEL6H8C2JP1eiJwPXZXFuK3kUcz1fSI0QZVcbsRg==";
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEluHAzB670l0iMF2s0+F3kDkV3+ieYXrJb7Kg4wk+91Fm9fEELY0hv5vDoV2AvLzgajhcN2NqpiBS2xkGPOGyzA==";
 
     static final long MAX_UNZIPPED_BYTES = 120L * 1024 * 1024;
     static final int MAX_ENTRIES = 5000;
