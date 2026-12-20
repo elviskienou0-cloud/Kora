@@ -41,6 +41,20 @@ jobs:
           test -n "$KEYSTORE_B64" || { echo "Secret KORA_RELEASE_KEYSTORE_B64 manquant"; exit 1; }
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kora-release.keystore"
           echo "KORA_RELEASE_KEYSTORE=$RUNNER_TEMP/kora-release.keystore" >> "$GITHUB_ENV"
+      # Le mot de passe généré ne contient que des lettres et des chiffres : on retire tout
+      # caractère collé par erreur (espace, retour à la ligne, marque BOM du Bloc-notes).
+      - name: Mot de passe de la clé
+        env:
+          RAW_PASSWORD: ${{ secrets.KORA_RELEASE_PASSWORD }}
+          RAW_ALIAS: ${{ secrets.KORA_RELEASE_ALIAS }}
+        run: |
+          CLEAN=$(printf '%s' "$RAW_PASSWORD" | LC_ALL=C tr -cd 'A-Za-z0-9')
+          test -n "$CLEAN" || { echo "::error::Secret KORA_RELEASE_PASSWORD vide ou invalide"; exit 1; }
+          echo "::add-mask::$CLEAN"
+          echo "Mot de passe : ${#CLEAN} caractères retenus sur ${#RAW_PASSWORD} reçus."
+          echo "KORA_RELEASE_PASSWORD=$CLEAN" >> "$GITHUB_ENV"
+          ALIAS=$(printf '%s' "$RAW_ALIAS" | LC_ALL=C tr -cd 'A-Za-z0-9_-')
+          echo "KORA_RELEASE_ALIAS=${ALIAS:-kora}" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Numéro de la version web
         run: echo "VITE_KORA_BUNDLE_VERSION=$(date -u +%s)" >> "$GITHUB_ENV"
@@ -54,9 +68,6 @@ jobs:
       - run: npx cap sync android
       - name: Construire le bundle Play Store
         working-directory: android
-        env:
-          KORA_RELEASE_PASSWORD: ${{ secrets.KORA_RELEASE_PASSWORD }}
-          KORA_RELEASE_ALIAS: ${{ secrets.KORA_RELEASE_ALIAS }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon --stacktrace
@@ -68,9 +79,6 @@ jobs:
       - run: npx cap sync android
       - name: Construire l'APK
         working-directory: android
-        env:
-          KORA_RELEASE_PASSWORD: ${{ secrets.KORA_RELEASE_PASSWORD }}
-          KORA_RELEASE_ALIAS: ${{ secrets.KORA_RELEASE_ALIAS }}
         run: ./gradlew assembleRelease --no-daemon --stacktrace
       - name: Vérifier la signature
         run: |
