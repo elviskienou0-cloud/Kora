@@ -250,6 +250,7 @@
 .kh-faq-item p{margin:0;padding:0 20px 18px;font-size:15px;line-height:1.65;color:var(--kh-muted)}
 
 /* ---------- Application Android ---------- */
+#app{scroll-margin-top:88px}
 .kh-app-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;padding:clamp(32px,5vw,56px);border-radius:32px;background:var(--kh-ink);color:#f4efe3}
 .kh-app-card .kh-eyebrow{border-color:rgba(212,166,80,.35);background:rgba(212,166,80,.08);color:#dcb15e}
 .kh-app-card .kh-accent{color:var(--kh-gold);border-color:rgba(212,166,80,.6)}

@@ -25,7 +25,7 @@ export default function Landing() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     root.style.scrollBehavior = reduce ? "auto" : "smooth"
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" })
-    else window.setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView(), 60)
+    else window.setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView(), 400)
     return () => { root.style.scrollBehavior = previous }
   }, [])
 
