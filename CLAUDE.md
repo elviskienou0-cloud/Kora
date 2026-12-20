@@ -13,7 +13,7 @@ Plateforme de booking de talents. Burkina Faso d'abord, puis Afrique de l'Ouest.
 - `npm run build` : i18n + tests + lint + build + contrôle des secrets
 - `npx vite build` : build seul
 - `npx cap sync android` : copie le build dans le projet Android
-- APK de test : workflow `.github/workflows/android-apk.yml` (release `app-preview`)
+- APK officiel : workflow `.github/workflows/android-apk.yml`, signé avec la clé définitive (secrets `KORA_RELEASE_*`), publié à chaque fusion sur main dans la release `app-android`
 - Mises à jour de l'app sans réinstallation : à chaque fusion sur main, la partie web signée part dans la release `app-bundle` (`scripts/app-bundle.mjs`). Tout changement natif (plugin, permission, Capacitor, Android) impose d'augmenter `NATIVE_LEVEL` dans `KoraUpdaterPlugin.java` et un nouvel APK.
 
 ## Dossiers

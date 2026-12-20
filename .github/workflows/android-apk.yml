@@ -1,10 +1,10 @@
-name: APK Android de test
+name: APK Android
 
-# Construit l'application Android à chaque envoi sur la branche de l'app
-# et la publie dans la version GitHub « app-preview » (fichier KORA.apk).
+# Construit l'application Android officielle (signée avec la clé définitive) à
+# chaque fusion sur main et la publie dans la release GitHub « app-android ».
 on:
   push:
-    branches: [feat/app-v2, main]
+    branches: [main]
     paths-ignore: ["docs/**", "**/*.md", "supabase/**"]
   workflow_dispatch:
 
@@ -37,6 +37,13 @@ jobs:
           java-version: 21
       - name: Licences du SDK Android (déjà installé sur le serveur GitHub)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
+      - name: Clé de signature (secrets GitHub)
+        env:
+          KEYSTORE_B64: ${{ secrets.KORA_RELEASE_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Secret KORA_RELEASE_KEYSTORE_B64 manquant"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kora-release.keystore"
+          echo "KORA_RELEASE_KEYSTORE=$RUNNER_TEMP/kora-release.keystore" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Numéro de la version web
         run: echo "VITE_KORA_BUNDLE_VERSION=$(date -u +%s)" >> "$GITHUB_ENV"
@@ -54,31 +61,36 @@ jobs:
       - run: npx cap sync android
       - name: Construire l'APK
         working-directory: android
+        env:
+          KORA_RELEASE_PASSWORD: ${{ secrets.KORA_RELEASE_PASSWORD }}
+          KORA_RELEASE_ALIAS: ${{ secrets.KORA_RELEASE_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-      - name: Renommer
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk KORA.apk
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Vérifier la signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | head -3
+          cp android/app/build/outputs/apk/release/app-release.apk KORA.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KORA-apk
           path: KORA.apk
-      - name: Publier dans « app-preview »
+      - name: Publier dans « app-android »
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-preview
-          name: KORA — APK de test
-          prerelease: true
+          tag_name: app-android
+          name: KORA — application Android
+          prerelease: false
           make_latest: false
           body: |
-            APK Android de test, construit automatiquement depuis `${{ github.ref_name }}` (commit ${{ github.sha }}), version 1.0.${{ github.run_number }}.
+            Application Android KORA, version 1.0.${{ github.run_number }} (commit ${{ github.sha }}).
             Sur le téléphone : télécharger KORA.apk, l'ouvrir, autoriser l'installation depuis cette source.
           files: KORA.apk
           overwrite_files: true
-      # Mises à jour sans réinstallation : seulement depuis main, et seulement si la clé de signature existe.
+      # Mises à jour sans réinstallation, seulement si la clé de signature existe.
       - name: Signer les mises à jour web
         id: bundle
-        if: github.ref == 'refs/heads/main'
         env:
           KORA_UPDATE_SIGNING_KEY: ${{ secrets.KORA_UPDATE_SIGNING_KEY }}
         run: |

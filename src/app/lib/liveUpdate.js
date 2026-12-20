@@ -8,7 +8,7 @@ const KoraUpdater = registerPlugin("KoraUpdater")
 export const BUNDLE_VERSION = Number(import.meta.env.VITE_KORA_BUNDLE_VERSION || 0)
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000
 const LAST_CHECK_KEY = "kora-live-update-check"
-const APK_URL = "https://github.com/elviskienou0-cloud/Kora/releases/download/app-preview/KORA.apk"
+const APK_URL = "https://github.com/elviskienou0-cloud/Kora/releases/download/app-android/KORA.apk"
 const PLAY_URL = "https://play.google.com/store/apps/details?id=online.koratalent.app"
 
 function available() {
