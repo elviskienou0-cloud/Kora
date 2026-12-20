@@ -8,7 +8,9 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - Dépôt : elviskienou0-cloud/Kora (branche de production : main)
 - Supabase : projet lhqbvswhfudcsrtvqzqj
 - Vercel : projet prj_JmKHtVvpdL2Amx90ZUd0fPpeyo5n, équipe team_NbVLqVOFoPGox78ufq8SO3tR
-- Site : https://koratalent.online (admin sur /lesid-01 depuis la PR #135 ; /admin et /superadmin = 404)
+- Site : https://koratalent.online (adresse admin = constante ADMIN_HOME de src/lib/adminRoutes.js, depuis la PR #135 ;
+  /admin et /superadmin = 404). Ne pas recopier cette adresse ici : le dépôt et cette branche sont PUBLICS.
+- ⚠️ Dépôt GitHub PUBLIC depuis sa création (23/09/2026) : ce carnet, les PR d'audit et le code sont lisibles par tous.
 - Rôles : anon, client, manager (free / pro / business), admin, superadmin
 - Tables sensibles : profiles, talent_profiles, requests, projects, conversations, conversation_participants,
   messages, notifications, payments, subscriptions, reports, reviews, admin_* ; buckets avatars, profile-media,
@@ -109,8 +111,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   create_kora_transaction 9c5357b7, activate_free_plan eaad8dbf).
 - Si main n'a pas bougé depuis la veille (`git log origin/main --since=<veille>` vide), sauter front/edge/bundle :
   appliqué le 12/12.
-- Bundle mobile : `VITE_KORA_TARGET=mobile npx vite build --outDir <tmp>` puis `grep -rl lesid-01` doit donner 0
-  (vérifié 0 le 11/12 après #159). Le bundle web contient /lesid-01 : normal (admin web).
+- Bundle mobile : `VITE_KORA_TARGET=mobile npx vite build --outDir <tmp>` puis `grep -rl <ADMIN_HOME>` doit donner 0
+  (vérifié 0 le 11/12 après #159 et le 20/12). Le bundle web contient l'adresse : normal (admin web).
+  Piège (20/12) : extraire l'adresse par regex depuis adminRoutes.js renvoie « /home » (branche mobile) → faux positif
+  de 13 fichiers. Lire la valeur de la branche web (`: "/…"`), pas la première chaîne trouvée.
 
 - (13/12) Réglages app_settings ajoutés par le front (ex. payment_proof_enabled, #167) : vérifier que la RPC
   concernée les lit aussi (`position('<clé>' in prosrc)`), sinon le réglage ne se contrôle que dans l'interface.
@@ -119,8 +123,8 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   `begin … exception when others` dans les blocs DO, sinon le bloc s'arrête au premier refus.
 - (13/12) Empreinte globale des fonctions SECURITY DEFINER de public (101 le 13/12) :
   `select count(*), md5(string_agg(proname||md5(prosrc),',' order by proname,oid)) from pg_proc where pronamespace='public'::regnamespace and prosecdef`
-  → daecf7bc8d156d2ebf600b7099f30177 (13/12) ; 9b39c60fdc6940cf55bd87e916433e91 depuis le 19/12 (101 fonctions, seule
-  admin_validate_payment a changé, relue). Si elle change, relire les fonctions modifiées.
+  → daecf7bc8d156d2ebf600b7099f30177 (13/12) ; 9b39c60fdc6940cf55bd87e916433e91 le 19/12 (101) ; 47fdaa6ba44cab4d7a74cb41d38dde7f depuis le 20/12 (102 : renommage DAN
+  appliqué + admin_security_score ajoutée, relue saine : is_super_admin + lecture seule, md5(prosrc) d6d12005). Si elle change, relire les fonctions modifiées.
 - (13/12) Les erreurs HTTP Supabase : grouper edge_logs/function_edge_logs par `response.status_code` sans filtre numérique
   (le filtre `toInt32OrZero(...) >= 400` a renvoyé 0 ligne alors que la requête groupée marche).
 - (14/12) Schéma mon_coeur relu : 16 fonctions SECURITY DEFINER (search_path=""), dont 12 exécutables par le seul rôle
@@ -140,8 +144,9 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   Le 14/12 : 66, cohérent avec le linter ; l'écart 65 → 66 du 12/12 est antérieur à l'empreinte du 13/12, inchangée depuis.
 - (14/12) Empreintes de politiques (pour repérer un changement sans relire) : public 89 politiques
   `md5(string_agg(tablename||policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by tablename,policyname))`
-  = ba7b6b618bdcb02cdb63daf679a30b0c ; storage `md5(string_agg(policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by policyname))`
-  = ede7003007799812946335ab5df3be6e.
+  = ba7b6b618bdcb02cdb63daf679a30b0c (14/12) → 209485bd0c4c86372cc8be51496bfc44 depuis le 20/12 (89, skills_admin_update/delete de #136) ; storage `md5(string_agg(policyname||cmd||coalesce(qual,'')||coalesce(with_check,''),',' order by policyname))`
+  = ede7003007799812946335ab5df3be6e (14/12) → 22 / 3b56987b042f77b57f7bb5ebbf923e9f depuis le 20/12 (#139 : avatars_owner_select,
+  profile_media_owner_select ; anon liste 0 fichier vérifié).
 
 - (18/12) Empreinte complète du schéma mon_coeur (TOUTES ses fonctions, ACL comprise) :
   `select count(*), md5(string_agg(proname||md5(prosrc)||coalesce(proacl::text,''),',' order by proname)) from pg_proc where pronamespace='mon_coeur'::regnamespace`
@@ -154,7 +159,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (18/12) Commits « Landing » (#169, #170 : src/components/home, kora-home.css) = visuel seul, sans donnée de la base ni
   sink de navigation : un `git diff --stat` + grep des sinks sur le diff suffit, pas de relecture approfondie.
 - Sinks de navigation sur main : `grep -rn "dangerouslySetInnerHTML\|window.open(\|location.assign\|location.href *=" src | wc -l`
-  = 10 le 18/12 (référence : si le nombre monte, relire les nouveaux). Toujours 10 le 19/12.
+  = 10 le 18/12 et le 19/12 ; 11 depuis le 20/12 (+ liveUpdate.js : URL fixes APK / Play, sain).
 - (19/12) Les numéros de migration du dépôt et de la base DIFFÈRENT (appliquées via MCP avec un nouvel horodatage) :
   comparer par NOM (`jq -r '.migrations[]|.version+"_"+.name'`), pas par numéro. Le 19/12 : renommage_role_dan
   et masquer_cachet_et_nettoyer_grant sont dans le dépôt mais PAS en base.
@@ -175,68 +180,47 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   signature create_request_from_talent_v2 à 9 arguments) : requêtes manuelles, pas des appels de l'app (aucun 404
   RPC dans edge_logs). Le front appelle bien la signature à 11 arguments, qui existe.
 
+- (20/12) Mises à jour de l'app sans réinstallation (#184-188) relues : manifeste signé ECDSA P-256 couvrant canal, version,
+  min_native, sha256 et taille ; version strictement croissante (pas de retour arrière rejouable) ; dézippage protégé
+  (chemin canonique, 5 000 entrées, 120 Mo) ; clé privée seulement dans le secret KORA_UPDATE_SIGNING_KEY ; workflow sur
+  push main uniquement (pas de pull_request_target). Contrôle rapide : télécharger manifest-direct.json et le zip par
+  l'API REST (`gh api -H 'Accept: application/octet-stream' repos/…/releases/assets/<id>` ; `gh release download` passe
+  par GraphQL et est refusé), vérifier la signature avec la clé de UpdateVerifier.java (node crypto.verify) et grep de
+  l'adresse admin / sb_secret_ dans le zip → signature valide, 0, 0 le 20/12.
+- (20/12) Session de l'app Android rangée dans SharedPreferences (@capacitor/preferences, MODE_PRIVATE) : même niveau de
+  protection que le localStorage de la WebView, pas un recul. Tout changement natif impose NATIVE_LEVEL + nouvel APK.
+- (20/12) android/app/kora-preview.keystore est suivi dans le dépôt PUBLIC depuis #138 : clé de PRÉVISUALISATION seulement
+  (la clé définitive vient du secret KORA_RELEASE_KEYSTORE_B64). Ne jamais l'utiliser pour un APK distribué.
+- (20/12) Migration masquer_cachet_et_nettoyer_grant (#160) : absente de schema_migrations, MAIS son contenu est en place
+  (trigger mask_hidden_daily_rate avec fins de ligne CRLF = créé à la main ; GRANT anon sur admin_login_events retiré).
+  Pour une migration « non appliquée », vérifier l'objet lui-même avant de la déclarer manquante.
+- (20/12) Migrations du dépôt appliquées le 19-20/12 avec un nouvel horodatage : renommage_role_dan (19:27 UTC),
+  score_securite_dan, audit_skills_catalogue_admin_only, audit_storage_listing_portfolio_url. Edge Functions admin-users v37
+  et delete-account v13 redéployées le 19/12 à 19:30 UTC, juste après le renommage : décalage DAN résolu.
+
 ## Points à surveiller
 
-- (19/12) ÉTAT DU JOUR. Main a beaucoup bougé le 19/12 : #175 (validation de paiement sans preuve + écrans du code
-  à 6 chiffres RETIRÉS du site admin), #177-179 (landing, annonces dans l'app), #180-181 (rôle superadmin → DAN,
-  tableau de bord DAN). Prod READY sur e02ffe4, 0 erreur Vercel. Migration validation_paiement_sans_preuve APPLIQUÉE
-  (20261219102407) ; renommage_role_dan NON appliquée (base : 1 compte 'superadmin'). Edge Functions admin-users et
-  delete-account modifiées sur main mais non redéployées (voir Règles apprises). #168 mise à jour (renumérotée après
-  le renommage). En attente : #136 (unstable = prévisualisation), #139, #168 (clean), #160 et renommage_role_dan
-  (migrations non appliquées). MFA admin : écrans retirés par #175, admin_mfa_required = false, 0 facteur, Leaked
-  password protection désactivée → compte DAN protégé par le seul mot de passe. Signalement du 05/12 ouvert (13,8 j).
-  PR #171 (landing) plus listée ouverte ; #137 et #147 ouvertes, hors audit.
-
-- PR #139 (07/12) en attente, mise à jour le 10/12 (main fusionnée + openExternal de l'app filtré) : contrainte
-  `portfolio_items_url_safe` + `safeExternalUrl` et fermeture du listing de profile-media/avatars. Plus urgente depuis
-  l'app mobile (pas de CSP). 0 ligne actuelle ne bloque la contrainte. Test d'écriture XSS à rejouer.
+- (20/12) ÉTAT DU JOUR. Main a bougé : #136 et #139 FUSIONNÉES et leurs migrations APPLIQUÉES (skills UPDATE/DELETE
+  réservés aux admins, contrainte portfolio_items_url_safe, listing avatars/profile-media fermé à anon) ; #168 fermée
+  sans fusion ; #137 et #147 fermées ; #182-189 : score de sécurité DAN, version Google Play, APK officiel,
+  mises à jour signées, session native, page de téléchargement. Prod READY sur a9a0dab, 0 erreur Vercel, 0 réponse
+  4xx/5xx Supabase. AUCUNE PR ouverte. 0 signalement en attente (celui du 05/12 est traité).
+- Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
+  l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
+  (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
+- Compte DAN : admin_mfa_required = false, 0 facteur MFA vérifié, « Leaked password protection » désactivée → compte
+  protégé par le seul mot de passe (action manuelle d'Elvis : activer le MFA sur son compte puis l'imposer, et activer la
+  protection dans Auth > Settings). Le score de sécurité DAN ne compte PAS ces deux réglages.
+- Migration mon_coeur_connecteur : en base, absente du dépôt (depuis le 08/12). Volontaire ? Le mot de passe du rôle doit
+  rester hors dépôt (d'autant plus que le dépôt est public).
+- masquer_cachet_et_nettoyer_grant : contenu en place à la main, entrée absente de schema_migrations (sans risque).
+- Écarts métier à trancher par Elvis (pas des failles) : manager_has_feature('notifications') vrai pour FREE ;
+  projects_update laisse le client modifier titre/budget/description après acceptation ; attach_payment_proof ne lit pas
+  payment_proof_enabled (#168 fermée sans fusion : la preuve est facultative depuis #175, donc sans effet pratique).
 - 7 fichiers orphelins (comptes supprimés en sept.) dans profile-media : suppression manuelle proposée à Elvis.
-- PR #136 (06/12) en attente, remise à jour le 10/12 (conflit package-lock résolu, ne contient plus que la migration) :
-  politiques skills UPDATE/DELETE réservées aux admins + retrait GRANT anon sur admin_login_events. Le test d'écriture prouvant la faille skills n'a PAS pu tourner :
-  le rejouer (requête dans la PR) — avant correctif attendu maj=1 suppr=1, après correctif 0/0.
-- Supabase Auth : « Leaked password protection » désactivée (réglage du tableau de bord, action manuelle d'Elvis).
-- projects_update : un client peut encore modifier titre/budget/description de son projet après acceptation
-  (statut et manager protégés par trigger). À évaluer côté métier, pas une faille prouvée.
-- Signalement « talent / harcèlement » ouvert depuis le 05/12 (toujours `open` le 11/12, 5,8 j, seul en attente,
-  cible signalée une seule fois) : à traiter par Elvis.
-- (08/12) MFA admin NON imposé : admin_mfa_required = false et le seul superadmin n'a AUCUN facteur MFA vérifié ;
-  avec « Leaked password protection » désactivée, le compte superadmin ne tient qu'au mot de passe. Action manuelle
-  d'Elvis : activer le code à 6 chiffres sur son compte puis l'imposer depuis /lesid-01.
-- (08/12) Migration `mon_coeur_connecteur` appliquée en base mais absente du dépôt : demander à Elvis de confirmer qu'il
-  en est l'auteur et de l'ajouter à supabase/migrations ; le mot de passe du rôle mon_coeur doit rester hors du dépôt.
-- (08/12) Écart métier mineur : `manager_has_feature('notifications')` = vrai pour FREE alors que la grille des plans
-  la réserve à Pro. À trancher par Elvis (pas une faille).
-- App mobile fusionnée le 09-10/12, #156 fusionnée et create-payment redéployée le 11/12. PR #137 et #147 ouvertes,
-  hors production.
-- (08/12, toujours vrai le 11/12) admin_mfa_required = false, 0 admin avec MFA vérifié.
-- (11/12) PR #160 fusionnée sur main mais migration `20261211120000_masquer_cachet_et_nettoyer_grant` NON appliquée
-  (attend « publie »). Aujourd'hui 0 talent n'a de cachet masqué lisible par anon, donc rien d'exposé. Après
-  application : vérifier list_migrations. Elle recoupe #136 (retrait GRANT anon sur admin_login_events, déjà
-  `has_table_privilege('anon',…,'SELECT') = false` en base le 11/12).
-- (12/12) Rien n'a bougé depuis le 11/12 : main inchangée, #160 toujours non appliquée, #136/#139 sans conflit,
-  skills toujours modifiables par tout manager, MFA admin non imposé (0 facteur), signalement du 05/12 ouvert (6,8 j).
-  Supabase : 66 fonctions SECURITY DEFINER exécutables par authenticated (65 avant) → identifier la nouvelle demain
-  (aucune migration nouvelle en base, donc probablement un écart de comptage du linter).
-- (11/12) #136 et #139 toujours sans conflit avec main ; skills toujours modifiables par tout manager actif
-  (politiques inchangées), contrainte portfolio_items_url_safe absente, Detail.jsx:541/559 toujours href={item.url}.
-
-- (13/12) PR #168 ouverte (brouillon) : attach_payment_proof doit respecter payment_proof_enabled + écran app. Migration
-  à appliquer après validation. #136 (mergeable, CI « unstable » = prévisualisation Vercel) et #139 (clean) toujours en
-  attente ; #160 toujours NON appliquée ; MFA admin toujours non imposé (0 facteur) ; signalement du 05/12 ouvert (7,8 j).
-- (14/12) Rien n'a bougé depuis le 13/12 : main inchangée (dernier commit #167), dernière migration en base 20261210003710,
-  #136 (unstable = prévisualisation), #139 et #168 (clean) en attente, #160 toujours NON appliquée, skills toujours
-  modifiables par tout manager actif, attach_payment_proof ne lit toujours pas payment_proof_enabled (#168), MFA admin
-  non imposé (0 facteur), Leaked password protection désactivée, signalement du 05/12 ouvert (8,8 j).
-- (13/12) Base de test minuscule (5 profils, 1 demande, 1 projet, 1 avis) : les tests de lecture par rôle prouvent peu ;
-  refaire les tests requests/projects/reviews quand il y aura plus de données.
-
-- (17/12) Deux 409 sur POST /rest/v1/subscription_notification_events (cron de notifications d'abonnement) : doublon
-  refusé par contrainte d'unicité = idempotence voulue, pas une erreur.
-- (17/12) App mobile (src/app) : les `src={…}` de données (avatars, médias) ne sont pas un vecteur XSS (img/video
-  n'exécutent pas javascript:) ; les seuls sinks de navigation sont openExternal (liens talent, Talent.jsx:135),
-  la redirection SasPay (URL renvoyée par create-payment) et les notifications système (chemins internes fixes).
-  Les comptes admin/superadmin sont renvoyés vers AdminNotice (NativeApp.jsx:88). Requête de contrôle :
-  `grep -rn "dangerouslySetInnerHTML\|window.open(\|location.assign\|location.href *=" src`.
+- Base de test minuscule : refaire les tests requests/projects/reviews par rôle quand il y aura plus de données.
+- Workflows GitHub : actions tierces référencées par étiquette (softprops/action-gh-release@v2) avec contents: write et le
+  secret de signature dans le même job. FAIBLE : épingler par SHA réduirait le risque de chaîne d'approvisionnement.
 
 ## Rotation des domaines approfondis
 
@@ -250,12 +234,13 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-12 | (a) RLS des tables financières rôle par rôle (lecture) + RPC de paiement/abonnement |
 | 2026-12-13 | (a) RLS requests/projects/reviews par rôle (client, manager FREE/PRO, anon) + (f) changements du 13/12 (#164 create-payment, #167 réglage preuve) |
 | 2026-12-11 | (a) RLS lecture par rôle : messages, notifications, conversations, participants, manager_team_* + (c) Storage lu par anon + bundle mobile (#159) |
-| 2026-12-17 | (e) front de l'app mobile : sinks de navigation, src/href, garde admin, bundle mobile sans /lesid-01, secrets |
+| 2026-12-17 | (e) front de l'app mobile : sinks de navigation, src/href, garde admin, bundle mobile sans adresse admin, secrets |
 | 2026-12-18 | mode léger + revue rapide du front landing (#169, #170) et bundle mobile |
 | 2026-12-19 | (b)+(f) changements du jour : migration renommage DAN comparée fonction par fonction à la base, validation de paiement sans preuve, Edge Functions modifiées, garde admin de l'app et bundle mobile |
+| 2026-12-20 | (e)+(d) app native : mises à jour signées (plugin Java, script de signature, workflow, bundle publié vérifié), session native, liens externes ; (c) listing des buckets après #139 ; (b) admin_security_score |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
-Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change.
+Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
 
 ## Améliorations proposées du contrôle
 
@@ -311,6 +296,12 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 - (19/12) La comparaison des migrations par numéro ne marche pas (horodatages réécrits à l'application) : la tâche
   devrait dire de comparer par nom.
 
+- (20/12) Le dépôt est public : le carnet ne devrait plus vivre sur une branche de ce dépôt. Proposition : un dépôt privé
+  `kora-audit` (ou une note privée) lu et écrit par la tâche ; la tâche devrait alors pointer vers lui.
+- (20/12) Préciser dans la tâche comment extraire l'adresse admin pour le contrôle du bundle mobile (valeur web de
+  ADMIN_HOME), et ajouter le contrôle du bundle publié dans la release app-bundle (signature + grep).
+- (20/12) Pour les migrations « dépôt non appliquées », vérifier l'objet créé (trigger, politique) avant d'alerter.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -319,10 +310,11 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-07 | Prod saine ; Storage : profile-media listable par anon (prouvé) ; XSS possible via lien portfolio javascript: (schéma + code, test à rejouer) | #139 |
 | 2026-12-08 | Prod saine (0 erreur) ; logique métier saine (tests lecture OK) ; MFA admin non imposé (superadmin sans MFA) ; schéma mon_coeur ajouté hors dépôt, bien cloisonné | aucune |
 | 2026-12-10 | Prod saine (0 erreur Vercel, 4 × 403 logout bénins) ; Edge Functions saines ; npm audit 0 ; #139 et #136 remises à jour sur main (app sans CSP → filtre openExternal) ; test d'écriture encore expiré | aucune (#139, #136 mises à jour) |
-| 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans /lesid-01 ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
+| 2026-12-11 | Prod saine (0 erreur Vercel, 3 × 403 OPTIONS create-payment avant le correctif #156 déployé) ; RLS messagerie/notifications saines par rôle ; bundle mobile sans adresse admin ; npm audit 0 ; aucune faille nouvelle ; #136/#139 toujours en attente | aucune |
 | 2026-12-12 | Prod saine (0 erreur Vercel, 9 erreurs auth bénignes) ; tables financières saines par rôle ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160 toujours en attente | aucune |
 | 2026-12-13 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; RLS requests/projects/reviews saines par rôle ; npm audit 0 ; réglage « preuve de paiement » (#167) seulement côté interface (FAIBLE, corrigé) | #168 |
 | 2026-12-14 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; schéma mon_coeur et fermeture des inscriptions sains ; npm audit 0 ; aucune faille nouvelle ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-17 | Prod saine (0 erreur Vercel, 2 × 409 Supabase bénins) ; app mobile relue (sinks de navigation, garde admin), rien de neuf ; npm audit 0 ; #136/#139/#160/#168 toujours en attente | aucune |
-| 2026-12-18 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main = landing seulement (#169/#170), empreintes inchangées, npm audit 0, bundle mobile sans /lesid-01 ; #136/#139/#160/#168 toujours en attente | aucune |
+| 2026-12-18 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main = landing seulement (#169/#170), empreintes inchangées, npm audit 0, bundle mobile sans adresse admin ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-19 | Prod saine (0 erreur Vercel, 6 réponses 4xx Supabase bénignes) ; renommage DAN relu (fidèle, non appliqué, à appliquer avec le redéploiement de 2 Edge Functions) ; paiement sans preuve sain ; MFA admin retiré du site ; #168 renumérotée ; npm audit 0 | aucune (#168 mise à jour) |
+| 2026-12-20 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #136/#139 fusionnées et appliquées (vérifié), renommage DAN appliqué avec redéploiement ; mises à jour signées de l'app saines ; dépôt public expose ce carnet (ÉLEVÉ, action d'Elvis) ; 0 signalement ; npm audit 0 | aucune |
