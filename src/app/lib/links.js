@@ -1,3 +1,5 @@
+import { safeExternalUrl } from "@/lib/talentPortfolio"
+
 const LINK_APPS = [
   [/youtu\.?be/, "YouTube"], [/instagram\./, "Instagram"], [/tiktok\./, "TikTok"],
   [/facebook\.|fb\.watch|fb\.com/, "Facebook"], [/spotify\./, "Spotify"], [/soundcloud\./, "SoundCloud"],
@@ -16,7 +18,9 @@ export function linkAppName(url) {
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
+// L'app n'a pas la CSP du site : seul un lien http(s) est ouvert.
 export function openExternal(url) {
-  if (!url) return
-  window.open(url, "_blank", "noopener,noreferrer")
+  const safe = safeExternalUrl(url)
+  if (!safe) return
+  window.open(safe, "_blank", "noopener,noreferrer")
 }

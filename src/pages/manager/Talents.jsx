@@ -47,6 +47,7 @@ import { useI18n } from "@/i18n/kora-i18n.jsx"
 import {
   addTalentPortfolioLinks,
   deleteTalentPortfolioItems,
+  safeExternalUrl,
   uploadTalentPortfolioFiles,
 } from "@/lib/talentPortfolio"
 import { uploadTalentProfileMedia, resolveTalentProfileMediaBatch } from "@/lib/talentMedia"
@@ -345,10 +346,8 @@ function TalentEditor({
       .filter((item) => item.url)
 
     for (const item of normalizedLinks) {
-      try {
-        new URL(item.url)
-      } catch {
-        next.portfolioLinks = `Lien invalide : ${item.url}`
+      if (!safeExternalUrl(item.url)) {
+        next.portfolioLinks = `Lien invalide (http:// ou https:// attendu) : ${item.url}`
         break
       }
     }
