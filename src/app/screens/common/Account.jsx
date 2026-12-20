@@ -11,6 +11,7 @@ import { countPasswordBreaches, PWNED_PASSWORD_MESSAGE } from "@/lib/pwnedPasswo
 import { useTx } from "../../tx"
 import { Avatar, Field, Loading, Screen, Sheet, Switch, TopBar } from "../../ui"
 import { PasswordInput } from "../entry/Login"
+import { bundleLabel, checkForUpdate, liveUpdatesAvailable } from "../../lib/liveUpdate"
 
 const EMPTY = { name: "", phone: "", city: "", company: "", bio: "", avatar: "", cover_url: "" }
 
@@ -204,6 +205,12 @@ export default function Account() {
           </button>
         </div>
       )}
+      <div className="ka-stack" style={{ marginTop: 28, alignItems: "center", gap: 8 }}>
+        {bundleLabel(language) && <span className="ka-small">{tx("Version de l'app du", "App version from")} {bundleLabel(language)}</span>}
+        {liveUpdatesAvailable() && (
+          <button type="button" className="ka-btn sm ghost" onClick={() => checkForUpdate(tx, { force: true, manual: true })}>{tx("Rechercher une mise à jour", "Check for updates")}</button>
+        )}
+      </div>
       <Sheet open={confirmDelete} onClose={() => !deleting && setConfirmDelete(false)} title={tx("Supprimer ton compte ?", "Delete your account?")}>
         <p className="ka-sub" style={{ marginBottom: 16 }}>{tx("C'est définitif. Tes données et médias seront supprimés, sauf ce que la loi oblige à conserver ou anonymiser.", "This is permanent. Your data and media will be deleted, except what the law requires us to keep or anonymise.")}</p>
         <div className="ka-actions">
