@@ -14,6 +14,7 @@ Plateforme de booking de talents. Burkina Faso d'abord, puis Afrique de l'Ouest.
 - `npx vite build` : build seul
 - `npx cap sync android` : copie le build dans le projet Android
 - APK de test : workflow `.github/workflows/android-apk.yml` (release `app-preview`)
+- Mises à jour de l'app sans réinstallation : à chaque fusion sur main, la partie web signée part dans la release `app-bundle` (`scripts/app-bundle.mjs`). Tout changement natif (plugin, permission, Capacitor, Android) impose d'augmenter `NATIVE_LEVEL` dans `KoraUpdaterPlugin.java` et un nouvel APK.
 
 ## Dossiers
 - `src/pages`, `src/components` : site web

@@ -38,7 +38,19 @@ jobs:
       - name: Licences du SDK Android (déjà installé sur le serveur GitHub)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
       - run: npm ci
-      - run: npx vite build
+      - name: Numéro de la version web
+        run: echo "VITE_KORA_BUNDLE_VERSION=$(date -u +%s)" >> "$GITHUB_ENV"
+      # Version web pour l'app Google Play (sans paiement), publiée en mise à jour.
+      - name: Site pour Google Play
+        env:
+          VITE_KORA_STORE: play
+        run: |
+          npx vite build --outDir dist-play --emptyOutDir
+          node scripts/app-bundle.mjs stamp dist-play play
+      - name: Site pour l'APK direct
+        run: |
+          npx vite build
+          node scripts/app-bundle.mjs stamp dist direct
       - run: npx cap sync android
       - name: Construire l'APK
         working-directory: android
@@ -62,4 +74,32 @@ jobs:
             APK Android de test, construit automatiquement depuis `${{ github.ref_name }}` (commit ${{ github.sha }}), version 1.0.${{ github.run_number }}.
             Sur le téléphone : télécharger KORA.apk, l'ouvrir, autoriser l'installation depuis cette source.
           files: KORA.apk
+          overwrite_files: true
+      # Mises à jour sans réinstallation : seulement depuis main, et seulement si la clé de signature existe.
+      - name: Signer les mises à jour web
+        id: bundle
+        if: github.ref == 'refs/heads/main'
+        env:
+          KORA_UPDATE_SIGNING_KEY: ${{ secrets.KORA_UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$KORA_UPDATE_SIGNING_KEY" ]; then
+            echo "::notice::Secret KORA_UPDATE_SIGNING_KEY absent : mises à jour web non publiées."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/app-bundle.mjs pack dist direct app-bundle
+          node scripts/app-bundle.mjs pack dist-play play app-bundle
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Publier les mises à jour web
+        if: steps.bundle.outputs.ready == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-bundle
+          name: KORA — mises à jour de l'app
+          prerelease: true
+          make_latest: false
+          body: |
+            Mises à jour signées de l'app, téléchargées automatiquement par l'application (version ${{ env.VITE_KORA_BUNDLE_VERSION }}, commit ${{ github.sha }}).
+            Ne pas supprimer : les téléphones lisent manifest-direct.json et manifest-play.json ici.
+          files: app-bundle/*
           overwrite_files: true
