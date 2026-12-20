@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import { Preferences } from "@capacitor/preferences";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -122,12 +124,41 @@ async function fetchWithAuthRecovery(input, init) {
   return response;
 }
 
+// Dans l'app Android, la session est rangée dans le stockage natif (SharedPreferences),
+// écrit immédiatement sur le disque. Le stockage du navigateur interne peut être vidé
+// par certains optimiseurs de téléphone, ce qui déconnectait l'utilisateur à chaque ouverture.
+function nativeAuthStorage() {
+  const readLegacy = (key) => {
+    try { return window.localStorage.getItem(key); } catch { return null; }
+  };
+  return {
+    async getItem(key) {
+      const { value } = await Preferences.get({ key });
+      if (value !== null && value !== undefined) return value;
+      const legacy = readLegacy(key);
+      if (legacy) await Preferences.set({ key, value: legacy });
+      return legacy;
+    },
+    async setItem(key, value) {
+      await Preferences.set({ key, value });
+    },
+    async removeItem(key) {
+      await Preferences.remove({ key });
+      try { window.localStorage.removeItem(key); } catch { /* stockage indisponible */ }
+    },
+  };
+}
+
+const useNativeStorage =
+  Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("Preferences");
+
 export const supabase = createClient(
   supabaseUrl,
   supabasePublishableKey,
   {
     auth: {
       persistSession: true,
+      ...(useNativeStorage ? { storage: nativeAuthStorage() } : {}),
       autoRefreshToken: true,
       detectSessionInUrl: true,
       flowType: "pkce",
