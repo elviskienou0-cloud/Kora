@@ -23,13 +23,14 @@ function writeLastCheck(value) {
   try { localStorage.setItem(LAST_CHECK_KEY, String(value)) } catch { /* stockage indisponible */ }
 }
 
-async function checkForUpdate(tx, { force = false } = {}) {
+export async function checkForUpdate(tx, { force = false, manual = false } = {}) {
   if (!force && Date.now() - readLastCheck() < CHECK_EVERY_MS) return
   writeLastCheck(Date.now())
   let result
   try {
     result = await KoraUpdater.check()
   } catch {
+    if (manual) toast.error(tx("Vérification impossible. Réessaie plus tard.", "Could not check. Try again later."))
     return
   }
   if (result?.status === "ready") {
@@ -45,7 +46,17 @@ async function checkForUpdate(tx, { force = false } = {}) {
       duration: 15000,
       action: { label: tx("Télécharger", "Download"), onClick: () => window.open(channel === "play" ? PLAY_URL : APK_URL, "_blank", "noopener,noreferrer") },
     })
+  } else if (manual) {
+    toast(result?.status === "up_to_date" ? tx("KORA est à jour.", "KORA is up to date.") : tx("Vérification impossible. Réessaie plus tard.", "Could not check. Try again later."))
   }
+}
+
+export const liveUpdatesAvailable = available
+
+/** Date de la version web affichée, tirée de son numéro (horodatage UTC de construction). */
+export function bundleLabel(language = "fr") {
+  if (!BUNDLE_VERSION) return ""
+  return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(BUNDLE_VERSION * 1000))
 }
 
 /**
