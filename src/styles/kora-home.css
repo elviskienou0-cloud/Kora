@@ -249,6 +249,19 @@
 .kh-faq-item[open] summary svg{transform:rotate(45deg)}
 .kh-faq-item p{margin:0;padding:0 20px 18px;font-size:15px;line-height:1.65;color:var(--kh-muted)}
 
+/* ---------- Application Android ---------- */
+#app{scroll-margin-top:88px}
+.kh-app-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;padding:clamp(32px,5vw,56px);border-radius:32px;background:var(--kh-ink);color:#f4efe3}
+.kh-app-card .kh-eyebrow{border-color:rgba(212,166,80,.35);background:rgba(212,166,80,.08);color:#dcb15e}
+.kh-app-card .kh-accent{color:var(--kh-gold);border-color:rgba(212,166,80,.6)}
+.kh-app-lead{max-width:520px;margin:18px 0 28px;font-size:17px;line-height:1.6;color:rgba(244,239,227,.78)}
+.kh-app-note{margin:14px 0 0;font-size:14px;color:rgba(244,239,227,.6)}
+.kh-app-steps{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.kh-app-steps li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:20px;border:1px solid rgba(212,166,80,.2);background:rgba(255,255,255,.03);font-size:15px;line-height:1.55;color:rgba(244,239,227,.85)}
+.kh-app-steps span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--kh-gold);color:#17140f;font-weight:800;font-size:14px}
+.kh-app-icon{position:absolute;right:-18px;bottom:-22px;z-index:-1;color:rgba(212,166,80,.1)}
+@media (max-width:1020px){.kh-app-card{grid-template-columns:1fr;gap:28px}}
+
 /* ---------- Appel final ---------- */
 .kh-final{padding:20px 0 88px}
 .kh-final-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}

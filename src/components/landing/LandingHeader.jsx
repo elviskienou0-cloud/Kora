@@ -9,6 +9,7 @@ import ThemeToggle from "@/components/ThemeToggle.jsx"
 const NAV_LINKS = [
   { href: "/categories", label: "Catégories", en: "Categories", type: "route" },
   { href: "#pricing", label: "Abonnement", en: "Pricing", type: "anchor" },
+  { href: "#app", label: "Application", en: "App", type: "anchor" },
   { href: "/faq", label: "FAQ", en: "FAQ", type: "route" },
   { href: "/contact", label: "Contact", en: "Contact", type: "route" },
 ]
