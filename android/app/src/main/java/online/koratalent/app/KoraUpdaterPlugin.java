@@ -29,8 +29,9 @@ public class KoraUpdaterPlugin extends Plugin {
      * Niveau de la partie native. À augmenter à chaque changement qui exige un
      * nouvel APK (plugin, permission, version de Capacitor ou d'Android). La CI
      * le lit ici pour empêcher l'envoi d'une version web à un APK trop ancien.
+     * 2 : stockage natif de la session (@capacitor/preferences).
      */
-    static final int NATIVE_LEVEL = 1;
+    static final int NATIVE_LEVEL = 2;
 
     private static final String MANIFEST_BASE = "https://github.com/elviskienou0-cloud/Kora/releases/download/app-bundle/";
     private static final long MAX_MANIFEST_BYTES = 16 * 1024;
