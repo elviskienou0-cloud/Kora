@@ -198,13 +198,20 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   score_securite_dan, audit_skills_catalogue_admin_only, audit_storage_listing_portfolio_url. Edge Functions admin-users v37
   et delete-account v13 redéployées le 19/12 à 19:30 UTC, juste après le renommage : décalage DAN résolu.
 
+- (21/12) Le cron GitHub « subscription expiry notifications » (prévu 08:00 UTC) part avec 6 à 11 h de retard, parfois
+  deux fois ou pas du tout (aucun run le 14/12). Contrôle : `gh api repos/…/actions/workflows/subscription-expiry-notifications.yml/runs?per_page=10`.
+  Un jour sans run n'est pas une panne de KORA ; deux jours de suite = à signaler.
+- (21/12) Alertes linter attendues : 7 « RLS sans politique » (mon_coeur.echecs_auth, manager_team_invitations/members,
+  saspay_webhook_events, site_analytics_events/sessions, subscription_notification_events : accès RPC/service seulement),
+  4 anon SECURITY DEFINER (faux positifs connus), 67 authenticated (66 + admin_security_score du 20/12), mots de passe
+  fuités, 33 index inutilisés. Ne relever qu'un écart à ces nombres.
+
 ## Points à surveiller
 
-- (20/12) ÉTAT DU JOUR. Main a bougé : #136 et #139 FUSIONNÉES et leurs migrations APPLIQUÉES (skills UPDATE/DELETE
-  réservés aux admins, contrainte portfolio_items_url_safe, listing avatars/profile-media fermé à anon) ; #168 fermée
-  sans fusion ; #137 et #147 fermées ; #182-189 : score de sécurité DAN, version Google Play, APK officiel,
-  mises à jour signées, session native, page de téléchargement. Prod READY sur a9a0dab, 0 erreur Vercel, 0 réponse
-  4xx/5xx Supabase. AUCUNE PR ouverte. 0 signalement en attente (celui du 05/12 est traité).
+- (21/12) ÉTAT DU JOUR (mode léger). Main inchangé depuis a9a0dab (#189, 20/12), prod READY dessus, 0 erreur Vercel,
+  0 réponse 4xx/5xx Supabase (2 × 101 websocket), 0 erreur postgres/auth. Migrations et empreintes identiques au 20/12.
+  Edge Functions inchangées (dernier changement de supabase/functions le 19/12, déployé). AUCUNE PR ouverte.
+  0 signalement en attente. npm audit 0. Cron notifications d'abonnement du 21/12 pas encore parti à 17:40 UTC (retard habituel).
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -238,6 +245,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-18 | mode léger + revue rapide du front landing (#169, #170) et bundle mobile |
 | 2026-12-19 | (b)+(f) changements du jour : migration renommage DAN comparée fonction par fonction à la base, validation de paiement sans preuve, Edge Functions modifiées, garde admin de l'app et bundle mobile |
 | 2026-12-20 | (e)+(d) app native : mises à jour signées (plugin Java, script de signature, workflow, bundle publié vérifié), session native, liens externes ; (c) listing des buckets après #139 ; (b) admin_security_score |
+| 2026-12-21 | mode léger (main, migrations, empreintes inchangés) |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -302,6 +310,13 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   ADMIN_HOME), et ajouter le contrôle du bundle publié dans la release app-bundle (signature + grep).
 - (20/12) Pour les migrations « dépôt non appliquées », vérifier l'objet créé (trigger, politique) avant d'alerter.
 
+- (21/12) Le mode léger tient en 6 appels : requête « état » (empreintes + MFA + buckets + probe), list_migrations comparé
+  par nom, list_edge_functions, Vercel (déploiements + erreurs), query_logs (2 requêtes), signalements. Proposition : écrire
+  la requête « état » et la comparaison des migrations dans la tâche pour qu'elles soient reprises telles quelles.
+- (21/12) Rappel du lundi : aucune PR d'audit en attente, mais trois actions manuelles restent ouvertes depuis des jours
+  (MFA DAN, protection des mots de passe fuités, carnet hors du dépôt public). La tâche pourrait les sortir du rappel
+  hebdomadaire une fois faites, en lisant app_settings et le linter.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -318,3 +333,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-18 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main = landing seulement (#169/#170), empreintes inchangées, npm audit 0, bundle mobile sans adresse admin ; #136/#139/#160/#168 toujours en attente | aucune |
 | 2026-12-19 | Prod saine (0 erreur Vercel, 6 réponses 4xx Supabase bénignes) ; renommage DAN relu (fidèle, non appliqué, à appliquer avec le redéploiement de 2 Edge Functions) ; paiement sans preuve sain ; MFA admin retiré du site ; #168 renumérotée ; npm audit 0 | aucune (#168 mise à jour) |
 | 2026-12-20 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #136/#139 fusionnées et appliquées (vérifié), renommage DAN appliqué avec redéploiement ; mises à jour signées de l'app saines ; dépôt public expose ce carnet (ÉLEVÉ, action d'Elvis) ; 0 signalement ; npm audit 0 | aucune |
+| 2026-12-21 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes inchangés, 0 signalement, npm audit 0, aucune faille nouvelle ; rappel du lundi envoyé (MFA DAN, mots de passe fuités, carnet public) | aucune |
