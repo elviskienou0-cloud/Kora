@@ -318,6 +318,10 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   (MFA DAN, protection des mots de passe fuités, carnet hors du dépôt public). La tâche pourrait les sortir du rappel
   hebdomadaire une fois faites, en lisant app_settings et le linter.
 
+- (22/12) Le mode léger a tenu en 3 tours d'appels (requête « état » étendue avec auth_exec et reports_open, list_migrations
+  comparé par nom avec comm, Vercel + query_logs + advisors en parallèle). Proposition : quand le mode léger dure plus de
+  3 jours, regrouper l'historique en une ligne (« 21-24/12 mode léger, RAS ») pour garder le carnet court.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
