@@ -208,10 +208,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 
 ## Points à surveiller
 
-- (21/12) ÉTAT DU JOUR (mode léger). Main inchangé depuis a9a0dab (#189, 20/12), prod READY dessus, 0 erreur Vercel,
-  0 réponse 4xx/5xx Supabase (2 × 101 websocket), 0 erreur postgres/auth. Migrations et empreintes identiques au 20/12.
-  Edge Functions inchangées (dernier changement de supabase/functions le 19/12, déployé). AUCUNE PR ouverte.
-  0 signalement en attente. npm audit 0. Cron notifications d'abonnement du 21/12 pas encore parti à 17:40 UTC (retard habituel).
+- (22/12) ÉTAT DU JOUR (mode léger, 2e jour). Main inchangé depuis a9a0dab (#189, 20/12), prod READY dessus, 0 erreur Vercel,
+  0 réponse 4xx/5xx Supabase (5 × 101 websocket), 0 erreur postgres/auth. Migrations (comparées par nom), empreintes, buckets,
+  schémas et linter identiques au 21/12. Edge Functions inchangées. AUCUNE PR ouverte. 0 signalement. npm audit 0.
+  Cron notifications d'abonnement parti le 22/12 à 15:39 UTC (succès).
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -246,6 +246,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-19 | (b)+(f) changements du jour : migration renommage DAN comparée fonction par fonction à la base, validation de paiement sans preuve, Edge Functions modifiées, garde admin de l'app et bundle mobile |
 | 2026-12-20 | (e)+(d) app native : mises à jour signées (plugin Java, script de signature, workflow, bundle publié vérifié), session native, liens externes ; (c) listing des buckets après #139 ; (b) admin_security_score |
 | 2026-12-21 | mode léger (main, migrations, empreintes inchangés) |
+| 2026-12-22 | mode léger (2e jour : main, migrations, empreintes, linter inchangés) |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -334,3 +335,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-19 | Prod saine (0 erreur Vercel, 6 réponses 4xx Supabase bénignes) ; renommage DAN relu (fidèle, non appliqué, à appliquer avec le redéploiement de 2 Edge Functions) ; paiement sans preuve sain ; MFA admin retiré du site ; #168 renumérotée ; npm audit 0 | aucune (#168 mise à jour) |
 | 2026-12-20 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #136/#139 fusionnées et appliquées (vérifié), renommage DAN appliqué avec redéploiement ; mises à jour signées de l'app saines ; dépôt public expose ce carnet (ÉLEVÉ, action d'Elvis) ; 0 signalement ; npm audit 0 | aucune |
 | 2026-12-21 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes inchangés, 0 signalement, npm audit 0, aucune faille nouvelle ; rappel du lundi envoyé (MFA DAN, mots de passe fuités, carnet public) | aucune |
+| 2026-12-22 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0, aucune faille nouvelle | aucune |
