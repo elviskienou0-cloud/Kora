@@ -198,6 +198,10 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   score_securite_dan, audit_skills_catalogue_admin_only, audit_storage_listing_portfolio_url. Edge Functions admin-users v37
   et delete-account v13 redéployées le 19/12 à 19:30 UTC, juste après le renommage : décalage DAN résolu.
 
+- (23/12) Un 500 de subscription-notifications se diagnostique en 2 requêtes : edge_logs filtrés sur status 401 (chemin RPC
+  appelé par la fonction, user-agent Deno) puis `function_logs` récents (`select timestamp, event_message from logs where
+  source='function_logs'`) qui donnent le code PostgREST. PGRST303 « JWT issued at future » = horloge Supabase, pas KORA.
+  Ne pas relancer le workflow soi-même : il envoie des e-mails (interdit au contrôle).
 - (21/12) Le cron GitHub « subscription expiry notifications » (prévu 08:00 UTC) part avec 6 à 11 h de retard, parfois
   deux fois ou pas du tout (aucun run le 14/12). Contrôle : `gh api repos/…/actions/workflows/subscription-expiry-notifications.yml/runs?per_page=10`.
   Un jour sans run n'est pas une panne de KORA ; deux jours de suite = à signaler.
@@ -208,10 +212,15 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 
 ## Points à surveiller
 
-- (22/12) ÉTAT DU JOUR (mode léger, 2e jour). Main inchangé depuis a9a0dab (#189, 20/12), prod READY dessus, 0 erreur Vercel,
-  0 réponse 4xx/5xx Supabase (5 × 101 websocket), 0 erreur postgres/auth. Migrations (comparées par nom), empreintes, buckets,
-  schémas et linter identiques au 21/12. Edge Functions inchangées. AUCUNE PR ouverte. 0 signalement. npm audit 0.
-  Cron notifications d'abonnement parti le 22/12 à 15:39 UTC (succès).
+- (23/12) ÉTAT DU JOUR (mode léger, 3e jour). Main inchangé depuis a9a0dab (#189, 20/12), prod READY dessus, 0 erreur Vercel.
+  Migrations, empreintes (102/89/22/17), buckets, schémas, linter (7/4/67/1/33) identiques. Edge Functions inchangées. AUCUNE PR
+  ouverte. 0 signalement. npm audit 0. ⚠️ Cron notifications d'abonnement du 23/12 (15:36 UTC) en ÉCHEC : subscription-notifications
+  a renvoyé 500 car l'appel RPC expire_due_subscriptions (clé secrète du service) a été refusé par PostgREST en 401
+  « PGRST303 JWT issued at future » (décalage d'horloge côté Supabase, pas une erreur de code ni de clé). Les abonnements échus
+  n'ont donc pas été expirés par ce run ni les rappels envoyés (le cron SQL expire_due_subscriptions tourne quand même chaque
+  minute). À surveiller le 24/12 : si le run échoue encore, relancer le workflow à la main (Actions > Run workflow) ou ouvrir un
+  ticket Supabase. 4 × 401 côté client le 23/12 à 11:19 (même utilisateur, juste après un rafraîchissement de jeton) : même cause
+  probable, la session s'est rétablie dans la seconde.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -247,6 +256,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-20 | (e)+(d) app native : mises à jour signées (plugin Java, script de signature, workflow, bundle publié vérifié), session native, liens externes ; (c) listing des buckets après #139 ; (b) admin_security_score |
 | 2026-12-21 | mode léger (main, migrations, empreintes inchangés) |
 | 2026-12-22 | mode léger (2e jour : main, migrations, empreintes, linter inchangés) |
+| 2026-12-23 | mode léger (3e jour) + diagnostic de l'échec du cron de notifications d'abonnement |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -322,6 +332,10 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   comparé par nom avec comm, Vercel + query_logs + advisors en parallèle). Proposition : quand le mode léger dure plus de
   3 jours, regrouper l'historique en une ligne (« 21-24/12 mode léger, RAS ») pour garder le carnet court.
 
+- (23/12) subscription-notifications : un seul essai par jour, sans nouvelle tentative. Proposition de code (non faite, à
+  valider) : réessayer une fois après 2 s quand PostgREST renvoie PGRST303, et ajouter `workflow_dispatch` de rattrapage le soir
+  si le run du matin a échoué. La tâche pourrait aussi lire le dernier run de ce workflow à l'étape 2 (fait aujourd'hui).
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -340,3 +354,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-20 | Prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #136/#139 fusionnées et appliquées (vérifié), renommage DAN appliqué avec redéploiement ; mises à jour signées de l'app saines ; dépôt public expose ce carnet (ÉLEVÉ, action d'Elvis) ; 0 signalement ; npm audit 0 | aucune |
 | 2026-12-21 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes inchangés, 0 signalement, npm audit 0, aucune faille nouvelle ; rappel du lundi envoyé (MFA DAN, mots de passe fuités, carnet public) | aucune |
 | 2026-12-22 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0, aucune faille nouvelle | aucune |
+| 2026-12-23 | Mode léger : prod saine (0 erreur Vercel), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; cron notifications d'abonnement en échec (500, PGRST303 horloge Supabase) | aucune |
