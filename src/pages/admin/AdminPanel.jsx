@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import {
   AlertTriangle,
   Loader2,
@@ -9,7 +9,6 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { APP_PARAMS } from "@/lib/app-params"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/AuthContext"
 import { queryClient } from "@/lib/queryClient"
@@ -31,6 +30,12 @@ import AdminAnnouncements from "@/pages/admin/Announcements.jsx"
 import AdminSettings from "@/pages/admin/Settings.jsx"
 import AdminPlans from "@/pages/admin/Plans.jsx"
 import AdminAssociateDashboard from "@/pages/admin/AdminAssociateDashboard.jsx"
+import AdminCategories from "@/pages/admin/Categories.jsx"
+import AdminReviews from "@/pages/admin/Reviews.jsx"
+import AdminNotifications from "@/pages/admin/AdminNotifications.jsx"
+import PlatformReport from "@/pages/admin/PlatformReport.jsx"
+import AdminMaintenance from "@/pages/admin/Maintenance.jsx"
+import AdminAbout from "@/pages/admin/About.jsx"
 import AdminAdministrators from "@/pages/admin/Administrators.jsx"
 
 const VIEW_LABELS = {
@@ -42,7 +47,7 @@ const VIEW_LABELS = {
   projects: "Projets",
   requests: "Demandes",
   messages: "Messages",
-  moderation: "Modération",
+  moderation: "Signalements",
   payments: "Paiements",
   subscriptions: "Abonnements",
   logs: "Logs",
@@ -50,7 +55,16 @@ const VIEW_LABELS = {
   settings: "Paramètres administration",
   administrators: "Admins & associés",
   audience: "Statistiques",
+  categories: "Catégories",
+  reviews: "Avis & Évaluations",
+  notifications: "Notifications",
+  reports: "Rapports",
+  maintenance: "Maintenance",
+  about: "À propos",
 }
+
+// Ces pages ont déjà leur titre et leur bouton « Actualiser ».
+const OWN_HEADER = new Set(["users", "managers", "clients", "talents", "projects", "requests", "messages", "payments", "subscriptions", "logs", "announcements", "administrators"])
 
 export default function AdminPanel() {
   const location = useLocation()
@@ -191,6 +205,18 @@ export default function AdminPanel() {
         )
       case "administrators":
         return <AdminAdministrators />
+      case "categories":
+        return <AdminCategories />
+      case "reviews":
+        return <AdminReviews />
+      case "notifications":
+        return <AdminNotifications />
+      case "reports":
+        return <PlatformReport canSeeSecurity={adminAccess?.access_level === "dan"} />
+      case "maintenance":
+        return <AdminMaintenance canEdit={adminAccess?.access_level === "dan"} />
+      case "about":
+        return <AdminAbout />
       case "dashboard":
       default:
         return <AdminDashboardView onNavigate={goTo} />
@@ -260,6 +286,10 @@ export default function AdminPanel() {
     return <AdminAssociateDashboard />
   }
 
+  if (view === "dashboard" && user?.role === "dan") {
+    return <Navigate to="/lesid-01/ceo" replace />
+  }
+
   if (view === "dashboard") {
     return <AdminDashboardView onNavigate={goTo} />
   }
@@ -270,14 +300,11 @@ export default function AdminPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      {!OWN_HEADER.has(view) && <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight">
             {VIEW_LABELS[view] || VIEW_LABELS.dashboard}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {APP_PARAMS?.name || "KORA"} — administration réelle connectée à Supabase
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -304,7 +331,7 @@ export default function AdminPanel() {
           Actualiser
           </Button>
         </div>
-      </div>
+      </div>}
 
       {!authUserId && (
         <Card className="border-amber-500/30 bg-amber-500/5">

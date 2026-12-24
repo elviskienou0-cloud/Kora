@@ -1,7 +1,7 @@
 import { usePresenceTracker } from "@/lib/presence"
 import { useGlobalNotificationAlerts } from "@/hooks/useGlobalNotificationAlerts"
 import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
-import { useEffect, useRef, useState } from "react"
+import { lazy, useEffect, useRef, useState } from "react"
 import {
   Outlet,
   NavLink,
@@ -48,7 +48,8 @@ import AnnouncementTicker from "@/components/AnnouncementTicker.jsx"
 import ThemeToggle from "@/components/ThemeToggle.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 import "@/styles/superadmin-glass.css"
-import "@/styles/dan-shell.css"
+
+const CeoShell = lazy(() => import("@/components/admin/ceo/CeoShell.jsx"))
 
 function getTabItems(role, language, managerPlanAccess) {
   const en = language === "en"
@@ -203,84 +204,6 @@ function getMenuItems(t) {
       },
     ],
 
-    dan: [
-      {
-        label: "Tableau de bord DAN",
-        href: "/lesid-01/ceo",
-        icon: Crown,
-      },
-      {
-        label: "Administrateurs",
-        href: "/lesid-01?view=administrators",
-        icon: UserCog,
-      },
-      {
-        label: "Utilisateurs",
-        href: "/lesid-01?view=users",
-        icon: Users,
-      },
-      {
-        label: "Managers",
-        href: "/lesid-01?view=managers",
-        icon: UserCheck,
-      },
-      {
-        label: "Clients",
-        href: "/lesid-01?view=clients",
-        icon: Users,
-      },
-      {
-        label: "Talents",
-        href: "/lesid-01?view=talents",
-        icon: ContactRound,
-      },
-      {
-        label: "Demandes",
-        href: "/lesid-01?view=requests",
-        icon: ClipboardList,
-      },
-      {
-        label: "Messages",
-        href: "/lesid-01?view=messages",
-        icon: MessageCircle,
-      },
-      {
-        label: "Projets",
-        href: "/lesid-01?view=projects",
-        icon: BriefcaseBusiness,
-      },
-      {
-        label: "Paiements",
-        href: "/lesid-01?view=payments",
-        icon: WalletCards,
-      },
-      {
-        label: "Abonnements",
-        href: "/lesid-01?view=subscriptions",
-        icon: CreditCard,
-      },
-      {
-        label: "Annonces",
-        href: "/lesid-01?view=announcements",
-        icon: Megaphone,
-      },
-      {
-        label: "Modération",
-        href: "/lesid-01?view=moderation",
-        icon: ShieldCheck,
-      },
-      {
-        label: "Logs",
-        href: "/lesid-01?view=logs",
-        icon: ScrollText,
-      },
-      {
-        label: "Paramètres",
-        href: "/lesid-01?view=settings",
-        icon: Settings,
-      },
-    ],
-
     admin: [
       {
         label: "Vue d’ensemble",
@@ -406,36 +329,6 @@ function getMenuItems(t) {
   }
 }
 
-
-const SUPERADMIN_NAV_GROUPS = [
-  { label: "Pilotage", icon: LayoutDashboard, items: [
-    { label: "Vue d’ensemble", href: "/lesid-01/ceo", icon: LayoutDashboard, view: "dashboard" },
-    { label: "Analytics et audience", href: "/lesid-01?view=audience", icon: BarChart3, view: "audience" },
-  ]},
-  { label: "Gestion", icon: Users, items: [
-    { label: "Utilisateurs", href: "/lesid-01?view=users", icon: Users, view: "users" },
-    { label: "Talents", href: "/lesid-01?view=talents", icon: ContactRound, view: "talents" },
-    { label: "Projets", href: "/lesid-01?view=projects", icon: BriefcaseBusiness, view: "projects" },
-    { label: "Demandes", href: "/lesid-01?view=requests", icon: ClipboardList, view: "requests" },
-  ]},
-  { label: "Support et modération", icon: ShieldCheck, items: [
-    { label: "Messages", href: "/lesid-01?view=messages", icon: MessageCircle, view: "messages" },
-    { label: "Signalements", href: "/lesid-01?view=moderation", icon: ShieldCheck, view: "moderation" },
-  ]},
-  { label: "Finances", icon: WalletCards, items: [
-    { label: "Paiements", href: "/lesid-01?view=payments", icon: WalletCards, view: "payments" },
-    { label: "Abonnements", href: "/lesid-01?view=subscriptions", icon: CreditCard, view: "subscriptions" },
-  ]},
-  { label: "Administration", icon: UserCog, items: [
-    { label: "Administrateurs", href: "/lesid-01?view=administrators", icon: UserCog, view: "administrators" },
-    { label: "Annonces", href: "/lesid-01?view=announcements", icon: Megaphone, view: "announcements" },
-    { label: "Paramètres globaux", href: "/lesid-01?view=settings", icon: Settings, view: "settings" },
-    { label: "Connexions admin", href: "/lesid-01/securite", icon: KeyRound, view: "securite" },
-  ]},
-  { label: "Système", icon: ScrollText, items: [
-    { label: "Journaux et audit", href: "/lesid-01?view=logs", icon: ScrollText, view: "logs" },
-  ]},
-]
 
 function getRoleLabels(t) {
   return {
@@ -661,18 +554,12 @@ export default function KoraLayout() {
     <aside className="kora-workspace-sidebar-content flex flex-col h-full">
       <div className="p-5 border-b border-sidebar-border">
         <Link to={homeHref} className="flex items-center gap-2.5 group">
-          {role === "dan" ? (
-            <span className="kora-dan-brand">
-              <img src={koraLogo} alt="" />
-              <span className="kora-dan-word">KORA</span>
-              <span className="kora-dan-chip">DAN</span>
-            </span>
-          ) : role === "admin" ? (
+          {role === "admin" ? (
             <>
               <img src={koraLogo} alt="Logo KORA" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
               <span className="min-w-0">
                 <span className="block text-[25px] font-black leading-none tracking-tight text-[#e5ad25]">KORA</span>
-                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">{role === "dan" ? "DAN" : "Talent · Opportunité · Réussite"}</span>
+                <span className="mt-1 block text-[9px] font-bold tracking-[0.13em] text-white/75">Talent · Opportunité · Réussite</span>
               </span>
             </>
           ) : (
@@ -687,38 +574,7 @@ export default function KoraLayout() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4">
-        {role === "dan" ? (
-          <div className="space-y-4">
-            {SUPERADMIN_NAV_GROUPS.map((group) => (
-              <section key={group.label} className="space-y-1">
-                <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">{group.label}</p>
-                {group.items.map((item) => {
-                  const ItemIcon = item.icon
-                  const active = item.view === "securite"
-                    ? location.pathname === "/lesid-01/securite"
-                    : item.view === "dashboard"
-                    ? location.pathname === "/lesid-01/ceo" || (location.pathname === "/lesid-01" && !location.search)
-                    : location.pathname === "/lesid-01" && new URLSearchParams(location.search).get("view") === item.view
-                  return (
-                    <Link
-                      key={item.view}
-                      to={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => isMobile && setSidebarOpen(false)}
-                      className={cn(
-                        "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                        active ? "kora-superadmin-active-nav" : "text-white/85 hover:bg-white/10 hover:text-white"
-                      )}
-                    >
-                      <ItemIcon className="h-[18px] w-[18px] shrink-0 text-current" />
-                      <span>{item.label}</span>
-                    </Link>
-                  )
-                })}
-              </section>
-            ))}
-          </div>
-        ) : role === "admin" ? (
+        {role === "admin" ? (
           <div className="space-y-4">
             {["Pilotage", "Gestion", "Finances", "Administration"].map((section) => {
               const sectionItems = menu.filter((item) => item.section === section)
@@ -781,12 +637,6 @@ export default function KoraLayout() {
       )}
 
       <div className="p-3 border-t border-sidebar-border">
-        {role === "dan" && (
-          <div className="kora-dan-tools">
-            <ThemeToggle />
-            <LanguageSwitcher compact />
-          </div>
-        )}
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -805,8 +655,8 @@ export default function KoraLayout() {
                 <Crown className="h-6 w-6" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold text-white">{role === "dan" ? user?.name || "KORA" : "KORA Admin"}</span>
-                <span className="mt-0.5 block truncate text-[10px] text-white/65">DAN</span>
+                <span className="block truncate text-xs font-semibold text-white">KORA Admin</span>
+                <span className="mt-0.5 block truncate text-[10px] text-white/65">Administration</span>
               </span>
               <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-[#111]" aria-label="En ligne" />
               <ChevronDown className={cn("h-4 w-4 shrink-0 text-white/60 transition-transform", menuOpen && "rotate-180")} />
@@ -927,10 +777,10 @@ export default function KoraLayout() {
   // RENDER
   // ==========================================================
 
+  if (role === "dan") return <CeoShell user={user} onLogout={handleLogout} />
+
   return (
-    <div className={cn("kora-workspace min-h-screen flex", role === "dan" ? "kora-superadmin-glass kora-dan" : "bg-background")}
-      data-kora-role={role || "client"}
-      data-kora-page={role === "dan" && location.pathname === "/lesid-01/ceo" ? "dan-home" : undefined}>
+    <div className="kora-workspace min-h-screen flex bg-background" data-kora-role={role || "client"}>
       {!isMobile && (
         <div className="kora-workspace-sidebar w-64 shrink-0 h-screen sticky top-0 text-sidebar-foreground">
           {renderSidebarContent()}
@@ -1018,7 +868,7 @@ export default function KoraLayout() {
                 <div className="relative">
                   <button type="button" onClick={() => setAdminTopbarMenuOpen((open) => !open)} aria-expanded={adminTopbarMenuOpen} className="kora-admin-account-trigger">
                     <span className="kora-admin-avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</span>
-                    <span>{role === "dan" ? "DAN" : "Admin"}</span>
+                    <span>Admin</span>
                     <ChevronDown className="h-4 w-4" />
                   </button>
                   {adminTopbarMenuOpen && (
