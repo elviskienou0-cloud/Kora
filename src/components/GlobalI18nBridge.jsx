@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useI18n, translations } from "@/i18n/kora-i18n.jsx"
+import { PAGE_COPY } from "@/i18n/page-copy.js"
 
 const SKIP_TAGS = new Set(["SCRIPT","STYLE","NOSCRIPT","INPUT","TEXTAREA","SELECT","OPTION","CODE","PRE"])
 const ATTRIBUTES = ["placeholder","title","aria-label","aria-description"]
@@ -23,6 +24,12 @@ function buildLanguageMaps() {
     if (!french || !english || french === english) continue
     frToEn.set(french, english); enToFr.set(english, french)
   }
+  for (const [french, english] of PAGE_COPY) {
+    if (!frToEn.has(french)) frToEn.set(french, english)
+    if (!enToFr.has(english)) enToFr.set(english, french)
+  }
+  // Un mot écrit pareil en français et en anglais (« Contact ») ne se traduit pas.
+  enToFr.delete("Contact")
   return { frToEn, enToFr }
 }
 const LANGUAGE_MAPS = buildLanguageMaps()

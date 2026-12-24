@@ -455,11 +455,11 @@ html:not(.dark) .kora-lp .kora-theme-toggle { color:#3B3323!important; backgroun
   backdrop-filter: blur(22px) saturate(1.4);
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
 }
-.kora-floating-navigation-shell a,
+.kora-floating-navigation-shell a:not([class*="bg-primary"]),
 .kora-floating-navigation-shell button:not([class*="bg-primary"]):not([class*="bg-gold"]) {
   color: inherit;
 }
-.kora-floating-navigation-shell a:hover,
+.kora-floating-navigation-shell a:not([class*="bg-primary"]):hover,
 .kora-floating-navigation-shell button:hover {
   color: hsl(var(--foreground));
 }

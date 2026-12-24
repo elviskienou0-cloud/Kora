@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
-import { Sparkles, Mail, ArrowRight, ArrowLeft } from "lucide-react"
+import { Mail, ArrowRight, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/
 import { Separator } from "@/components/ui/separator"
 import { APP_PARAMS } from "@/lib/app-params"
 import { supabase } from "@/lib/supabase"
+import koraLogo from "@/assets/kora-logo.svg"
 
 export default function ForgotPassword() {
   const navigate = useNavigate()
@@ -58,7 +59,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-background via-accent/30 to-background py-12 px-4 kora-public-shell kora-auth-page">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-background via-accent/30 to-background pt-28 pb-12 px-4 kora-public-shell kora-auth-page">
       <LandingHeader />
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-gold/20 blur-3xl" />
@@ -72,8 +73,8 @@ export default function ForgotPassword() {
         className="w-full max-w-md relative z-10"
       >
         <Link to="/" className="flex items-center justify-center gap-3 mb-8 group">
-          <div className="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center shadow-lg shadow-gold/30 group-hover:scale-105 transition-transform">
-            <Sparkles className="h-6 w-6 text-primary-foreground" strokeWidth={2.5} />
+          <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm ring-1 ring-border group-hover:ring-gold/50 group-hover:scale-105 transition-all">
+            <img src={koraLogo} alt="" className="w-full h-full object-cover" />
           </div>
           <div className="flex flex-col items-start">
             <span className="text-2xl font-black gold-text-gradient">{APP_PARAMS.name}</span>
@@ -81,7 +82,7 @@ export default function ForgotPassword() {
           </div>
         </Link>
 
-        <Card className="shadow-2xl shadow-gold/5 border-gold/10 overflow-hidden">
+        <Card className="relative shadow-2xl shadow-gold/5 border-gold/10 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 gold-gradient" />
           <CardHeader className="text-center pb-2 pt-8">
             <h1 className="text-3xl font-black tracking-tight mb-2">Mot de passe oublié</h1>

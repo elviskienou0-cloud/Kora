@@ -71,7 +71,7 @@ export default function Analytics() {
           <span className="ka-overline">{tx("Taux d'acceptation", "Acceptance rate")}</span>
           <b style={{ fontFamily: "Sora, Inter, sans-serif", fontSize: 32 }}>{rate} %</b>
           <div className="ka-progress"><span style={{ width: `${rate}%` }} /></div>
-          <span className="ka-small">{tx(`${accepted} acceptées sur ${total} demandes · ${d.completed_projects || 0} projets terminés`, `${accepted} accepted of ${total} requests · ${d.completed_projects || 0} completed projects`)}</span>
+          <span className="ka-small">{tx(`${accepted} acceptée${accepted > 1 ? "s" : ""} sur ${total} demande${total > 1 ? "s" : ""} · ${d.completed_projects || 0} projet${d.completed_projects > 1 ? "s" : ""} terminé${d.completed_projects > 1 ? "s" : ""}`, `${accepted} accepted of ${total} requests · ${d.completed_projects || 0} completed projects`)}</span>
         </div>
         <div className="ka-stats">
           {tiles.map(([label, value]) => <div key={label} className="ka-stat"><b>{Number(value || 0)}</b><span className="ka-small">{label}</span></div>)}
@@ -86,7 +86,7 @@ export default function Analytics() {
                   <span className="ka-small ka-row" style={{ gap: 4 }}><Star size={12} className="ka-ic-gold" fill="currentColor" />{Number(t.rating || 0).toFixed(1).replace(".", ",")} · {t.reviews_count || 0} {tx("avis", "reviews")}</span>
                 </div>
                 <div className="ka-progress"><span style={{ width: `${(Number(t.completed_projects || 0) / maxDone) * 100}%` }} /></div>
-                <span className="ka-small">{t.category || "—"} · {t.completed_projects || 0} {tx("projets terminés", "completed projects")}</span>
+                <span className="ka-small">{t.category || "—"} · {t.completed_projects || 0} {t.completed_projects > 1 ? tx("projets terminés", "completed projects") : tx("projet terminé", "completed project")}</span>
               </div>
             ))}
           </div>

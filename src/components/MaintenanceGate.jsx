@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Navigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/lib/AuthContext.jsx"
-import { supabase } from "@/lib/supabase"
+import { fetchPublicSetting } from "@/lib/supabase"
 import MaintenancePage from "@/pages/Maintenance.jsx"
 import { adminHomeFor } from "@/lib/adminRoutes.js"
 
@@ -12,6 +12,10 @@ const ANONYMOUS_AUTH_PATHS = new Set([
   "/reset-password",
   "/auth/callback",
 ])
+
+// Pendant la vérification du compte, ces écrans restent affichés : les démonter
+// effacerait le formulaire et le message d'erreur de la connexion.
+const FORM_AUTH_PATHS = new Set(["/login", "/register", "/forgot-password", "/reset-password"])
 
 function LoadingMaintenanceCheck() {
   return (
@@ -25,18 +29,16 @@ export default function MaintenanceGate({ children }) {
   const { user, isLoading } = useAuth()
   const location = useLocation()
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(null)
+  const [started, setStarted] = useState(false)
+
+  useEffect(() => {
+    if (!isLoading) setStarted(true)
+  }, [isLoading])
 
   const refreshMaintenanceStatus = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from("app_settings")
-        .select("value")
-        .eq("key", "maintenance_mode")
-        .eq("is_public", true)
-        .maybeSingle()
-
-      if (error) throw error
-      setMaintenanceEnabled(data?.value === true || data?.value === "true")
+      const value = await fetchPublicSetting("maintenance_mode")
+      setMaintenanceEnabled(value === true || value === "true")
     } catch (error) {
       console.error("KORA maintenance status:", error)
       setMaintenanceEnabled((current) => current ?? false)
@@ -50,7 +52,7 @@ export default function MaintenanceGate({ children }) {
       if (document.visibilityState === "visible") {
         void refreshMaintenanceStatus()
       }
-    }, 5000)
+    }, 60_000)
 
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") {
@@ -72,7 +74,7 @@ export default function MaintenanceGate({ children }) {
   const isAdmin = ADMIN_ROLES.has(role)
   const currentPath = `${location.pathname}${location.search}${location.hash}`
 
-  if (isLoading) return <LoadingMaintenanceCheck />
+  if (isLoading && !(started && FORM_AUTH_PATHS.has(location.pathname))) return <LoadingMaintenanceCheck />
 
   if (isAdmin) {
     if (location.pathname === "/maintenance") {

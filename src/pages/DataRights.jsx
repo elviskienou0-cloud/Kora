@@ -159,7 +159,7 @@ export default function DataRights() {
           <CardDescription>
             L'export inclut vos informations de connexion utiles, votre profil,
             vos consentements, vos données métier dont vous êtes propriétaire
-            ou auteur, ainsi que le manifeste de vos fichiers Storage. Les
+            ou auteur, ainsi que la liste de vos fichiers. Les
             références administratives d'autres données ne sont pas exportées
             comme si elles vous appartenaient.
           </CardDescription>
@@ -228,7 +228,7 @@ export default function DataRights() {
       </Card>
 
       <p className="text-sm text-muted-foreground">
-        Les fichiers eux-mêmes restent dans Supabase Storage : l'export JSON
+        Les fichiers eux-mêmes restent sur les serveurs de KORA : l'export JSON
         contient leur chemin et leurs métadonnées. Pour une demande qui n'est
         pas automatisée ici (rectification, opposition ou demande complémentaire), contactez{" "}
         <a

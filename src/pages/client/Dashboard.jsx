@@ -227,7 +227,7 @@ export default function ClientDashboard() {
 
           supabase
             .from("requests")
-            .select("*")
+            .select("*, talent_profiles ( first_name, last_name, title )")
             .eq("client_id", user.id)
             .order("created_at", { ascending: false })
             .limit(5),
@@ -465,7 +465,7 @@ export default function ClientDashboard() {
                             </p>
 
                             <p className="text-xs text-muted-foreground">
-                              {request.id}
+                              {request.title || "—"}
                             </p>
                           </div>
                         </div>

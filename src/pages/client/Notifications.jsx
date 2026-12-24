@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/lib/AuthContext"
 import { supabase } from "@/lib/supabase"
 import { queryClient } from "@/lib/queryClient"
+import { notificationTarget } from "@/lib/notificationTarget.js"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { Chip, ChipRow, PageHead } from "@/components/kora/mobile.jsx"
@@ -25,6 +27,7 @@ import NotificationSoundSettings from "@/components/NotificationSoundSettings.js
 const PAGE_SIZE = 10
 
 export default function ClientNotifications() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const { t, language } = useI18n()
   const userId = user?.authId || user?.id || null
@@ -214,6 +217,7 @@ export default function ClientNotifications() {
           <div className="space-y-2">
             {notifications.map((notification) => {
               const unread = !notification.is_read && !notification.read_at
+              const target = notificationTarget(notification, user?.role)
 
               return (
                 <Card
@@ -245,6 +249,19 @@ export default function ClientNotifications() {
                           {notification.message || ""}
                         </p>
 
+                        {target && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mr-1 mt-2 h-8 rounded-full px-4 text-xs"
+                            onClick={() => {
+                              if (unread) void markRead(notification)
+                              navigate(target)
+                            }}
+                          >
+                            {language === "en" ? "Open" : "Ouvrir"}
+                          </Button>
+                        )}
                         {unread && (
                           <Button variant="ghost" size="sm" className="mt-2 h-8 rounded-full px-3 text-xs" onClick={() => markRead(notification)}>
                             <Check className="mr-1.5 h-3.5 w-3.5" /> {t("notifications.markRead")}

@@ -72,7 +72,8 @@ return ["pending", "accepted", "in_progress"].includes(value)
 export default function ManagerDashboard() {
 const navigate = useNavigate()
 const { user, isLoading: authLoading } = useAuth()
-const { t } = useI18n()
+const { t, language } = useI18n()
+  const locale = language === "en" ? "en-GB" : "fr-FR"
 
 const [talents, setTalents] = useState([])
 const [requests, setRequests] = useState([])
@@ -236,7 +237,7 @@ const weeklyRequests = useMemo(() => {
     }).length
 
     return {
-      name: date.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", ""),
+      name: date.toLocaleDateString(locale, { weekday: "short" }).replace(".", ""),
       value,
     }
   })
@@ -362,7 +363,7 @@ return (
                 key={request.id}
                 leading={<span className="kx-row-icon"><ClipboardList className="h-5 w-5" /></span>}
                 title={request.title || `Demande #${String(request.id).slice(0, 8)}`}
-                meta={request.created_at ? new Date(request.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : undefined}
+                meta={request.created_at ? new Date(request.created_at).toLocaleDateString(locale, { day: "numeric", month: "short" }) : undefined}
                 trailing={<StatusPill status={String(request.status || "").toLowerCase()}>{({ pending: "En attente", accepted: "Acceptée", rejected: "Refusée", cancelled: "Annulée", completed: "Terminée" })[String(request.status || "").toLowerCase()] || request.status || t("manager.undefinedStatus")}</StatusPill>}
                 onClick={() => navigate(`/manager/requests/${request.id}`)}
               />
@@ -384,7 +385,7 @@ return (
                 key={notification.id}
                 leading={<span className="kx-row-icon"><Bell className="h-5 w-5" /></span>}
                 title={getNotificationText(notification)}
-                meta={notification.created_at ? new Date(notification.created_at).toLocaleDateString("fr-FR") : undefined}
+                meta={notification.created_at ? new Date(notification.created_at).toLocaleDateString(locale) : undefined}
               />
             ))}
           </ListGroup>

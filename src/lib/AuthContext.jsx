@@ -11,6 +11,7 @@ import {
   supabase,
   consumeSessionFailure,
   isAuthError,
+  isServerClockError,
   markSessionFailure,
 } from "@/lib/supabase"
 
@@ -42,6 +43,14 @@ function writeCachedUser(value) {
 }
 
 const PUBLIC_ROLES = ["client", "manager"]
+
+const SERVER_UNAVAILABLE_MESSAGE =
+  "Le service KORA est momentanément indisponible. Vos identifiants ne sont pas en cause : réessayez dans quelques minutes."
+const PROFILE_UNAVAILABLE_MESSAGE =
+  "Impossible de charger votre profil KORA. Vérifiez votre connexion internet puis réessayez."
+
+// Reprises au démarrage quand le réseau ou le serveur ne répond pas.
+const SESSION_RETRY_DELAYS_MS = [2000, 5000]
 
 const ALL_ROLES = [
   "client",
@@ -136,7 +145,7 @@ function getAuthErrorMessage(error, action = "login") {
     code === "email_provider_disabled" ||
     lower.includes("email provider")
   ) {
-    return "La connexion par email est temporairement indisponible. Vérifiez la configuration Supabase."
+    return "La connexion par email est temporairement indisponible. Réessayez plus tard ou contactez KORA."
   }
 
   if (
@@ -144,7 +153,7 @@ function getAuthErrorMessage(error, action = "login") {
     lower.includes("networkerror") ||
     lower.includes("network error")
   ) {
-    return "Impossible de joindre Supabase. Vérifiez votre connexion internet puis réessayez."
+    return "Impossible de joindre KORA. Vérifiez votre connexion internet puis réessayez."
   }
 
   if (
@@ -152,7 +161,7 @@ function getAuthErrorMessage(error, action = "login") {
     lower.includes("api key") ||
     lower.includes("jwt")
   ) {
-    return "La configuration de la connexion Supabase est incorrecte. Vérifiez les variables VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY."
+    return SERVER_UNAVAILABLE_MESSAGE
   }
 
   if (action === "register" && status === 422) {
@@ -162,7 +171,7 @@ function getAuthErrorMessage(error, action = "login") {
   if (!message) {
     return action === "register"
       ? "Impossible de créer le compte. Vérifiez les informations saisies puis réessayez."
-      : "Connexion impossible. Vérifiez votre connexion internet et la configuration Supabase."
+      : "Connexion impossible. Vérifiez votre connexion internet puis réessayez."
   }
 
   return message
@@ -199,7 +208,7 @@ async function fetchProfile(userId) {
     }
 
     throw new Error(
-      "Impossible de charger votre profil KORA. Vérifiez les règles d'accès Supabase."
+      isServerClockError(error) ? SERVER_UNAVAILABLE_MESSAGE : PROFILE_UNAVAILABLE_MESSAGE
     )
   }
 
@@ -299,13 +308,13 @@ export function AuthProvider({ children }) {
 
     if (!data?.session || !data?.user) {
       throw new Error(
-        "Supabase n'a retourné aucune session après la connexion."
+        "Connexion impossible pour le moment. Réessayez dans quelques instants."
       )
     }
 
     if (!data?.user) {
       throw new Error(
-        "Supabase n'a retourné aucun utilisateur après la connexion."
+        "Connexion impossible pour le moment. Réessayez dans quelques instants."
       )
     }
 
@@ -337,7 +346,7 @@ export function AuthProvider({ children }) {
 
       return fullUser
     } catch (error) {
-      if (error?.message?.includes("profil KORA")) {
+      if (error?.message?.includes("profil KORA est introuvable")) {
         throw error
       }
 
@@ -449,7 +458,7 @@ export function AuthProvider({ children }) {
 
       if (!data?.user) {
         throw new Error(
-          "Supabase n'a retourné aucun utilisateur après l'inscription."
+          "Inscription impossible pour le moment. Réessayez dans quelques instants."
         )
       }
 
@@ -478,7 +487,7 @@ export function AuthProvider({ children }) {
         await supabase.auth.signOut({ scope: "local" })
 
         throw new Error(
-          "Votre compte a été créé, mais votre profil KORA n'a pas pu être créé automatiquement. Vérifiez le trigger Supabase on_auth_user_created."
+          "Votre compte a été créé, mais votre profil KORA n'a pas pu être créé automatiquement. Reconnectez-vous dans quelques instants ou contactez KORA."
         )
       }
 
@@ -615,7 +624,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let mounted = true
 
-    async function loadSession(nextSession, event = "INITIAL_SESSION") {
+    async function loadSession(nextSession, event = "INITIAL_SESSION", attempt = 0) {
       if (!mounted) return
 
       if (!nextSession?.user) {
@@ -734,6 +743,15 @@ export function AuthProvider({ children }) {
 
         if (isAuthError(error)) {
           await handleInvalidSession("invalid")
+          return
+        }
+
+        // La session enregistrée reste valable : on réessaie avant de renvoyer
+        // l'utilisateur vers la connexion (réseau mobile lent, serveur en pause).
+        const delay = event === "INITIAL_SESSION" ? SESSION_RETRY_DELAYS_MS[attempt] : 0
+        if (mounted && delay) {
+          await new Promise((resolve) => setTimeout(resolve, delay))
+          if (mounted) await loadSession(nextSession, event, attempt + 1)
           return
         }
 

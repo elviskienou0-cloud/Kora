@@ -888,6 +888,7 @@ export default function ClientBrowse() {
 
             <div className="grid grid-cols-[1fr_auto] items-center gap-2 lg:flex lg:gap-3">
               <select
+                aria-label={language === "en" ? "Sort talents" : "Trier les talents"}
                 value={sortBy}
                 onChange={(event) =>
                   setSortBy(
@@ -991,6 +992,7 @@ export default function ClientBrowse() {
                       </label>
 
                       <select
+                        aria-label={language === "en" ? "Country" : "Pays"}
                         value={
                           selectedCountry
                         }

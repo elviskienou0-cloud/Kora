@@ -47,7 +47,8 @@ const STATUS = {
 }
 
 export default function ManagerRequests() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
+  const locale = language === "en" ? "en-GB" : "fr-FR"
   const navigate = useNavigate()
   const { user } = useAuth()
   const managerId = user?.authId || user?.id
@@ -217,7 +218,7 @@ export default function ManagerRequests() {
       <PageHead
         eyebrow="Espace Manager"
         title="Demandes reçues"
-        subtitle={`${totalCount} demande${totalCount > 1 ? "s" : ""}`}
+        subtitle={`${totalCount} ${language === "en" ? "request" : "demande"}${totalCount > 1 ? "s" : ""}`}
         actions={
           <button type="button" className="kx-iconbtn" onClick={refresh} disabled={isFetching} aria-label="Actualiser">
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
@@ -256,14 +257,14 @@ export default function ManagerRequests() {
               const status = STATUS[statusKey]
               const talentName = [request.talent?.first_name, request.talent?.last_name].filter(Boolean).join(" ") || "Talent"
               const clientName = request.client?.name || "Client"
-              const budget = request.budget != null ? `${Number(request.budget).toLocaleString("fr-FR")} ${request.currency || "XOF"}` : null
+              const budget = request.budget != null ? `${Number(request.budget).toLocaleString(locale)} ${request.currency || "XOF"}` : null
               return (
                 <ListRow
                   key={request.id}
                   leading={<Monogram name={clientName} size={44} />}
                   title={request.title || "Invitation"}
                   subtitle={`${clientName} → ${talentName}`}
-                  meta={[request.created_at ? new Date(request.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : null, budget].filter(Boolean).join(" · ")}
+                  meta={[request.created_at ? new Date(request.created_at).toLocaleDateString(locale, { day: "numeric", month: "short" }) : null, budget].filter(Boolean).join(" · ")}
                   trailing={<StatusPill status={statusKey}>{status?.labelKey ? t(status.labelKey) : status?.label || request.status || "—"}</StatusPill>}
                   onClick={() => navigate(`/manager/requests/${request.id}`)}
                 />

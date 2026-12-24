@@ -1,10 +1,12 @@
 
 import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
+import { Toaster } from "sonner"
 
 import ScrollToTop from "@/components/ScrollToTop.jsx"
 import NativeBridge from "@/components/NativeBridge.jsx"
 import { isAppMode } from "@/app/appMode"
+import { useTheme } from "@/lib/ThemeContext.jsx"
 const NativeApp = lazy(() => import("@/app/NativeApp.jsx"))
 const PageNotFound = lazy(() => import("@/lib/PageNotFound.jsx"))
 
@@ -103,6 +105,8 @@ const KoraLayout = MOBILE_BUILD ? null : lazy(() => import("@/components/KoraLay
 const APP_MODE = isAppMode()
 
 export default function App() {
+  const { theme } = useTheme()
+
   // Dans l'application Android / iOS : interface dédiée (src/app). Le site garde la sienne.
   if (APP_MODE) {
     return (
@@ -116,6 +120,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <NativeBridge />
+      <Toaster position="top-center" theme={theme} richColors closeButton />
       <MaintenanceGate>
         <CookieConsent />
         <SiteAnalyticsTracker />

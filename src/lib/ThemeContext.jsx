@@ -1,57 +1,23 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo } from "react"
 
-const STORAGE_KEY = "kora-theme-v2"
-const DEFAULT_THEME = "dark"
+import { useI18n } from "@/i18n/kora-i18n.jsx"
 
 const ThemeContext = createContext(null)
 
-function normalizeTheme(value) {
-  return value === "dark" ? "dark" : "light"
-}
-
+/**
+ * Thème réellement affiché (« auto » résolu). Le choix lui-même est conservé
+ * par I18nProvider : une seule source pour le menu, les paramètres et les messages.
+ */
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
-    try {
-      return normalizeTheme(window.localStorage.getItem(STORAGE_KEY))
-    } catch {
-      return DEFAULT_THEME
-    }
-  })
-
-  const defaultTheme = DEFAULT_THEME
-  const effectiveTheme = theme
+  const { isDark, setTheme } = useI18n()
+  const theme = isDark ? "dark" : "light"
 
   useEffect(() => {
-    const root = document.documentElement
-    root.classList.toggle("dark", effectiveTheme === "dark")
-    root.style.colorScheme = effectiveTheme
-    root.dataset.theme = effectiveTheme
-
     const themeColor = document.querySelector('meta[name="theme-color"]')
-    if (themeColor) themeColor.content = effectiveTheme === "dark" ? "#0e0c08" : "#fbf8f1"
-  }, [effectiveTheme])
+    if (themeColor) themeColor.content = theme === "dark" ? "#0e0c08" : "#fbf8f1"
+  }, [theme])
 
-  const setTheme = useCallback((nextTheme) => {
-    const next = normalizeTheme(nextTheme)
-    setThemeState(next)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // Theme still works for the current session.
-    }
-  }, [])
-
-  const resetToDefault = useCallback(() => {
-    setTheme(DEFAULT_THEME)
-  }, [setTheme])
-
-  const value = useMemo(() => ({
-    theme,
-    effectiveTheme,
-    defaultTheme,
-    setTheme,
-    resetToDefault,
-  }), [theme, effectiveTheme, defaultTheme, setTheme, resetToDefault])
+  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

@@ -232,7 +232,7 @@ export default function Categories() {
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
           <Badge variant="gold" className="mb-4 px-4 py-1.5 text-xs font-bold">
-            {categories.length} domaines • {allTalentCount.toLocaleString("fr-FR")} {allTalentCount === 1 ? "talent" : "talents"}
+            {categories.length} domaines • {allTalentCount.toLocaleString("fr-FR")} {allTalentCount > 1 ? "talents" : "talent"}
           </Badge>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-4">
             Explorez toutes les <span className="gold-text-gradient">catégories</span>
@@ -249,7 +249,7 @@ export default function Categories() {
               className="pl-12 h-14 text-base rounded-2xl shadow-lg shadow-gold/5 border-gold/20"
             />
             {search && (
-              <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+              <button type="button" aria-label="Effacer la recherche" onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -279,7 +279,7 @@ export default function Categories() {
           ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <motion.button
-              onClick={() => setActive("all")}
+              onClick={() => selectCategory("all")}
               variants={fadeInUp}
               custom={0}
               whileHover={{ y: -4 }}
@@ -298,12 +298,12 @@ export default function Categories() {
               </div>
               <h3 className="font-black text-lg mb-1">Voir tout</h3>
               <p className="text-sm font-semibold text-muted-foreground">
-                {allTalentCount.toLocaleString("fr-FR")} talents
+                {allTalentCount.toLocaleString("fr-FR")} {allTalentCount > 1 ? "talents" : "talent"}
               </p>
             </motion.button>
             {filtered.map((cat, i) => {
               const Icon = getCategoryIcon(cat.icon || cat.slug)
-              const isActive = active === cat.id
+              const isActive = active === cat.slug
               const categoryTalent = talents.find((talent) => Boolean(talent.avatar_url) && categoryMatches(talent, cat))
               return (
                 <motion.button
@@ -328,7 +328,7 @@ export default function Categories() {
                     {isActive && <Badge variant="gold" className="kora-category-selected">Sélectionné</Badge>}
                   </div>
                   <h3 className="font-black text-base mb-1 line-clamp-2 min-h-[2.5rem]">{cat.name}</h3>
-                  <p className="text-sm font-bold gold-text-gradient">{(categoryCounts[cat.slug] ?? 0).toLocaleString("fr-FR")} talents</p>
+                  <p className="text-sm font-bold gold-text-gradient">{(categoryCounts[cat.slug] ?? 0).toLocaleString("fr-FR")} {(categoryCounts[cat.slug] ?? 0) > 1 ? "talents" : "talent"}</p>
                 </motion.button>
               )
             })}
@@ -379,7 +379,7 @@ export default function Categories() {
                 </div>
                 <h3 className="text-xl font-bold mb-2">Aucun talent dans cette catégorie pour le moment</h3>
                 <p className="text-muted-foreground mb-6">Revenez plus tard ou explorez d'autres catégories</p>
-                <Button onClick={() => setActive("all")} className="gap-2">
+                <Button onClick={() => selectCategory("all")} className="gap-2">
                   Voir tous les talents <ChevronRight className="h-4 w-4" />
                 </Button>
               </CardContent>

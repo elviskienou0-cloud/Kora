@@ -171,7 +171,7 @@ export default function ProjectDetail() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{t("projects.projectLabel")}</p>
               <h1 className="text-2xl font-black tracking-tight">{project.title}</h1>
