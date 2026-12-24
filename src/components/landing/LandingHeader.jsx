@@ -123,7 +123,7 @@ export default function LandingHeader() {
               ))}
             </nav>
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border/60 pt-3">
-              <Link to="/login" onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center rounded-full border border-border px-3 text-sm font-semibold">
+              <Link to="/login" onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center rounded-full border border-border px-3 text-sm font-semibold text-foreground">
                 {isEnglish ? "Log in" : "Se connecter"}
               </Link>
               <Link to="/register" onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground">
