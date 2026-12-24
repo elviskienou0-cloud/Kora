@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Check, Loader2, RefreshCw, Save, Settings as SettingsIcon, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { supabase } from "@/lib/supabase"
 
 // Seuls les réglages réellement lus par l'application sont proposés ici.
-// Les tarifs et formules se gèrent dans la section « Formules et tarifs ».
 const DEFAULTS = {
   maintenance_mode: false,
   default_theme: "system",
@@ -128,9 +127,6 @@ export default function AdminSettings({ canEdit = false }) {
                 <SettingsIcon className="h-5 w-5" />
                 Paramètres KORA
               </CardTitle>
-              <CardDescription>
-                Les modifications sont enregistrées directement dans Supabase et utilisées par les workflows KORA concernés.
-              </CardDescription>
               {!canEdit && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   Mode lecture seule. Seul le DAN peut modifier ces paramètres.
@@ -192,13 +188,14 @@ export default function AdminSettings({ canEdit = false }) {
                               aria-label={LABELS[key]}
                               disabled={!canEdit}
                             >
-                              <span className={`absolute top-1 h-6 w-6 rounded-full bg-background shadow transition-transform ${value ? "translate-x-7" : "translate-x-1"}`} />
+                              <span className={`absolute left-0 top-1 h-6 w-6 rounded-full bg-background shadow transition-transform ${value ? "translate-x-7" : "translate-x-1"}`} />
                             </button>
                           ) : key === "default_theme" ? (
                             <select
                               value={value}
                               disabled={!canEdit}
                               onChange={(event) => updateLocal(key, event.target.value)}
+                              aria-label={LABELS[key]}
                               className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm sm:w-64"
                             >
                               <option value="system">🌓 Système</option>

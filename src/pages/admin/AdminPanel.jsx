@@ -28,7 +28,6 @@ import AdminPayments from "@/pages/admin/Payments.jsx"
 import AdminLogs from "@/pages/admin/Logs.jsx"
 import AdminAnnouncements from "@/pages/admin/Announcements.jsx"
 import AdminSettings from "@/pages/admin/Settings.jsx"
-import AdminPlans from "@/pages/admin/Plans.jsx"
 import AdminAssociateDashboard from "@/pages/admin/AdminAssociateDashboard.jsx"
 import AdminCategories from "@/pages/admin/Categories.jsx"
 import AdminReviews from "@/pages/admin/Reviews.jsx"
@@ -52,7 +51,7 @@ const VIEW_LABELS = {
   subscriptions: "Abonnements",
   logs: "Logs",
   announcements: "Annonces",
-  settings: "Paramètres administration",
+  settings: "Paramètres",
   administrators: "Admins & associés",
   audience: "Statistiques",
   categories: "Catégories",
@@ -197,12 +196,7 @@ export default function AdminPanel() {
       case "announcements":
         return <AdminAnnouncements />
       case "settings":
-        return (
-          <div className="space-y-6">
-            <AdminPlans canEdit={adminAccess?.access_level === "dan"} />
-            <AdminSettings canEdit={adminAccess?.access_level === "dan"} />
-          </div>
-        )
+        return <AdminSettings canEdit={adminAccess?.access_level === "dan"} />
       case "administrators":
         return <AdminAdministrators />
       case "categories":

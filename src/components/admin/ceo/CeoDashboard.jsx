@@ -234,7 +234,7 @@ export default function CeoDashboard() {
                 <p>{plan.talent_limit == null ? "Illimité" : plan.talent_limit === 1 ? "1 talent" : `Jusqu'à ${plan.talent_limit} talents`}</p>
                 {Number(plan.price) === 0
                   ? <span className="ceo-plan-on" data-off={!plan.is_active}><CheckCircle2 aria-hidden="true" />{plan.is_active ? "Actif" : "Inactif"}</span>
-                  : <Link to="/lesid-01?view=settings" className="ceo-plan-btn" aria-label={`Gérer la formule ${plan.name}`}>Gérer</Link>}
+                  : <Link to="/lesid-01?view=subscriptions" className="ceo-plan-btn" aria-label={`Voir les abonnés ${plan.name}`}>Abonnés</Link>}
               </li>
             ))}</ul>
           )}
