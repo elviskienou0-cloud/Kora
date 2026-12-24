@@ -1,0 +1,33 @@
+name: KORA security scan
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kora-security-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the security scan
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          CRON_SECRET: ${{ secrets.KORA_SUBSCRIPTION_CRON_SECRET }}
+        run: |
+          # Le dépôt est public : n'afficher aucun détail des alertes dans les journaux.
+          curl --fail --silent --show-error --max-time 120 --output response.json \
+            "$SUPABASE_URL/functions/v1/security-scan" -X POST \
+            -H "Content-Type: application/json" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "x-kora-cron-secret: $CRON_SECRET" --data '{}'
+          jq -e '.success == true and .emails_failed == 0' response.json >/dev/null || { echo "::error::Security scan or alert email failed."; exit 1; }
+          echo "Scan completed."
