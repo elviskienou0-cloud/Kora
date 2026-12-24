@@ -10,6 +10,7 @@ import {
   ShieldOff,
   XCircle,
 } from "lucide-react"
+import { useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -76,7 +77,10 @@ export default function AdminTalents() {
   const [refreshing, setRefreshing] = useState(false)
 
   const [error, setError] = useState("")
-  const [search, setSearch] = useState("")
+  const [searchParams] = useSearchParams()
+  const urlQuery = searchParams.get("q") || ""
+  const [search, setSearch] = useState(urlQuery)
+  useEffect(() => { setSearch(urlQuery) }, [urlQuery])
 
   const [processingId, setProcessingId] = useState(null)
 
@@ -315,8 +319,7 @@ export default function AdminTalents() {
           </h1>
 
           <p className="text-sm text-muted-foreground">
-            Modération réelle des profils talents
-            depuis Supabase.
+            Publiez, masquez, vérifiez ou suspendez une fiche.
           </p>
         </div>
 

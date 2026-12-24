@@ -46,11 +46,11 @@ export default function AdminRequests() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div><h1 className="text-2xl font-black">Demandes</h1><p className="text-sm text-muted-foreground">Demandes d'invitation enregistrées dans requests.</p></div>
+        <div><h1 className="text-2xl font-black">Demandes</h1><p className="text-sm text-muted-foreground">Demandes de réservation envoyées aux managers.</p></div>
         <Button variant="outline" className="gap-2" onClick={refresh} disabled={refreshing}>{refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}Actualiser</Button>
       </div>
       <Card>
-        <CardHeader><CardTitle>Demandes</CardTitle><CardDescription>Aucune donnée fictive.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Demandes</CardTitle><CardDescription>De la plus récente à la plus ancienne.</CardDescription></CardHeader>
         <CardContent className="p-0">
           {error && <div className="m-5 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700">{error}</div>}
           {loading ? <div className="py-16 flex justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Chargement…</div> : (

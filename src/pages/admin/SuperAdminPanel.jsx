@@ -1,5 +1,5 @@
-import SuperAdminDashboardView from "@/components/admin/SuperAdminDashboardView.jsx"
+import CeoDashboard from "@/components/admin/ceo/CeoDashboard.jsx"
 
 export default function SuperAdminPanel() {
-  return <SuperAdminDashboardView />
+  return <CeoDashboard />
 }
