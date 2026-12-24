@@ -90,6 +90,44 @@ async function refreshSessionSingleFlight() {
   return refreshPromise;
 }
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Rejoue la requête avec le jeton de session actuel. Sans cela, une nouvelle
+// tentative renverrait l'ancien jeton et échouerait à coup sûr.
+function withAccessToken(request, accessToken) {
+  const headers = new Headers(request.headers);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  return new Request(request.clone(), { headers });
+}
+
+async function postgrestErrorCode(response) {
+  try {
+    const body = await response.clone().json();
+    return body?.code || null;
+  } catch {
+    return null;
+  }
+}
+
+// PGRST303 sur un jeton tout juste émis : décalage d'horloge connu des anciennes
+// versions de PostgREST. Le jeton est valide, il faut seulement réessayer un peu
+// plus tard. Ce n'est pas un motif de déconnexion.
+const FRESH_TOKEN_RETRY_DELAYS_MS = [1500, 3000, 5000];
+
+async function retryFreshToken(request) {
+  let response = null;
+  for (const delay of FRESH_TOKEN_RETRY_DELAYS_MS) {
+    await wait(delay);
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    response = await fetch(withAccessToken(request, session?.access_token));
+    if (response.status !== 401) return response;
+    if ((await postgrestErrorCode(response)) !== "PGRST303") return response;
+  }
+  return response;
+}
+
 async function fetchWithAuthRecovery(input, init) {
   const url = typeof input === "string" ? input : input?.url || "";
   const isAuthEndpoint = url.includes("/auth/v1/");
@@ -99,6 +137,10 @@ async function fetchWithAuthRecovery(input, init) {
 
   if (isAuthEndpoint || response.status !== 401) {
     return response;
+  }
+
+  if ((await postgrestErrorCode(response)) === "PGRST303") {
+    return retryFreshToken(request);
   }
 
   const {
@@ -115,9 +157,12 @@ async function fetchWithAuthRecovery(input, init) {
     return response;
   }
 
-  response = await fetch(request.clone());
+  response = await fetch(withAccessToken(request, refreshedSession.access_token));
 
   if (response.status === 401) {
+    if ((await postgrestErrorCode(response)) === "PGRST303") {
+      return retryFreshToken(request);
+    }
     await invalidateLocalSession("invalid");
   }
 
