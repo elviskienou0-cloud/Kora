@@ -6,7 +6,6 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { logAdminAction } from "@/lib/admin"
 import { supabase } from "@/lib/supabase"
 
 const PAGE_SIZE = 20
@@ -40,7 +39,6 @@ export default function AdminReviews() {
       const { data: rows, error: updateError } = await supabase.from("reviews").update({ is_visible: !review.is_visible }).eq("id", review.id).select("id")
       if (updateError) throw updateError
       if (!rows?.length) throw new Error("L'avis n'a pas été modifié.")
-      await logAdminAction(review.is_visible ? "review.hide" : "review.show", "review", review.id)
     },
     onSuccess: (_, review) => {
       toast.success(review.is_visible ? "Avis masqué." : "Avis visible.")

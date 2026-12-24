@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
 import {
   AlertTriangle, BarChart3, Bell, BriefcaseBusiness, ChevronDown, ClipboardList, CreditCard, Crown, Home, Info,
-  KeyRound, LayoutGrid, LogOut, Mail, Megaphone, Menu, Moon, ScrollText, Search, Settings, ShieldPlus, Star, Sun,
+  KeyRound, LayoutGrid, LogOut, Mail, Megaphone, Menu, Moon, ScrollText, Search, Settings, ShieldAlert, ShieldPlus, Star, Sun,
   TrendingUp, UserCheck, UserCog, Users, Wrench, X,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/AuthContext.jsx"
+import { useSecurityAlerts } from "@/hooks/queries/useSecurityAlerts.js"
 import { useI18n } from "@/i18n/kora-i18n.jsx"
 import { safeHttpsUrl, KMark } from "./parts.jsx"
 import { talentName, useCeoBadges, useCeoLive, useCeoSearch } from "./useCeoData.js"
@@ -24,6 +25,7 @@ const NAV = [
   { id: "subscriptions", label: "Abonnements", icon: Crown },
   { id: "payments", label: "Paiements", icon: CreditCard },
   { id: "moderation", label: "Signalements", icon: AlertTriangle },
+  { id: "security", label: "Sécurité", icon: ShieldAlert, badge: "security" },
   { id: "reviews", label: "Avis & Évaluations", icon: Star },
   { id: "messages", label: "Messages", icon: Mail, badge: "messages" },
   { id: "notifications", label: "Notifications", icon: Bell },
@@ -45,7 +47,7 @@ const MORE = [
 ]
 
 // Icônes pleines du menu : « inner » garde le détail intérieur visible.
-const INNER = new Set(["managers", "payments", "moderation", "messages", "settings", "about"])
+const INNER = new Set(["managers", "payments", "moderation", "security", "messages", "settings", "about"])
 const OUTLINE = new Set(["reports", ...MORE.map((item) => item.id)])
 const fillOf = (id) => (INNER.has(id) ? "inner" : OUTLINE.has(id) ? "none" : "all")
 
@@ -171,6 +173,8 @@ export default function CeoShell({ user, onLogout }) {
   const accountRef = useRef(null)
   const { user: authUser } = useAuth()
   const badges = useCeoBadges(authUser?.authId || authUser?.id)
+  const security = useSecurityAlerts()
+  const counts = { messages: badges.data?.messages, security: security.data?.alerts.filter((alert) => !alert.seenAt).length }
   useCeoLive()
 
   useEffect(() => { setDrawer(false); setAccount(false) }, [location.pathname, location.search])
@@ -195,11 +199,11 @@ export default function CeoShell({ user, onLogout }) {
 
   const renderLink = (item) => {
     const Icon = item.icon
-    const count = item.badge ? badges.data?.[item.badge] || 0 : 0
+    const count = item.badge ? counts[item.badge] || 0 : 0
     return (
       <Link key={item.id} to={item.href || view(item.id)} aria-current={active === item.id ? "page" : undefined}>
         <Icon aria-hidden="true" data-fill={fillOf(item.id)} /><span>{item.label}</span>
-        {count > 0 && <b aria-label={`${count} non lus`}>{count > 99 ? "99+" : count}</b>}
+        {count > 0 && <b aria-label={item.badge === "security" ? `${count} à examiner` : `${count} non lus`}>{count > 99 ? "99+" : count}</b>}
       </Link>
     )
   }

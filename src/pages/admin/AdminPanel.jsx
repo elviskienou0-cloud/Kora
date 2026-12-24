@@ -35,6 +35,7 @@ import AdminNotifications from "@/pages/admin/AdminNotifications.jsx"
 import PlatformReport from "@/pages/admin/PlatformReport.jsx"
 import AdminMaintenance from "@/pages/admin/Maintenance.jsx"
 import AdminAbout from "@/pages/admin/About.jsx"
+import AdminSecurityCenter from "@/pages/admin/Security.jsx"
 import AdminAdministrators from "@/pages/admin/Administrators.jsx"
 
 const VIEW_LABELS = {
@@ -60,6 +61,7 @@ const VIEW_LABELS = {
   reports: "Rapports",
   maintenance: "Maintenance",
   about: "À propos",
+  security: "Sécurité",
 }
 
 // Ces pages ont déjà leur titre et leur bouton « Actualiser ».
@@ -209,6 +211,8 @@ export default function AdminPanel() {
         return <PlatformReport canSeeSecurity={adminAccess?.access_level === "dan"} />
       case "maintenance":
         return <AdminMaintenance canEdit={adminAccess?.access_level === "dan"} />
+      case "security":
+        return adminAccess?.access_level === "dan" ? <AdminSecurityCenter /> : <AdminDashboardView onNavigate={goTo} />
       case "about":
         return <AdminAbout />
       case "dashboard":

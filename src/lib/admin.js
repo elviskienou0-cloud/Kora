@@ -163,14 +163,3 @@ export async function adminModerateTalent({ talentId, status, visible, verified,
   if (error) throw error
   return data
 }
-
-/** Trace une action dans le journal d'audit. Un échec de trace n'annule pas l'action déjà faite. */
-export async function logAdminAction(action, entityType, entityId, metadata = {}) {
-  const { error } = await supabase.rpc("write_admin_audit_log", {
-    p_action: action,
-    p_entity_type: entityType,
-    p_entity_id: entityId,
-    p_metadata: metadata,
-  })
-  if (error) console.warn("Journal d'audit indisponible :", error.message)
-}

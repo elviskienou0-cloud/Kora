@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { logAdminAction } from "@/lib/admin"
 import { supabase } from "@/lib/supabase"
 
 const slugify = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)
@@ -40,7 +39,6 @@ export default function AdminCategories() {
       if (saveError?.code === "23505") throw new Error("Une catégorie porte déjà ce nom.")
       if (saveError) throw saveError
       if (!rows?.length) throw new Error("La catégorie n'a pas été enregistrée.")
-      await logAdminAction(id ? "category.update" : "category.create", "category", rows[0].id, values)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-categories"] })
