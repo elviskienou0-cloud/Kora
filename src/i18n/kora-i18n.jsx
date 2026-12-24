@@ -414,6 +414,7 @@ const fr = {
   },
 
   projects: {
+    in_progress: "En cours", review: "En vérification",
     title: "Mes projets", description: "Créez et gérez vos projets.", create: "Créer un projet", new: "Nouveau projet", edit: "Modifier le projet",
     detail: "Détails du projet", titleLabel: "Titre du projet", descriptionLabel: "Description", budget: "Budget", budgetMin: "Budget minimum",
     budgetMax: "Budget maximum", currency: "Devise", dueDate: "Date d'échéance", status: "Statut", draft: "Brouillon", open: "Ouvert",
@@ -676,7 +677,7 @@ const fr = {
     "managerFallback": "Manager KORA",
     "managerRole": "Gestionnaire KORA",
     "managerInfoUnavailable": "Informations du manager indisponibles.",
-    "sourceDisclaimer": "Les informations affichées proviennent directement du profil Talent et de son portfolio enregistré dans Supabase.",
+    "sourceDisclaimer": "Les informations affichées proviennent directement du profil Talent et de son portfolio.",
     "errorLoad": "Impossible de charger ce talent."
   },
   "manager": {
@@ -834,7 +835,7 @@ const fr = {
     "title": "Administration",
     "dashboard": "Tableau de bord",
     "controlCenter": "Centre de contrôle KORA",
-    "dataSource": "Toutes les données affichées proviennent des tables Supabase disponibles.",
+    "dataSource": "Toutes les données affichées proviennent de votre compte KORA.",
     "users": "Utilisateurs",
     "clients": "Clients",
     "managers": "Managers",
@@ -2007,6 +2008,7 @@ const en = {
     "emptyHint": "Choose a talent to add to your favorites from its profile."
   },
   "projects": {
+    "in_progress": "In progress", "review": "In review",
     "title": "My Projects",
     "description": "Create and manage your projects.",
     "create": "Create a project",
@@ -2627,7 +2629,7 @@ const en = {
     "managerFallback": "KORA manager",
     "managerRole": "KORA manager",
     "managerInfoUnavailable": "Manager information is unavailable.",
-    "sourceDisclaimer": "The information shown comes directly from the talent profile and its portfolio stored in Supabase.",
+    "sourceDisclaimer": "The information shown comes directly from the talent profile and its portfolio.",
     "errorLoad": "Unable to load this talent."
   },
   "manager": {
@@ -2785,7 +2787,7 @@ const en = {
     "title": "Administration",
     "dashboard": "Dashboard",
     "controlCenter": "KORA Control Center",
-    "dataSource": "All displayed data comes from the available Supabase tables.",
+    "dataSource": "All displayed data comes from your KORA account.",
     "users": "Users",
     "clients": "Clients",
     "managers": "Managers",

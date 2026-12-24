@@ -578,7 +578,7 @@ export default function TalentDetail() {
             <TalentReviews talentId={talent.id} />
 
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-border p-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-gold" /> Profil géré et vérifié via KORA.</span>
+              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-gold" /> {talent.verified ? "Profil vérifié par KORA." : "Profil publié par son manager sur KORA."}</span>
               {!isOwnTalent ? <ReportButton targetType="talent" targetId={talent.id} redirectPath={`/talent/${id}`} variant="ghost" className="h-8 rounded-full text-xs" /> : null}
             </div>
           </div>

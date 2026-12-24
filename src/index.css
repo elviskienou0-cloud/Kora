@@ -1059,7 +1059,7 @@
 /* Smooth interactions and lower GPU pressure on touch devices. */
 .kora-public-shell section[id] { scroll-margin-top: 96px; }
 .kora-public-shell button, .kora-public-shell a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.kora-public-shell button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.kora-public-shell button:active:not(:disabled) { translate: 0 1px; scale: .985; }
 .kora-public-shell .kora-talent-stack-card-front { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .kora-public-shell .kora-talent-stack-card-front img { pointer-events: none; }
 @media (hover: none), (pointer: coarse), (max-width: 767px) {

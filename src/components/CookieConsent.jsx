@@ -55,8 +55,20 @@ export default function CookieConsent() {
       setShowSettings(false)
     }
 
+    // Bouton « Modifier mes choix » de la page Cookies.
+    const reopen = () => {
+      setAnalytics(Boolean(readConsent()?.analytics))
+      setMarketing(Boolean(readConsent()?.marketing))
+      setConsent(null)
+      setShowSettings(true)
+    }
+
     window.addEventListener("kora-cookie-consent", handleChange)
-    return () => window.removeEventListener("kora-cookie-consent", handleChange)
+    window.addEventListener("kora-cookie-settings", reopen)
+    return () => {
+      window.removeEventListener("kora-cookie-consent", handleChange)
+      window.removeEventListener("kora-cookie-settings", reopen)
+    }
   }, [])
 
   const choose = (choice) => {

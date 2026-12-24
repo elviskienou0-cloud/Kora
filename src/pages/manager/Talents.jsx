@@ -1190,7 +1190,7 @@ export default function ManagerTalents() {
         }
 
         if (!data) {
-          throw new Error("Le talent n'a pas été créé : Supabase n'a retourné aucun identifiant.")
+          throw new Error("Le talent n'a pas été créé. Réessayez dans quelques instants.")
         }
 
         talentId = data
@@ -1326,7 +1326,7 @@ export default function ManagerTalents() {
         .eq("managed_by", managerId)
 
       if (error) throw error
-      toast.success(`${talent.name} est maintenant publié ✅`)
+      toast.success(language === "en" ? `${talent.name} is now published` : `${talent.name} est maintenant publié`)
       await loadTalents()
     } catch (error) {
       console.error("Erreur publication :", error)
@@ -1348,7 +1348,7 @@ export default function ManagerTalents() {
         .eq("managed_by", managerId)
 
       if (error) throw error
-      toast.success(`${talent.name} est repassé en brouillon`)
+      toast.success(language === "en" ? `${talent.name} is back in drafts` : `${talent.name} est repassé en brouillon`)
       await loadTalents()
     } catch (error) {
       console.error("Erreur refus :", error)
@@ -1387,7 +1387,7 @@ export default function ManagerTalents() {
 
       if (error) throw error
 
-      toast.success(`${talent.name} a été supprimé`)
+      toast.success(language === "en" ? `${talent.name} has been deleted` : `${talent.name} a été supprimé`)
       await loadTalents()
     } catch (error) {
       console.error("Erreur suppression :", error)

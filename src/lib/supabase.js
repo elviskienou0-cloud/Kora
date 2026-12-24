@@ -114,8 +114,18 @@ async function postgrestErrorCode(response) {
 // plus tard. Ce n'est pas un motif de déconnexion.
 const FRESH_TOKEN_RETRY_DELAYS_MS = [1500, 3000, 5000];
 
-async function retryFreshToken(request) {
-  let response = null;
+// Quand toutes les tentatives échouent, la panne est côté serveur et dure. On
+// cesse alors de réessayer pendant 30 s pour ne pas bloquer l'écran à chaque requête.
+const CLOCK_FAULT_PAUSE_MS = 30_000;
+let clockFaultUntil = 0;
+
+export function isServerClockError(error) {
+  return String(error?.code || "").toUpperCase() === "PGRST303";
+}
+
+async function retryFreshToken(request, firstResponse) {
+  if (Date.now() < clockFaultUntil) return firstResponse;
+  let response = firstResponse;
   for (const delay of FRESH_TOKEN_RETRY_DELAYS_MS) {
     await wait(delay);
     const {
@@ -125,7 +135,23 @@ async function retryFreshToken(request) {
     if (response.status !== 401) return response;
     if ((await postgrestErrorCode(response)) !== "PGRST303") return response;
   }
+  clockFaultUntil = Date.now() + CLOCK_FAULT_PAUSE_MS;
   return response;
+}
+
+/**
+ * Lit un réglage public sans la session de l'utilisateur. La vérification de
+ * maintenance ne dépend ainsi ni du jeton, ni d'une panne d'authentification.
+ */
+export async function fetchPublicSetting(key) {
+  const url = new URL("/rest/v1/app_settings", supabaseUrl);
+  url.searchParams.set("select", "value");
+  url.searchParams.set("key", `eq.${key}`);
+  url.searchParams.set("is_public", "eq.true");
+  const response = await fetch(url, { headers: { apikey: supabasePublishableKey } });
+  if (!response.ok) throw new Error(`Réglage public indisponible (${response.status})`);
+  const rows = await response.json();
+  return rows?.[0]?.value ?? null;
 }
 
 async function fetchWithAuthRecovery(input, init) {
@@ -140,7 +166,7 @@ async function fetchWithAuthRecovery(input, init) {
   }
 
   if ((await postgrestErrorCode(response)) === "PGRST303") {
-    return retryFreshToken(request);
+    return retryFreshToken(request, response);
   }
 
   const {
@@ -161,7 +187,7 @@ async function fetchWithAuthRecovery(input, init) {
 
   if (response.status === 401) {
     if ((await postgrestErrorCode(response)) === "PGRST303") {
-      return retryFreshToken(request);
+      return retryFreshToken(request, response);
     }
     await invalidateLocalSession("invalid");
   }

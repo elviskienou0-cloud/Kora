@@ -74,5 +74,5 @@ export function useLiveUpdates(tx) {
       clearTimeout(first)
       document.removeEventListener("visibilitychange", onVisible)
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- un seul démarrage par lancement
+  }, []) // un seul démarrage par lancement
 }

@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +21,7 @@ import { Chip, ChipRow, PageHead } from "@/components/kora/mobile.jsx"
 import NotificationSoundSettings from "@/components/NotificationSoundSettings.jsx"
 import { supabase } from "@/lib/supabase"
 import { queryClient } from "@/lib/queryClient"
+import { notificationTarget } from "@/lib/notificationTarget.js"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 
 const PAGE_SIZE = 10
@@ -60,6 +62,7 @@ function getSubscriptionNotificationText(notification, t, language) {
 }
 
 export default function ManagerNotifications() {
+  const navigate = useNavigate()
   const { t, language } = useI18n()
   const { user } = useAuth()
   const userId = user?.authId || user?.id || null
@@ -249,6 +252,7 @@ export default function ManagerNotifications() {
           <div className="space-y-2">
             {notifications.map((notification) => {
               const unread = !notification.is_read && !notification.read_at
+              const target = notificationTarget(notification, user?.role)
               const subscriptionText = getSubscriptionNotificationText(notification, t, language)
 
               return (
@@ -274,13 +278,26 @@ export default function ManagerNotifications() {
                               {new Date(notification.created_at).toLocaleString(language === "en" ? "en-GB" : "fr-FR")}
                             </p>
                           </div>
-                          {unread && <Badge className="bg-gold text-primary-foreground">{t("notifications.message")}</Badge>}
+                          {unread && <Badge className="bg-gold text-primary-foreground">{t("notifications.newLabel")}</Badge>}
                         </div>
 
                         <p className="mt-1.5 whitespace-pre-line text-[13.5px] leading-relaxed text-muted-foreground">
                           {subscriptionText?.message || translateNotificationText(notification.message || "", t)}
                         </p>
 
+                        {target && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mr-1 mt-2 h-8 rounded-full px-4 text-xs"
+                            onClick={() => {
+                              if (unread) void markRead(notification)
+                              navigate(target)
+                            }}
+                          >
+                            {language === "en" ? "Open" : "Ouvrir"}
+                          </Button>
+                        )}
                         {unread && (
                           <Button variant="ghost" size="sm" className="mt-3" onClick={() => markRead(notification)}>
                             <Check className="mr-2 h-4 w-4" /> {t("manager.markAsRead")}

@@ -5,6 +5,8 @@ import useIsMobile from "@/hooks/use-mobile.jsx"
 import { LanguageSwitcher, useI18n } from "@/i18n/kora-i18n.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 import ThemeToggle from "@/components/ThemeToggle.jsx"
+import { useAuth } from "@/lib/AuthContext.jsx"
+import { adminHomeFor } from "@/lib/adminRoutes.js"
 
 const NAV_LINKS = [
   { href: "/categories", label: "Catégories", en: "Categories", type: "route" },
@@ -14,7 +16,15 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact", en: "Contact", type: "route" },
 ]
 
+function spaceFor(role) {
+  if (role === "manager") return "/manager/dashboard"
+  if (role === "admin" || role === "dan") return adminHomeFor(role)
+  return "/home"
+}
+
 export default function LandingHeader() {
+  const { user } = useAuth()
+  const space = user?.role ? spaceFor(user.role) : null
   const [mobileOpen, setMobileOpen] = useState(false)
   const isMobile = useIsMobile()
   const navigate = useNavigate()
@@ -61,11 +71,15 @@ export default function LandingHeader() {
 
           {!isMobile && (
             <nav aria-label="Navigation principale" className="mx-auto flex items-center gap-0.5">
-              {NAV_LINKS.map((link) => (
+              {NAV_LINKS.map((link) => link.type === "route" ? (
+                <Link key={link.href} to={link.href} className="block rounded-full px-3 py-2 text-sm font-semibold text-foreground/65 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {linkLabel(link)}
+                </Link>
+              ) : (
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={link.type === "anchor" ? (event) => { event.preventDefault(); goToLink(link) } : undefined}
+                  onClick={(event) => { event.preventDefault(); goToLink(link) }}
                   className="block rounded-full px-3 py-2 text-sm font-semibold text-foreground/65 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {linkLabel(link)}
@@ -77,7 +91,15 @@ export default function LandingHeader() {
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <ThemeToggle />
             <LanguageSwitcher compact showLabel className="kora-language-switcher" />
-            {!isMobile && (
+            {!isMobile && space && (
+              <Link
+                to={space}
+                className="inline-flex min-h-12 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isEnglish ? "My space" : "Mon espace"}
+              </Link>
+            )}
+            {!isMobile && !space && (
               <>
                 <Link
                   to="/login"
@@ -122,6 +144,11 @@ export default function LandingHeader() {
                 </button>
               ))}
             </nav>
+            {space ? (
+              <Link to={space} onClick={() => setMobileOpen(false)} className="mt-3 flex min-h-12 items-center justify-center rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground">
+                {isEnglish ? "My space" : "Mon espace"}
+              </Link>
+            ) : (
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border/60 pt-3">
               <Link to="/login" onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center rounded-full border border-border px-3 text-sm font-semibold text-foreground">
                 {isEnglish ? "Log in" : "Se connecter"}
@@ -130,6 +157,7 @@ export default function LandingHeader() {
                 {isEnglish ? "Sign up" : "S'inscrire"}
               </Link>
             </div>
+            )}
           </div>
         )}
       </header>

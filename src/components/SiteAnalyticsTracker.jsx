@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router-dom"
+import { ADMIN_HOME } from "@/lib/adminRoutes.js"
 
 const CONSENT_COOKIE = "kora_cookie_consent"
 const VISITOR_KEY = "kora.analytics.visitor"
@@ -54,7 +55,7 @@ export default function SiteAnalyticsTracker() {
   }, [])
 
   useEffect(() => {
-    if (!allowed || /^\/(admin|superadmin)(\/|$)/i.test(pathname)) return undefined
+    if (!allowed || pathname === ADMIN_HOME || pathname.startsWith(`${ADMIN_HOME}/`)) return undefined
 
     const visitorId = getIdentifier(window.localStorage, VISITOR_KEY)
     const sessionId = getIdentifier(window.sessionStorage, SESSION_KEY)
@@ -72,7 +73,9 @@ export default function SiteAnalyticsTracker() {
       sendEvent({ ...payload, event_type: "page_view" })
     }
 
-    const heartbeat = () => sendEvent({ ...payload, event_type: "heartbeat" })
+    const heartbeat = () => {
+      if (document.visibilityState === "visible") sendEvent({ ...payload, event_type: "heartbeat" })
+    }
     const interval = window.setInterval(heartbeat, 30_000)
     return () => window.clearInterval(interval)
   }, [allowed, pathname])

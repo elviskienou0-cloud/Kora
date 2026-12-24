@@ -93,7 +93,7 @@ export default function Login() {
   const loading = isLoading || authLoading
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background py-12 px-4 kora-public-shell kora-auth-page">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background pt-28 pb-12 px-4 kora-public-shell kora-auth-page">
       <LandingHeader />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -124,7 +124,7 @@ export default function Login() {
           </div>
         </Link>
 
-        <Card className="shadow-xl border-border/80 overflow-hidden">
+        <Card className="relative shadow-xl border-border/80 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary" />
 
           <CardHeader className="text-center pb-2 pt-8">

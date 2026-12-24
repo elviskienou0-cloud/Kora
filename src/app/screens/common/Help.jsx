@@ -22,10 +22,10 @@ export function FaqScreen() {
         {FAQS.map((item, i) => (
           <div key={item.question}>
             <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px", background: "none", border: 0, textAlign: "left" }}>
-              <span className="ka-grow" style={{ fontWeight: 600, fontSize: 15 }}>{item.question}</span>
+              <span className="ka-grow" style={{ fontWeight: 600, fontSize: 15 }}>{tx(item.question, item.questionEn)}</span>
               <ChevronDown size={18} className="ka-ic-gold" style={{ transform: open === i ? "rotate(180deg)" : "none", transition: "transform .15s", flexShrink: 0 }} />
             </button>
-            {open === i && <p className="ka-sub" style={{ padding: "0 14px 14px", lineHeight: 1.55 }}>{item.answer}</p>}
+            {open === i && <p className="ka-sub" style={{ padding: "0 14px 14px", lineHeight: 1.55 }}>{tx(item.answer, item.answerEn)}</p>}
           </div>
         ))}
       </div>

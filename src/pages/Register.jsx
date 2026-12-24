@@ -11,9 +11,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { useI18n } from "@/i18n/kora-i18n.jsx"
 import koraLogo from "@/assets/kora-logo.svg"
 
 export default function Register() {
+  const { language } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { register } = useAuth()
@@ -113,7 +115,7 @@ export default function Register() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 sm:py-14 kora-public-shell kora-auth-page">
+    <main className="min-h-screen bg-background px-4 pb-14 pt-28 kora-public-shell kora-auth-page">
       <LandingHeader />
       <div className="mx-auto flex w-full max-w-md flex-col justify-center">
         <Link to="/" className="mx-auto mb-8 flex items-center gap-3 group">
@@ -216,8 +218,8 @@ export default function Register() {
                     disabled={Boolean(pendingPlan)}
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:ring-ring"
                   >
-                    <option value="client">Client — je recherche des talents</option>
-                    <option value="manager">Manager — je gère des talents</option>
+                    <option value="client">{language === "en" ? "Client — I am looking for talents" : "Client — je recherche des talents"}</option>
+                    <option value="manager">{language === "en" ? "Manager — I manage talents" : "Manager — je gère des talents"}</option>
                   </select>
                 </div>
 

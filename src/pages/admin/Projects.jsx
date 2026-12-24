@@ -280,6 +280,7 @@ export default function AdminProjects() {
               </div>
 
               <select
+                aria-label="Filtrer par statut"
                 value={statusFilter}
                 onChange={(event) =>
                   setStatusFilter(event.target.value)

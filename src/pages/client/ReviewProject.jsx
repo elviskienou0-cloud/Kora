@@ -212,7 +212,7 @@ export default function ReviewProject() {
     <div className="min-h-[70vh] bg-gradient-to-br from-accent/30 via-background to-background p-4 md:p-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
+          <Button variant="outline" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)} className="rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{t("projects.reputation")}</p>
             <h1 className="text-2xl font-black tracking-tight">{t("projects.reviewProjectTitle")}</h1>

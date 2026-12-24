@@ -243,7 +243,7 @@ export default function ManagerTeam() {
                   </label>
                   <label className="flex items-start gap-3 text-sm">
                     <Checkbox checked={permissions["reports.export"]} disabled={!permissions["analytics.read"]} onCheckedChange={(checked) => setPermissions((current) => ({ ...current, "reports.export": Boolean(checked) }))} />
-                    <span><span className="font-medium">{copy.export}</span><span className="block text-xs text-muted-foreground">{language === "en" ? "Download PDF and Excel-compatible CSV reports." : "Télécharger les rapports PDF et CSV compatibles Excel."}</span></span>
+                    <span><span className="font-medium">{copy.export}</span><span className="block text-xs text-muted-foreground">{language === "en" ? "Download PDF and Excel reports." : "Télécharger les rapports PDF et Excel."}</span></span>
                   </label>
                 </div>
                 <p className="text-xs text-muted-foreground">{copy.inviteHint}</p>

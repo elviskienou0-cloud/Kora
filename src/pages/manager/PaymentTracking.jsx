@@ -13,6 +13,20 @@ function money(amount, currency = "XOF") {
   catch { return `${Number(amount || 0).toLocaleString("fr-FR")} ${currency}` }
 }
 
+const PAYMENT_STATUS = {
+  pending: ["En attente", "Pending"],
+  approved: ["Validé", "Approved"],
+  paid: ["Payé", "Paid"],
+  rejected: ["Refusé", "Rejected"],
+  failed: ["Échoué", "Failed"],
+  cancelled: ["Annulé", "Cancelled"],
+  refunded: ["Remboursé", "Refunded"],
+}
+
+function paymentStatusLabel(status, en) {
+  return PAYMENT_STATUS[status]?.[en ? 1 : 0] || status
+}
+
 export default function PaymentTracking() {
   const { user } = useAuth()
   const { language } = useI18n()
@@ -96,7 +110,7 @@ export default function PaymentTracking() {
         <Card><CardContent className="p-7 text-center"><CreditCard className="mx-auto mb-3 h-8 w-8 text-muted-foreground"/><p className="font-semibold">{en ? "No payment found." : "Aucun paiement trouvé."}</p><p className="mt-1 text-sm text-muted-foreground">{en ? "Choose a plan to begin your subscription." : "Choisissez une formule pour démarrer votre abonnement."}</p><Button asChild className="mt-5"><Link to="/manager/subscription">{en ? "View plans" : "Voir les abonnements"}</Link></Button></CardContent></Card>
       ) : (
         <>
-          <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle>{payment.plan_id} · {money(payment.amount, payment.currency)}</CardTitle><CardDescription>{en ? "Payment reference" : "Référence de paiement"} : {payment.reference || payment.id}</CardDescription></div><Badge variant="outline" className={paid ? "border-emerald-500/40 text-emerald-700" : failed ? "border-destructive/40 text-destructive" : "border-amber-500/40 text-amber-700"}>{payment.status}</Badge></div></CardHeader></Card>
+          <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle>{payment.plan_id} · {money(payment.amount, payment.currency)}</CardTitle><CardDescription>{en ? "Payment reference" : "Référence de paiement"} : {payment.reference || payment.id}</CardDescription></div><Badge variant="outline" className={paid ? "border-emerald-500/40 text-emerald-700" : failed ? "border-destructive/40 text-destructive" : "border-amber-500/40 text-amber-700"}>{paymentStatusLabel(status, en)}</Badge></div></CardHeader></Card>
           <Card>
             <CardHeader><CardTitle>{en ? "Your progress" : "Progression de votre souscription"}</CardTitle><CardDescription>{en ? "Statuses are read from your KORA payment and subscription records." : "Les statuts proviennent des enregistrements réels de paiement et d'abonnement KORA."}</CardDescription></CardHeader>
             <CardContent><ol className="space-y-5">{steps.map((step, index) => {
