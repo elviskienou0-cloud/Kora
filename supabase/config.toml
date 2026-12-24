@@ -16,3 +16,7 @@ verify_jwt = false
 # x-kora-cron-secret avant tout accès aux données et à Resend.
 [functions.subscription-notifications]
 verify_jwt = false
+
+# Analyse de sécurité planifiée. Même contrôle par x-kora-cron-secret, avant tout accès.
+[functions.security-scan]
+verify_jwt = false

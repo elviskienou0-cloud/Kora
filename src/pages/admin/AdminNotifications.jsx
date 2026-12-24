@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase"
 
 function targetView(notification) {
   const type = String(notification.type || "").toLowerCase()
+  if (notification.data?.security_key) return "security"
   if (notification.data?.report_id) return "moderation"
   if (type.includes("subscription")) return "subscriptions"
   if (type.includes("payment")) return "payments"

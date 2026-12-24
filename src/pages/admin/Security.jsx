@@ -31,10 +31,18 @@ const WATCHED = [
 const NOT_WATCHED = [
   "Les mots de passe ratés",
   "Les robots qui cherchent des failles sur le site",
-  "Les attaques pendant que l'espace CEO est fermé : elles apparaissent à la prochaine ouverture",
 ]
 
 const when = (value) => new Date(value).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })
+
+// Au-delà, l'analyse automatique est considérée comme arrêtée.
+const LATE_AFTER = 6 * 3_600_000
+
+async function loadLastScan() {
+  const { data, error } = await supabase.from("app_settings").select("value").eq("key", "security_last_scan").maybeSingle()
+  if (error) throw error
+  return data?.value?.at || null
+}
 
 async function loadProtections() {
   const [mfa, score] = await Promise.all([supabase.rpc("get_admin_mfa_status"), supabase.rpc("admin_security_score")])
@@ -52,6 +60,9 @@ export default function AdminSecurityCenter() {
   const [closing, setClosing] = useState(false)
   const { data, isLoading, error, refetch, isFetching } = useSecurityAlerts()
   const protections = useQuery({ queryKey: ["admin-protections"], queryFn: loadProtections, staleTime: 60_000 })
+
+  const lastScan = useQuery({ queryKey: ["admin-security-last-scan"], queryFn: loadLastScan, refetchInterval: 60_000 })
+  const late = lastScan.data && Date.now() - new Date(lastScan.data).getTime() > LATE_AFTER
 
   const acknowledge = useMutation({
     mutationFn: (alert) => acknowledgeAlert(alert.key),
@@ -79,7 +90,8 @@ export default function AdminSecurityCenter() {
         <Icon className={`h-10 w-10 shrink-0 ${open.length ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`} aria-hidden="true" />
         <div className="min-w-0 flex-1 basis-60" role="status">
           <p className="text-xl font-bold">{isLoading ? "Analyse en cours…" : error ? "Analyse impossible" : open.length ? `${open.length} alerte${open.length > 1 ? "s" : ""} à examiner` : "Rien d'anormal détecté"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{data ? `30 derniers jours, vérifié le ${when(data.checkedAt)}. Nouvelle analyse chaque minute.` : "Lecture des traces de KORA."}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{data ? `30 derniers jours, vérifié le ${when(data.checkedAt)}. Nouvelle analyse chaque minute tant que cette page est ouverte.` : "Lecture des traces de KORA."}</p>
+          {!lastScan.isLoading && <p className={`mt-1 text-sm ${late || !lastScan.data ? "font-medium text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>{lastScan.error ? "État de l'analyse automatique inconnu." : !lastScan.data ? "L'analyse automatique n'a pas encore tourné." : `${late ? "Analyse automatique en retard, dernier passage" : "Analyse automatique active, dernier passage"} le ${when(lastScan.data)}.`}</p>}
         </div>
         <Button variant="outline" disabled={isFetching} onClick={() => refetch()}>{isFetching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Analyser maintenant</Button>
       </CardContent></Card>
