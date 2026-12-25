@@ -20,7 +20,9 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   site_analytics_events/sessions, manager_team_members/invitations (0 politique = accès via RPC seulement),
   portfolio_items (liens et fichiers du portfolio, colonne url affichée en href sur la fiche publique)
 - Edge Functions : admin-users, create-payment, delete-account, payment-webhook (tombstone 410),
-  saspay-webhook (HMAC + horodatage 300 s), subscription-notifications (en-tête x-kora-cron-secret)
+  saspay-webhook (HMAC + horodatage 300 s), subscription-notifications (en-tête x-kora-cron-secret),
+  security-scan (25/12, #197 : même secret x-kora-cron-secret, verify_jwt=false, lancée toutes les 15 min par le workflow
+  security-scan.yml ; écrit des notifications type=security pour le compte DAN et app_settings.security_last_scan)
 - Schéma `mon_coeur` (découvert le 08/12, migration 20261207234008 appliquée en base, ABSENTE du dépôt) : rôle Postgres
   `mon_coeur` (LOGIN, 3 connexions, pas de bypassrls, 0 table public/storage accessible), 12 fonctions SECURITY DEFINER
   réservées à session_user='mon_coeur' (déconnecter un compte, suspendre un talent, maintenance, inscriptions,
@@ -218,16 +220,25 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   contrôlés par manager_has_feature en base. Saine. `sb_secret_` dans le bundle mobile = littéral de supabase-js (test de
   préfixe), pas un secret.
 
+- (25/12) #197 security-scan relue : secret comparé à temps constant AVANT tout accès, clé service lue côté serveur, réponse
+  sans détail (le dépôt est public), noms échappés dans l'e-mail, lecture seule des traces (messages : id/sender_id seulement).
+  Version déployée v1 = dépôt (comparer `get_edge_function` aux fichiers, seule différence : saut de ligne final). Le dernier
+  passage se lit sans appel : `select value from app_settings where key='security_last_scan'` (à ajouter à la requête « état »).
+- (25/12) Espace CEO (#194-#196) : écritures directes du front sur categories / reviews / notifications / app_settings, toutes
+  bornées en base par is_admin() / is_super_admin() (politiques inchangées, empreinte 89 identique) ; préférences
+  `security_seen` rangées dans le profil du DAN lui-même. Bundle mobile : 0 trace de CeoShell / security_last_scan.
+- (25/12) Linter performance : « unused index » passé de 33 à 113 sans migration (statistiques remises à zéro après un
+  redémarrage de la base ?). Ce n'est pas une alerte de sécurité ; ne réagir qu'à un changement des lints SECURITY.
+
 ## Points à surveiller
 
-- (24/12) ÉTAT DU JOUR. Main : #190 (src/lib/supabase.js, nouvelles tentatives sur PGRST303 côté client, relu sain), prod READY
-  sur 3e02f3a, 0 erreur Vercel. Migrations, empreintes (102/89/22/17), buckets, schémas et linter (7/4/67/1/33) identiques. Edge
-  Functions inchangées. ⚠️ Cron des notifications d'abonnement en ÉCHEC 2 jours de suite (23 et 24/12, 500 PGRST303 sur
-  expire_due_subscriptions) → PR d'audit #192 (même logique de nouvelles tentatives dans la fonction ; à redéployer après fusion,
-  v8 attendue). 344 × 401 sur /rest/v1 en 24 h (un seul utilisateur, TECNO Android et Windows), dont 259 à 16 h UTC, APRÈS le
-  déploiement de #190 : le décalage d'horloge Supabase persiste, #190 ne fait qu'atténuer l'effet. Si ça continue : ticket
-  Supabase ou mise à jour de PostgREST. 0 abonnement échu resté actif. PR #191 (menu mobile, Elvis) ouverte, sans conflit.
-  0 signalement. npm audit 0. Bundle mobile : 0 adresse admin.
+- (25/12) ÉTAT DU JOUR. Main : #191 (menu mobile), #193 (messages, connexion, thème, traductions), #194 (espace CEO), #195
+  (retrait formules), #196 (alertes de sécurité côté page), #197 (analyse automatique + Edge Function security-scan) : relus,
+  sains. Prod READY sur 86d3b1e, 0 erreur Vercel. Migrations, empreintes (102/89/22/17), buckets, schémas et linter sécurité
+  (7/4/67/1) identiques. security-scan v1 déployée = dépôt, dernier passage 17:25 UTC sans alerte. Horloge Supabase : un seul
+  PGRST303 en 24 h (24/12 19:30 UTC, relance manuelle du cron) et plus aucun 401 navigateur ; cron des notifications
+  d'abonnement réussi le 25/12. PR #192 (reprise PGRST303 dans la fonction) toujours ouverte, sans conflit : moins urgente
+  maintenant, toujours utile. 0 signalement. npm audit 0. Bundle mobile : 0 adresse admin. 0 abonnement échu resté actif.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -264,6 +275,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-21 | mode léger (main, migrations, empreintes inchangés) |
 | 2026-12-22 | mode léger (2e jour : main, migrations, empreintes, linter inchangés) |
 | 2026-12-23 | mode léger (3e jour) + diagnostic de l'échec du cron de notifications d'abonnement |
+| 2026-12-25 | (d) Edge Function security-scan (#197, version déployée comparée au dépôt) + (e)/(a) espace CEO (#194-#196) : écritures front bornées par les politiques, bundle mobile |
 | 2026-12-24 | changements du jour : #190 (reprise PGRST303 côté client), #183 (Google Play) relue, bundle mobile ; diagnostic cron notifications |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
@@ -348,6 +360,11 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   2e échec de suite (c'est ce qui a déclenché la PR #192). Ajouter aussi aux propositions un regroupement des 401 par
   tranche de 5 min et par user-agent : utile pour distinguer un incident de plateforme d'un test isolé.
 
+- (25/12) Ajouter `security_last_scan` (âge du dernier passage) à la requête « état » et alerter s'il date de plus de 2 h :
+  l'analyse de sécurité dépend d'un cron GitHub souvent en retard (4 passages seulement depuis la fusion de #197).
+- (25/12) Pour chaque nouvelle Edge Function, la tâche pourrait dire de comparer la version déployée au dépôt (get_edge_function
+  + diff) : fait aujourd'hui en 2 appels.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -368,3 +385,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-22 | Mode léger : prod saine (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0, aucune faille nouvelle | aucune |
 | 2026-12-23 | Mode léger : prod saine (0 erreur Vercel), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; cron notifications d'abonnement en échec (500, PGRST303 horloge Supabase) | aucune |
 | 2026-12-24 | Prod READY (0 erreur Vercel) mais 344 × 401 PGRST303 côté client et cron notifications en échec 2e jour (horloge Supabase) ; #190 relu sain ; empreintes inchangées, 0 signalement, npm audit 0 | #192 |
+| 2026-12-25 | Prod READY (0 erreur Vercel), 6 PR de main relues (espace CEO, analyse de sécurité automatique) sans faille ; horloge Supabase revenue à la normale (0 × 401 navigateur), cron notifications OK ; empreintes inchangées, 0 signalement, npm audit 0 ; #192 toujours en attente | aucune |
