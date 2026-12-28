@@ -232,12 +232,12 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 
 ## Points à surveiller
 
-- (27/12) ÉTAT DU JOUR (mode léger, 2e jour). Main inchangé depuis #197 (86d3b1e, prod READY, 0 erreur Vercel 24 h).
+- (28/12) ÉTAT DU JOUR (mode léger, 3e jour). Main inchangé depuis #197 (86d3b1e, prod READY, 0 erreur Vercel 24 h).
   Migrations (seuls écarts connus : mon_coeur_connecteur en base seule, masquer_cachet en dépôt seul), empreintes
   (102/89/22/17), buckets (5), schémas et linter sécurité (4/67/7/1) identiques. Edge Functions inchangées (security-scan v1).
-  0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 27/12 16:35 UTC, 0 alerte. Cron notifications
-  d'abonnement OK du 24 au 27/12. PR #192 toujours ouverte, sans conflit (clean). 0 signalement. npm audit 0.
-  0 abonnement échu resté actif. 0 lien portfolio suspect.
+  0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 28/12 07:58 UTC (≈ 9 h 40 avant le contrôle), 0 alerte.
+  Cron notifications d'abonnement OK du 24 au 27/12 (run du 28/12 pas encore vu à 17:40 UTC). PR #192 ouverte depuis 4 jours,
+  sans conflit (clean). 0 signalement. npm audit 0. 0 abonnement échu resté actif. 0 lien portfolio suspect.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -278,6 +278,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-24 | changements du jour : #190 (reprise PGRST303 côté client), #183 (Google Play) relue, bundle mobile ; diagnostic cron notifications |
 | 2026-12-26 | mode léger (main, migrations, empreintes, linter inchangés depuis le 25/12) |
 | 2026-12-27 | mode léger (2e jour) |
+| 2026-12-28 | mode léger (3e jour) + rappel du lundi |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -374,6 +375,10 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   (compter les lints avec jq). Proposition : inscrire cette requête « état » (avec security_last_scan, abonnements échus,
   reports_open) telle quelle dans la tâche.
 
+- (28/12) Le cron « subscription expiry notifications » n'avait pas encore tourné à 17:40 UTC le 28/12 (habituellement
+  14:45-15:35 UTC ces derniers jours) : un retard, pas une panne tant que le run du 29/12 passe. La requête « état » de ce
+  jour (15 colonnes, ~1 s) couvre tout le mode léger côté base : la copier dans la tâche.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -397,3 +402,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-25 | Prod READY (0 erreur Vercel), 6 PR de main relues (espace CEO, analyse de sécurité automatique) sans faille ; horloge Supabase revenue à la normale (0 × 401 navigateur), cron notifications OK ; empreintes inchangées, 0 signalement, npm audit 0 ; #192 toujours en attente | aucune |
 | 2026-12-26 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; #192 toujours en attente, sans conflit | aucune |
 | 2026-12-27 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; #192 toujours en attente, sans conflit | aucune |
+| 2026-12-28 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; rappel du lundi envoyé (#192, MFA DAN, mots de passe fuités, carnet public) | aucune |
