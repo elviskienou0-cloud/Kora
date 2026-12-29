@@ -132,7 +132,7 @@ export default function ClientSettings({ initialTab = "profile" }) {
       toast.success(t("settings.success.password"))
     } catch (error) {
       console.error("Erreur mot de passe client :", error)
-      toast.error(t("settings.errors.save"))
+      toast.error(error?.message || t("settings.errors.save"))
     } finally { setSaving(false) }
   }
 
