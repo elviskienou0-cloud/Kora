@@ -11,10 +11,14 @@ import {
   X,
 } from "lucide-react"
 
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { cutAdminAccess, restoreAdminAccess } from "@/lib/adminAccess.js"
 import { supabase } from "@/lib/supabase"
+
+const OTHER_ACCESS = "GitHub, Supabase, Vercel, SasPay, Name.com, Resend et la boîte email de KORA"
 
 const PERMISSIONS = [
   ["users.read", "Voir les utilisateurs"],
@@ -77,6 +81,7 @@ export default function AdminAdministrators() {
   const [showInvite, setShowInvite] = useState(false)
   const [inviteMessage, setInviteMessage] = useState(null)
   const [message, setMessage] = useState("")
+  const [confirming, setConfirming] = useState(false)
 
   const [inviteForm, setInviteForm] = useState({
     email: "",
@@ -119,7 +124,17 @@ export default function AdminAdministrators() {
       return
     }
 
-    setAdmins(adminsResult.data || [])
+    const ids = (adminsResult.data || []).map((item) => item.user_id)
+    const { data: states, error: statesError } = ids.length
+      ? await supabase.from("profiles").select("id,is_suspended").in("id", ids)
+      : { data: [] }
+    if (statesError) {
+      setMessage("L'état des accès n'a pas pu être lu. Rechargez la page.")
+      setLoading(false)
+      return
+    }
+    const suspended = new Set(states.filter((row) => row.is_suspended).map((row) => row.id))
+    setAdmins((adminsResult.data || []).map((item) => ({ ...item, is_suspended: suspended.has(item.user_id) })))
 
     if (!invitationsResult.error) {
       setInvitations(invitationsResult.data || [])
@@ -216,6 +231,25 @@ export default function AdminAdministrators() {
       await load()
     }
 
+    setSaving(false)
+  }
+
+  const changeAccess = async () => {
+    const cutting = !selected.is_suspended
+    const name = selected.name || selected.email
+    setSaving(true)
+    let result
+    try {
+      await (cutting ? cutAdminAccess(selected) : restoreAdminAccess(selected))
+      result = cutting
+        ? `Accès de ${name} coupé dans KORA. Retirez aussi cette personne de ${OTHER_ACCESS}, puis changez les mots de passe et les clés qu'elle connaissait.`
+        : `Accès de ${name} rétabli.`
+    } catch (error) {
+      result = `${error?.message || "L'action a échoué."} Vérifiez l'état affiché avant de recommencer.`
+    }
+    setConfirming(false)
+    await load()
+    setMessage(result)
     setSaving(false)
   }
 
@@ -523,7 +557,7 @@ export default function AdminAdministrators() {
                 </div>
 
                 <div className="mt-2 text-xs text-muted-foreground">
-                  {admin.is_active ? "Accès actif" : "Accès désactivé"}
+                  {admin.is_suspended ? "Accès coupé" : admin.is_active ? "Accès actif" : "Accès désactivé, à couper"}
                 </div>
               </button>
             ))}
@@ -645,20 +679,6 @@ export default function AdminAdministrators() {
                     />
                   </label>
 
-                  <label className="flex items-center gap-3 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={draft.is_active}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          is_active: e.target.checked,
-                        })
-                      }
-                    />
-                    Accès administrateur actif
-                  </label>
-
                   <Button onClick={save} disabled={saving} className="gap-2">
                     {saving ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -667,6 +687,18 @@ export default function AdminAdministrators() {
                     )}
                     Enregistrer la configuration
                   </Button>
+
+                  <div className="border-t border-border pt-6 text-sm">
+                    <h3 className="font-semibold">{selected.is_suspended ? "Accès coupé" : "Départ de l'équipe"}</h3>
+                    <p className="mt-1 text-muted-foreground">
+                      {selected.is_suspended
+                        ? "Cette personne ne peut plus rien faire dans KORA."
+                        : "Retire tous les droits de cette personne, même si elle est encore connectée."}
+                    </p>
+                    <Button className="mt-3" variant={selected.is_suspended ? "outline" : "destructive"} disabled={saving} onClick={() => setConfirming(true)}>
+                      {selected.is_suspended ? "Rétablir l'accès" : "Couper l'accès"}
+                    </Button>
+                  </div>
                 </>
               )}
             </CardContent>
@@ -722,6 +754,27 @@ export default function AdminAdministrators() {
           )}
         </CardContent>
       </Card>
+
+      {selected && (
+        <AlertDialog open={confirming} onOpenChange={(next) => !saving && setConfirming(next)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{selected.is_suspended ? "Rétablir" : "Couper"} l'accès de {selected.name || selected.email} ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {selected.is_suspended
+                  ? "Cette personne retrouvera les permissions affichées sur sa fiche."
+                  : "Son compte sera suspendu tout de suite. Vous pourrez rétablir son accès plus tard."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={saving}>Annuler</AlertDialogCancel>
+              <AlertDialogAction disabled={saving} onClick={(event) => { event.preventDefault(); changeAccess() }}>
+                {selected.is_suspended ? "Rétablir l'accès" : "Couper l'accès"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   )
 }
