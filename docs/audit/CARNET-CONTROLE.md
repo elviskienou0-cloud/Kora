@@ -230,15 +230,26 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 - (25/12) Linter performance : « unused index » passé de 33 à 113 sans migration (statistiques remises à zéro après un
   redémarrage de la base ?). Ce n'est pas une alerte de sécurité ; ne réagir qu'à un changement des lints SECURITY.
 
+- (30/12) Les RPC admin qui agissent sur un compte (admin_suspend_user, admin_reactivate_user, admin_update_user…) doivent
+  protéger le rôle `dan` EN BASE, pas seulement dans l'Edge Function admin-users. Contrôle rapide :
+  `select proname, prosrc ~ $$'dan'$$ from pg_proc where pronamespace='public'::regnamespace and prosecdef and prosrc ~* 'target_role'`.
+  `is_admin()` exclut les comptes suspendus : une suspension du DAN le couperait de tout (y compris la réactivation).
+  admin_access_profiles : compter les délégués avec users.manage (`permissions->>'users.manage'` ou `'*'`) = 0 le 30/12.
+- (30/12) Tester une migration sans toucher la production : Postgres local jetable (`/usr/lib/postgresql/*/bin/initdb`,
+  sous l'utilisateur postgres, dans un dossier lisible par lui comme /var/tmp/<nom> : le scratchpad ne l'est pas), avec des
+  fonctions et une table `profiles` factices. Ne pas mettre `rm` dans un `su -c` : le garde-fou le refuse ; supprimer le
+  dossier ensuite avec un chemin littéral.
+- (30/12) #198 (« Couper l'accès » d'un admin) relue : front web seul, appelle admin_suspend_user puis set_admin_access_profile
+  (réservée au DAN) ; rien dans le bundle mobile.
+
 ## Points à surveiller
 
-- (29/12) ÉTAT DU JOUR (mode léger, 4e jour). Main inchangé depuis #197 (86d3b1e, prod READY, 0 erreur Vercel 24 h).
-  Migrations (seuls écarts connus : mon_coeur_connecteur en base seule, masquer_cachet en dépôt seul), empreintes
-  (102/89/22/17), buckets (5), schémas et linter sécurité (4/67/7/1) identiques. Edge Functions inchangées (security-scan v1).
-  0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 29/12 17:36 UTC, 0 alerte. Cron notifications
-  d'abonnement OK le 28/12 (18:45) et le 29/12 (16:18). PR #192 ouverte depuis 5 jours, sans conflit (clean).
-  1 SIGNALEMENT OUVERT (nouveau) : talent, « Profil faux ou trompeur », créé le 29/12 11:43 UTC, cible signalée 1 fois
-  → à traiter par Elvis dans l'administration. npm audit 0. 0 abonnement échu resté actif. 0 lien portfolio suspect.
+- (30/12) ÉTAT DU JOUR. Main = #198 (928fad4, prod READY, 0 erreur Vercel 24 h). Migrations (écarts connus seulement),
+  empreintes (102/89/22/17), buckets (5), schémas, linter sécurité (7/4/67/1), Edge Functions : identiques. 0 réponse 4xx/5xx
+  Supabase, 0 erreur postgres/auth. security_last_scan 30/12 10:38 UTC, 0 alerte. Cron notifications OK le 30/12 (15:53).
+  npm audit 0. 0 lien portfolio suspect. PR #192 ouverte depuis 6 jours (clean). PR #199 ouverte (garde DAN dans
+  admin_suspend_user / admin_reactivate_user, MOYEN, migration à appliquer). 1 SIGNALEMENT OUVERT : talent, « Profil faux
+  ou trompeur », du 29/12 11:43 UTC (1,2 jour), cible signalée 1 fois → toujours à traiter par Elvis.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -281,6 +292,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-27 | mode léger (2e jour) |
 | 2026-12-28 | mode léger (3e jour) + rappel du lundi |
 | 2026-12-29 | mode léger (4e jour) |
+| 2026-12-30 | (f)+(b) #198 : coupure d'accès admin vérifiée en base (is_admin, suspension, garde DAN) + bundle mobile |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -385,6 +397,10 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
   requête détaillée. Proposition : quand le mode léger dure plus de 3 jours, regrouper les lignes de l'historique et de la
   rotation (« 21-29/12 mode léger ») pour garder le carnet court ; la tâche pourrait l'autoriser explicitement.
 
+- (30/12) Ajouter au domaine (f) : « pour chaque RPC admin qui agit sur un autre compte, vérifier que le compte DAN est
+  protégé en base » (trouvé aujourd'hui : protection seulement dans l'Edge Function). Et compter dans la requête « état » les
+  délégués admin avec users.manage : c'est ce qui rend ce type de faille exploitable.
+
 ## Historique des contrôles
 
 | Date | Résumé | PR ouverte |
@@ -410,3 +426,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-27 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; #192 toujours en attente, sans conflit | aucune |
 | 2026-12-28 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, 0 signalement, npm audit 0 ; rappel du lundi envoyé (#192, MFA DAN, mots de passe fuités, carnet public) | aucune |
 | 2026-12-29 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 nouveau signalement (profil talent, 29/12) ; #192 toujours en attente, sans conflit | aucune |
+| 2026-12-30 | Prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #198 relue ; admin_suspend_user ne protège pas le compte DAN (MOYEN, non exploitable faute d'admin délégué, corrigé) ; empreintes inchangées, npm audit 0 ; 1 signalement ouvert (29/12) | #199 |
