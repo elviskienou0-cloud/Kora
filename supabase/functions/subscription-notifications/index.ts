@@ -123,11 +123,40 @@ function constantTimeEqual(left: string, right: string): boolean {
   return difference === 0
 }
 
+// PGRST303 « JWT issued at future » : PostgREST refuse un jeton émis une
+// seconde plus tôt (décalage d'horloge côté Supabase, déjà traité dans l'app par
+// #190). La clé est valide : on rejoue la requête un peu plus tard.
+const FRESH_TOKEN_RETRY_DELAYS_MS = [1500, 3000, 5000]
+
+async function isFreshTokenError(response: Response) {
+  if (response.status !== 401) return false
+  try {
+    const body = await response.clone().json()
+    return body?.code === "PGRST303"
+  } catch {
+    return false
+  }
+}
+
+async function fetchWithFreshTokenRetry(input: RequestInfo | URL, init?: RequestInit) {
+  const send = () => fetch(input instanceof Request ? input.clone() : input, init)
+  let response = await send()
+  for (const delay of FRESH_TOKEN_RETRY_DELAYS_MS) {
+    if (!(await isFreshTokenError(response))) return response
+    await new Promise((resolve) => setTimeout(resolve, delay))
+    response = await send()
+  }
+  return response
+}
+
 async function createAdminClient() {
   const url = Deno.env.get("SUPABASE_URL")
   const key = getServiceKey()
   if (!url || !key) throw new Error("Configuration serveur Supabase incomplète.")
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: fetchWithFreshTokenRetry },
+  })
 }
 
 Deno.serve(async (req) => {
