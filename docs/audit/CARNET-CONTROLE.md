@@ -241,18 +241,20 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
   sous l'utilisateur postgres, dans un dossier lisible par lui comme /var/tmp/<nom> : le scratchpad ne l'est pas), avec des
   fonctions et une table `profiles` factices. Ne pas mettre `rm` dans un `su -c` : le garde-fou le refuse ; supprimer le
   dossier ensuite avec un chemin littéral.
+- (01/01) Un filtre query_logs qui renvoie 0 ligne se valide par `select source, count(*) from logs group by source` :
+  si postgres_logs/auth_logs/edge_logs ont des lignes, le 0 est réel (vérifié le 01/01).
 - (30/12) #198 (« Couper l'accès » d'un admin) relue : front web seul, appelle admin_suspend_user puis set_admin_access_profile
   (réservée au DAN) ; rien dans le bundle mobile.
 
 ## Points à surveiller
 
-- (31/12) ÉTAT DU JOUR (mode léger). Main = #198 (928fad4, prod READY depuis le 29/12 22:15 UTC, 0 erreur Vercel 24 h).
+- (01/01) ÉTAT DU JOUR (mode léger). Main = #198 (928fad4, prod READY depuis le 29/12 22:15 UTC, 0 erreur Vercel 24 h).
   Migrations (écarts connus seulement : mon_coeur_connecteur en base seule, masquer_cachet_et_nettoyer_grant dépôt seul),
-  empreintes (102/89/22/17), buckets (5), schémas, linter sécurité (7/4/67/1), Edge Functions (versions 13/7/7/37/18/1) :
-  identiques. 0 réponse 4xx/5xx Supabase ; 1 seule erreur auth (500 « context canceled » sur /token refresh, 30/12 22:20 UTC,
-  isolée = délai côté Supabase). security_last_scan 31/12 12:09 UTC, 0 alerte. Cron notifications OK le 31/12 (16:05).
-  npm audit 0. 0 lien portfolio suspect. 0 délégué users.manage. PR #192 (7 jours) et #199 (1 jour) ouvertes, clean.
-  1 SIGNALEMENT OUVERT : talent, « Profil faux ou trompeur », du 29/12 11:43 UTC (2,2 jours), signalé 1 fois → à traiter.
+  empreintes (102/89/22/17), buckets (5), schémas, linter sécurité (7/4/67/1), Edge Functions (versions 37/18/7/1/13/7) :
+  identiques. 0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 01/01 16:57 UTC, 0 alerte. Cron
+  notifications OK le 01/01 (16:27). npm audit 0. 0 lien portfolio suspect. 0 délégué users.manage. PR #192 (8 jours) et
+  #199 (2 jours) ouvertes, clean. 1 SIGNALEMENT OUVERT : talent, « Profil faux ou trompeur », du 29/12 11:43 UTC
+  (3,2 jours), signalé 1 fois, toujours non traité.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -297,6 +299,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-29 | mode léger (4e jour) |
 | 2026-12-30 | (f)+(b) #198 : coupure d'accès admin vérifiée en base (is_admin, suspension, garde DAN) + bundle mobile |
 | 2026-12-31 | mode léger (main, migrations, empreintes, linter inchangés depuis le 30/12) |
+| 2027-01-01 | mode léger (2e jour) |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -408,6 +411,9 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 - (31/12) Le mode léger a tenu en 3 tours (requête « état » 16 colonnes + list_migrations + list_edge_functions ; Vercel +
   query_logs × 2 + advisors + signalements ; un seul appel shell pour déploiements, lints, workflows et npm audit). Proposition :
   ajouter `delegues_users_manage` et `garde_dan` (voir 30/12) à la requête « état » de la tâche, ils y sont désormais.
+- (01/01) Un signalement ouvert depuis plus de 3 jours n'entre dans aucun cas de notification (seul un NOUVEAU signalement
+  y entre). Proposition : notifier aussi un signalement non traité depuis plus de 3 jours, une seule fois, pour qu'il ne
+  reste pas en attente sans qu'Elvis le sache.
 
 ## Historique des contrôles
 
@@ -436,3 +442,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-29 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 nouveau signalement (profil talent, 29/12) ; #192 toujours en attente, sans conflit | aucune |
 | 2026-12-30 | Prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #198 relue ; admin_suspend_user ne protège pas le compte DAN (MOYEN, non exploitable faute d'admin délégué, corrigé) ; empreintes inchangées, npm audit 0 ; 1 signalement ouvert (29/12) | #199 |
 | 2026-12-31 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase, 1 erreur auth isolée), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 signalement ouvert (29/12) ; #192 et #199 en attente, sans conflit | aucune |
+| 2027-01-01 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 signalement ouvert (29/12, 3,2 jours) ; #192 et #199 en attente, sans conflit | aucune |
