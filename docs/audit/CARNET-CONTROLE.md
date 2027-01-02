@@ -248,13 +248,13 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 
 ## Points à surveiller
 
-- (01/01) ÉTAT DU JOUR (mode léger). Main = #198 (928fad4, prod READY depuis le 29/12 22:15 UTC, 0 erreur Vercel 24 h).
+- (02/01) ÉTAT DU JOUR (mode léger, 3e jour). Main = #198 (928fad4, prod READY depuis le 29/12 22:15 UTC, 0 erreur Vercel 24 h).
   Migrations (écarts connus seulement : mon_coeur_connecteur en base seule, masquer_cachet_et_nettoyer_grant dépôt seul),
   empreintes (102/89/22/17), buckets (5), schémas, linter sécurité (7/4/67/1), Edge Functions (versions 37/18/7/1/13/7) :
-  identiques. 0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 01/01 16:57 UTC, 0 alerte. Cron
-  notifications OK le 01/01 (16:27). npm audit 0. 0 lien portfolio suspect. 0 délégué users.manage. PR #192 (8 jours) et
-  #199 (2 jours) ouvertes, clean. 1 SIGNALEMENT OUVERT : talent, « Profil faux ou trompeur », du 29/12 11:43 UTC
-  (3,2 jours), signalé 1 fois, toujours non traité.
+  identiques. 0 réponse 4xx/5xx Supabase, 0 erreur postgres/auth. security_last_scan 02/01 16:57 UTC, 0 alerte. Cron
+  notifications OK le 02/01 (15:11). npm audit 0. 0 lien portfolio suspect. 0 délégué users.manage. PR #192 (9 jours) et
+  #199 (3 jours) ouvertes, clean. 1 SIGNALEMENT OUVERT : talent, « Profil faux ou trompeur », du 29/12 11:43 UTC
+  (4,2 jours), signalé 1 fois, toujours non traité.
 - Dépôt PUBLIC : ce carnet (faiblesses ouvertes, comptes, empreintes) et les PR d'audit sont lisibles par tous, ainsi que
   l'adresse admin (aussi présente dans le bundle web). Proposé à Elvis le 20/12 : déplacer le carnet dans un dépôt privé
   (ou une note privée) et supprimer la branche audit/carnet du dépôt public ; ne plus écrire de détail exploitable ici.
@@ -300,6 +300,7 @@ Il vit sur la branche `audit/carnet` (jamais fusionnée, sans effet sur le site)
 | 2026-12-30 | (f)+(b) #198 : coupure d'accès admin vérifiée en base (is_admin, suspension, garde DAN) + bundle mobile |
 | 2026-12-31 | mode léger (main, migrations, empreintes, linter inchangés depuis le 30/12) |
 | 2027-01-01 | mode léger (2e jour) |
+| 2027-01-02 | mode léger (3e jour) |
 | 2026-12-14 | (b) fonctions SECURITY DEFINER hors public (mon_coeur : 16 fonctions, garde session_user ; storage) + triggers de auth.users (fermeture des inscriptions) |
 
 Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) bucket messagerie dès qu'il existe, (d) Edge Functions si supabase/functions change, (f) version Google Play (#183 : paiement masqué seulement dans l'interface ?).
@@ -414,6 +415,11 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 - (01/01) Un signalement ouvert depuis plus de 3 jours n'entre dans aucun cas de notification (seul un NOUVEAU signalement
   y entre). Proposition : notifier aussi un signalement non traité depuis plus de 3 jours, une seule fois, pour qu'il ne
   reste pas en attente sans qu'Elvis le sache.
+- (02/01) Le mode léger a tenu en 3 tours : (1) requête « état » 14 colonnes + list_migrations + list_edge_functions +
+  Vercel (déploiements, erreurs) ; (2) comparaison des migrations par nom + npm audit (un appel shell), query_logs × 2
+  (codes HTTP hors 2xx/304/101 groupés ; erreurs postgres/auth/edge par source avec countIf), advisors comptés avec jq,
+  signalements. Proposition : la requête query_logs « par source avec countIf » remplace les deux filtres ilike et
+  valide d'elle-même le 0 (le total de lignes par source apparaît à côté).
 
 ## Historique des contrôles
 
@@ -443,3 +449,4 @@ Prochains : (f) logique métier dès qu'il y a plus de données de test, (c) buc
 | 2026-12-30 | Prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase) ; #198 relue ; admin_suspend_user ne protège pas le compte DAN (MOYEN, non exploitable faute d'admin délégué, corrigé) ; empreintes inchangées, npm audit 0 ; 1 signalement ouvert (29/12) | #199 |
 | 2026-12-31 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase, 1 erreur auth isolée), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 signalement ouvert (29/12) ; #192 et #199 en attente, sans conflit | aucune |
 | 2027-01-01 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 signalement ouvert (29/12, 3,2 jours) ; #192 et #199 en attente, sans conflit | aucune |
+| 2027-01-02 | Mode léger : prod READY (0 erreur Vercel, 0 réponse 4xx/5xx Supabase), main/migrations/empreintes/linter inchangés, npm audit 0 ; 1 signalement ouvert (29/12, 4,2 jours) ; #192 et #199 en attente, sans conflit | aucune |
